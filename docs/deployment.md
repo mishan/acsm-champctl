@@ -135,9 +135,8 @@ process by hand; here Compose does that, and the mapping is:
   person's, so its writes can be told apart and revoked separately.
 - **The shared database** is already set up: all three services open
   `data/liveries/liveries.db` in the volume.
-- **The championship to drain** is `CHAMPCTL_LIVERY_CHAMPIONSHIP` in `.env`.
-  Change it and run `docker compose --profile discord up -d` when a new
-  championship starts.
+- **The championship to drain** needs no setting: the drain applies each
+  upload to the championship the bot queued it for.
 
 ```sh
 chmod 600 bot.env acsm.env
@@ -218,9 +217,9 @@ CHAMPCTL=/opt/acsm-champctl/deploy
 15 22 *   *   3    cd $CHAMPCTL && docker compose run --rm -T standings
 ```
 
-`standings` posts the championship in `CHAMPCTL_LIVERY_CHAMPIONSHIP`, so the
-month's change to `.env` moves it along too, and options such as `--dry-run`
-go after the service name. With `discord.postStandingsWhenRaced` the bot posts
+`standings` posts the championship in `CHAMPCTL_LIVERY_CHAMPIONSHIP` in `.env`,
+which this line needs changed each month, and options such as `--dry-run` go
+after the service name. With `discord.postStandingsWhenRaced` the bot posts
 them as each round finishes instead, and this line can go
 ([`docs/discord-bot-setup.md`](discord-bot-setup.md) §12).
 
@@ -314,10 +313,8 @@ as the server.
   which the browser deliberately isn't told. A container's logs go when a deploy
   recreates it; the journal keeps them: `journalctl -t champctl-bot-1 --since
   "2 hours ago"`, which needs the `systemd-journal` group.
-- **The drain keeps restarting:** it exits when ACSM turns its account down,
-  and when `CHAMPCTL_LIVERY_CHAMPIONSHIP` isn't set in `.env` ("Needs a
-  championship id"). `docker compose logs drain` says which. Check `acsm.env`
-  and that the account can still sign in to ACSM directly. ACSM being down or
+- **The drain keeps restarting:** it exits when ACSM turns its account down.
+  Check `acsm.env` and that the account can still sign in to ACSM directly. ACSM being down or
   rate-limiting logins doesn't stop it; it backs off and tries again.
 - **The drain says it has stopped applying liveries:** a championship save
   changed more than the liveries, or couldn't be checked afterwards. The log

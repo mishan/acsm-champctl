@@ -719,7 +719,7 @@ both cases where the bot should say what it found and stop; two active
 championships is a real state for a league running a second series, and quietly
 choosing one puts a livery on the wrong car. An optional
 `discord.livery.championshipId` in the profile pins it for leagues that want no
-guessing at all.
+guessing at all, until the pinned championship finishes.
 
 ---
 

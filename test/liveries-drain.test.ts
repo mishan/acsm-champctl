@@ -34,6 +34,7 @@ import { championship, championshipClass, driver, entryList, raceEvent } from ".
 import { dds } from "./support/dds.js"
 
 const CHAMP = "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee"
+const OTHER = "11111111-2222-3333-4444-555555555555"
 const CAR = "rss_formula_hybrid_2021"
 const NOW = new Date("2026-09-02T20:00:00.000Z")
 
@@ -112,6 +113,18 @@ const queueState = async (db: string) => {
   return { queued: rows.length, bytesLeft, names: rows.map((r) => r.driverName).sort() }
 }
 
+/** Runs the watcher with no championship until `done`, then stops it as a container would. */
+async function watchUntil(args: string[], done: () => Promise<boolean>): Promise<number> {
+  const watching = main(["--drain", "--push", "--watch", ...args])
+  let stopped = false
+  void watching.finally(() => {
+    stopped = true
+  })
+  while (!stopped && !(await done())) await new Promise((r) => setTimeout(r, 20))
+  process.emit("SIGTERM")
+  return watching
+}
+
 describe("champctl-liveries --drain", () => {
   it("refuses only the driver who left the entry list, and keeps the rest", async () => {
     const { db, stub } = await seeded(["Ann", "Bob"], oneClass(["Ann"]))
@@ -168,6 +181,51 @@ describe("champctl-liveries --drain", () => {
 
     expect(code).toBe(2)
     expect(await queueState(db)).toMatchObject({ queued: 0, bytesLeft: 0 })
+  })
+
+  it("watches whatever is queued, past a championship that fails, given none", async () => {
+    const { db, stub } = await seeded(["Nobody"], oneClass(["Ann"]))
+    // Last season's, which the stub doesn't serve: its export fails every pass.
+    const queue = await SqliteSubmissionQueue.open(db)
+    await queue.submit({
+      discordUserId: "200000000000000000",
+      championshipId: OTHER,
+      driverName: "Ann",
+      carModel: CAR,
+      skinFolder: "Ann",
+      body: skinZip(),
+      at: NOW,
+    })
+    queue.close()
+
+    const code = await watchUntil(
+      ["--base-url", stub.baseUrl, "--store", db],
+      async () => (await queueState(db)).queued === 0,
+    )
+
+    expect(code).toBe(0)
+    expect(await queueState(db)).toMatchObject({ queued: 0 })
+    const after = await SqliteSubmissionQueue.open(db)
+    expect(await after.lastDrainRun(CHAMP)).toBeDefined()
+    expect(await after.lastDrainRun(OTHER), "failing, so nothing promised").toBeUndefined()
+    after.close()
+  })
+
+  it("watches an empty queue, given none, without touching the server", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "champctl-drain-"))
+    const db = join(dir, "liveries.db")
+    const stub = await acsmStub(CHAMP, oneClass(["Ann"]))
+    open.push({ dir, stub })
+    const ran = async () => {
+      const queue = await SqliteSubmissionQueue.open(db)
+      const at = await queue.lastDrainRun(CHAMP)
+      queue.close()
+      return at !== undefined
+    }
+
+    expect(await watchUntil(["--base-url", stub.baseUrl, "--store", db], ran)).toBe(0)
+    expect(await ran()).toBe(true)
+    expect(stub.requests).toEqual([])
   })
 
   it("returns 1 and touches nothing when the queue is empty", async () => {

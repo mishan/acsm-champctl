@@ -4,6 +4,7 @@ import { join } from "node:path"
 import { afterEach, beforeEach, describe, expect, it } from "vitest"
 
 import { type AcsmReader, StaticAcsmReader } from "../src/acsm/client.js"
+import { currentChampionship } from "../src/bot/current.js"
 import type { Button, SlashCommand } from "../src/bot/transport.js"
 import { indexJournal } from "../src/incidents/journals.js"
 import {
@@ -201,18 +202,19 @@ function router(
       ended.push([channel, id])
     },
   }
+  const reader = {
+    exportChampionship: async (id: string) => {
+      reads++
+      if (failRead) throw new Error("502 Bad Gateway")
+      return new StaticAcsmReader([c]).exportChampionship(id)
+    },
+  } as unknown as AcsmReader
   return new IncidentRouter({
     recordings: dir,
     acRoot: dir,
     replayUrl: "https://champctl.example/replays",
-    championshipId: CHAMP,
-    reader: {
-      exportChampionship: async (id: string) => {
-        reads++
-        if (failRead) throw new Error("502 Bad Gateway")
-        return new StaticAcsmReader([c]).exportChampionship(id)
-      },
-    } as unknown as AcsmReader,
+    current: () => currentChampionship({ reader, pinned: CHAMP }),
+    reader,
     claims: {
       forDiscordUser: async (_, user) => (claimed[user] ? claim(user, claimed[user]) : undefined),
       forEntrant: async (_, name) => {
@@ -753,7 +755,7 @@ describe("/incident report", () => {
     const reply = await router().handle(
       command(ANA, "report", { race: key, what: "c:0", description: "x" }),
     )
-    expect(reply.content).toMatch(/^I can't read the championship's entry list right now/)
+    expect(reply.content).toMatch(/^I can't read the championship/)
     expect(channels.created).toEqual([])
   })
 

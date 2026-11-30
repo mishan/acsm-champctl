@@ -372,6 +372,28 @@ describe("LiveryRouter", () => {
  * the upload succeeded.
  */
 describe("choosing the championship", () => {
+  it("passes over a pin on a finished season, queueing for the one running", async () => {
+    const told: (string | undefined)[] = []
+    const last = champ({
+      ID: OTHER,
+      Name: "August 2026",
+      Events: [raceEvent({ StartedTime: "2026-08-05T19:00:00-07:00" })],
+    })
+    const r = await router({
+      reader: new StaticAcsmReader([last, champ()]),
+      championshipId: OTHER,
+      stalePin: (pinned: Championship) => told.push(pinned.Name),
+    })
+    await r.router.handle(
+      command({ name: "racer", subcommand: "claim", options: { name: "Misha" } }),
+    )
+    await r.router.handle(command({ subcommand: "upload", attachment: attachment(skin()) }))
+    expect((await r.queue.queued(CHAMP)).map((s) => s.driverName)).toEqual(["Misha"])
+    expect(await r.queue.queued(OTHER)).toEqual([])
+    expect(told).toEqual(["August 2026"])
+    r.close()
+  })
+
   const twoRunning = () => [champ(), champ({ ID: OTHER, Name: "GT3 Series" })]
 
   it("uses the only one that still has racing to come", async () => {

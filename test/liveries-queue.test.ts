@@ -5,7 +5,7 @@ import { DatabaseSync } from "node:sqlite"
 
 import { describe, expect, it } from "vitest"
 
-import { SqliteSubmissionQueue } from "../src/liveries/queue.js"
+import { ANY_CHAMPIONSHIP, SqliteSubmissionQueue } from "../src/liveries/queue.js"
 
 const CAR = "rss_formula_hybrid_2021"
 const CHAMP = "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee"
@@ -288,6 +288,14 @@ describe("the drain heartbeat", () => {
     const queue = await open()
     await queue.recordDrainRun(CHAMP, MON)
     expect(await queue.lastDrainRun(OTHER)).toBeUndefined()
+    queue.close()
+  })
+
+  it("counts a drain that takes whatever is queued for every championship", async () => {
+    const queue = await open()
+    await queue.recordDrainRun(CHAMP, MON)
+    await queue.recordDrainRun(ANY_CHAMPIONSHIP, TUE)
+    expect([await queue.lastDrainRun(CHAMP), await queue.lastDrainRun(OTHER)]).toEqual([TUE, TUE])
     queue.close()
   })
 })
