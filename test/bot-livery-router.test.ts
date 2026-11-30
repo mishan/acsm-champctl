@@ -377,7 +377,12 @@ describe("choosing the championship", () => {
     const last = champ({
       ID: OTHER,
       Name: "August 2026",
-      Events: [raceEvent({ StartedTime: "2026-08-05T19:00:00-07:00" })],
+      Events: [
+        raceEvent({
+          StartedTime: "2026-08-05T19:00:00-07:00",
+          CompletedTime: "2026-08-05T21:00:00-07:00",
+        }),
+      ],
     })
     const r = await router({
       reader: new StaticAcsmReader([last, champ()]),
@@ -482,7 +487,12 @@ describe("choosing the championship", () => {
     const done = champ({
       ID: OTHER,
       Name: "August 2026",
-      Events: [raceEvent({ StartedTime: "2026-08-05T19:00:00-07:00" })],
+      Events: [
+        raceEvent({
+          StartedTime: "2026-08-05T19:00:00-07:00",
+          CompletedTime: "2026-08-05T21:00:00-07:00",
+        }),
+      ],
     })
     const reader = new StaticAcsmReader([champ(), done])
     const exported: string[] = []
@@ -580,7 +590,7 @@ describe("choosing the championship", () => {
     claims.close()
   })
 
-  it("says there is nowhere to put a livery when nothing is running", async () => {
+  it("says there is no championship to use when nothing is running", async () => {
     const claims = await SqliteClaimStore.open(":memory:")
     const queue = await SqliteSubmissionQueue.open(":memory:")
     const tokens = await SqliteTokenStore.open(":memory:")
@@ -595,7 +605,7 @@ describe("choosing the championship", () => {
     expect(
       (await r.handle(command({ name: "racer", subcommand: "claim", options: { name: "Misha" } })))
         .content,
-    ).toMatch(/nowhere to put a livery/)
+    ).toMatch(/no championship with racing still to come/)
     tokens.close()
     queue.close()
     claims.close()

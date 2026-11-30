@@ -12,7 +12,13 @@ const season = (ID: string, Name: string, finished: boolean) =>
   championship({
     ID,
     Name,
-    Events: [raceEvent(finished ? { StartedTime: "2026-11-25T19:00:00-08:00" } : {})],
+    Events: [
+      raceEvent(
+        finished
+          ? { StartedTime: "2026-11-25T19:00:00-08:00", CompletedTime: "2026-11-25T21:00:00-08:00" }
+          : {},
+      ),
+    ],
   })
 const november = season(NOVEMBER, "November", true)
 const december = season(DECEMBER, "December", false)
@@ -20,7 +26,24 @@ const january = season(JANUARY, "January", false)
 const decemberUnderway = championship({
   ID: DECEMBER,
   Name: "December",
-  Events: [raceEvent({ StartedTime: "2026-12-02T19:00:00-08:00" }), raceEvent({})],
+  Events: [
+    raceEvent({
+      StartedTime: "2026-12-02T19:00:00-08:00",
+      CompletedTime: "2026-12-02T21:00:00-08:00",
+    }),
+    raceEvent({}),
+  ],
+})
+const decemberPractice = championship({
+  ID: DECEMBER,
+  Name: "December",
+  Events: [raceEvent({ StartedTime: "2026-11-26T12:00:00-08:00" }), raceEvent({})],
+})
+// Its last round's looping practice open, a week before that round's race.
+const novemberLastWeek = championship({
+  ID: NOVEMBER,
+  Name: "November",
+  Events: [raceEvent({ StartedTime: "2026-11-19T12:00:00-08:00" })],
 })
 
 describe("the current championship", () => {
@@ -29,9 +52,16 @@ describe("the current championship", () => {
     ["a pin on a running one, with another running", JANUARY, [december, january], JANUARY, false],
     ["a pin on a finished one, with one running", NOVEMBER, [november, december], DECEMBER, true],
     [
-      "for incidents, a pin on a finished one, before the next starts",
+      "a pin on one whose last round has only practice running",
       NOVEMBER,
-      [november, december],
+      [novemberLastWeek, december],
+      NOVEMBER,
+      false,
+    ],
+    [
+      "for incidents, a pin on a finished one, while the next only has practice open",
+      NOVEMBER,
+      [november, decemberPractice],
       NOVEMBER,
       false,
       true,
@@ -82,9 +112,10 @@ describe("telling the admins about a finished pin", () => {
       })
     }
     expect(told).toEqual([
-      "discord.livery.championshipId still pins November, which is finished, so /livery and " +
-        "/incident are using December instead. Point it at the next season or remove it before " +
-        "that season is set up: with two running, they'll refuse.",
+      "discord.livery.championshipId still pins November, which is finished, so /livery is " +
+        "using December instead, and /incident will once that has raced a round. Point the pin " +
+        "at the next season or remove it before that season is set up: with two running, " +
+        "they'll refuse.",
     ])
   })
 })

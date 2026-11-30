@@ -590,11 +590,20 @@ export class SqliteSubmissionQueue {
     return Number(r.changes) > 0
   }
 
-  /** The later of this championship's drain and one taking whatever is queued. */
+  /**
+   * The later of this championship's drain and one taking whatever is queued,
+   * unless it's halted: that drain passes a halted championship by.
+   */
   async lastDrainRun(championshipId: string): Promise<Date | undefined> {
     const row = this.#db
-      .prepare("SELECT MAX(ran_at) AS ran_at FROM drain_run WHERE championship_id IN (?, ?)")
-      .get(championshipId, ANY_CHAMPIONSHIP) as unknown as { ran_at: string | null }
+      .prepare(
+        `SELECT MAX(ran_at) AS ran_at FROM drain_run WHERE championship_id = ?
+           OR (championship_id = ? AND NOT EXISTS
+                 (SELECT 1 FROM drain_halt WHERE lower(championship_id) = ?))`,
+      )
+      .get(championshipId, ANY_CHAMPIONSHIP, key(championshipId)) as unknown as {
+      ran_at: string | null
+    }
     return row.ran_at ? new Date(row.ran_at) : undefined
   }
 

@@ -205,8 +205,9 @@ champctl-liveries --drain --push --watch
 Given no championship it applies whatever is queued, each to the championship
 the bot queued it for, so there's nothing to change when a season ends.
 
-Do one pass by hand first, without `--watch`, and read what it says before
-letting it loop.
+Do one pass by hand first, `champctl-liveries <championship-id> --drain --push`
+for the championship with uploads waiting, and read what it says before letting
+it loop.
 
 Liveries appear at the next practice start. The drain never restarts a practice
 session — a driver uploading at 8pm must not be able to disconnect everyone in

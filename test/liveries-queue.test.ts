@@ -298,6 +298,15 @@ describe("the drain heartbeat", () => {
     expect([await queue.lastDrainRun(CHAMP), await queue.lastDrainRun(OTHER)]).toEqual([TUE, TUE])
     queue.close()
   })
+
+  it("doesn't count that drain for a halted championship, which it passes by", async () => {
+    const queue = await open()
+    await queue.recordDrainRun(CHAMP, MON)
+    await queue.haltDrain(CHAMP, "Classes moved.", undefined, MON)
+    await queue.recordDrainRun(ANY_CHAMPIONSHIP, TUE)
+    expect(await queue.lastDrainRun(CHAMP)).toEqual(MON)
+    queue.close()
+  })
 })
 
 describe("the drain lease", () => {

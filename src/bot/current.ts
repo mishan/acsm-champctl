@@ -10,8 +10,17 @@
 import type { AcsmReader } from "../acsm/client.js"
 import type { Championship } from "../acsm/types.js"
 import type { FinishedChampionships } from "./finished.js"
-import { hasStarted } from "../acsm/view.js"
+import { eventHasResults, events } from "../acsm/view.js"
 import { isFinished } from "./nightly.js"
+
+/**
+ * Every round started and the last one raced. `isFinished` alone counts a round
+ * started once its looping practice server opens, which for the last round is a
+ * week before its race, and a season must keep its uploads until then.
+ */
+function over(c: Championship): boolean {
+  return isFinished(c) && eventHasResults(events(c).at(-1))
+}
 
 export interface Running {
   championship: Championship
@@ -26,9 +35,8 @@ export interface CurrentOptions {
   /** Championships already found finished, which needn't be read again. */
   finished?: FinishedChampionships
   /**
-   * Keep a finished pin until another championship has started a round. An
-   * incident from the last race is reported after that round has started, when
-   * the season already counts as finished, and belongs to it.
+   * Keep a finished pin until another championship has raced a round: an
+   * incident from a season's last race is reported after it, and belongs to it.
    */
   untilNextStarts?: boolean
   /** Told each time a finished pin is passed over, with the one used instead. */
@@ -61,7 +69,7 @@ export async function running(
       const championship = await reader.exportChampionship(id)
       // A finished championship cannot be acted on — the same test the
       // nightly report uses to decide there is nothing left to say about one.
-      if (!isFinished(championship)) live.push({ championship, championshipId: id })
+      if (!over(championship)) live.push({ championship, championshipId: id })
       else finished?.add(id)
     } catch {
       // One unreadable championship should not stop an upload for a different
@@ -95,14 +103,14 @@ export async function currentChampionship(
           `(${e instanceof Error ? e.message : String(e)})`,
       }
     }
-    if (!isFinished(championship)) return { championship, championshipId: o.pinned }
+    if (!over(championship)) return { championship, championshipId: o.pinned }
     stale = championship
   }
 
   let live = read ?? (await running(o.reader, o.finished))
   if ("problem" in live) return live
   if (stale && o.pinned && o.untilNextStarts) {
-    live = live.filter((l) => hasStarted(l.championship))
+    live = live.filter((l) => events(l.championship).some(eventHasResults))
     if (live.length === 0) return { championship: stale, championshipId: o.pinned }
   }
   if (live.length === 1) {
@@ -113,8 +121,8 @@ export async function currentChampionship(
   if (live.length === 0) {
     return {
       problem:
-        `There's no championship with racing still to come, so there's nowhere to put a ` +
-        `livery. If a new one is being set up, this'll work once it exists.`,
+        `There's no championship with racing still to come. If a new one is being set up, ` +
+        `this'll work once it exists.`,
     }
   }
   const pin = stale
@@ -141,9 +149,9 @@ export function tellStalePinOnce(
     told = true
     tell(
       `discord.livery.championshipId still pins ${pinned.Name ?? pinned.ID}, which is ` +
-        `finished, so /livery and /incident are using ` +
-        `${used.championship.Name ?? used.championshipId} instead. Point it at the next season ` +
-        `or remove it before that season is set up: with two running, they'll refuse.`,
+        `finished, so /livery is using ${used.championship.Name ?? used.championshipId} ` +
+        `instead, and /incident will once that has raced a round. Point the pin at the next ` +
+        `season or remove it before that season is set up: with two running, they'll refuse.`,
     )
   }
 }
