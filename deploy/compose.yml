@@ -95,7 +95,6 @@ services:
     restart: unless-stopped
     command:
       - champctl-liveries
-      - ${CHAMPCTL_LIVERY_CHAMPIONSHIP:-}
       - --drain
       - --push
       - --watch
@@ -185,10 +184,9 @@ services:
     entrypoint: [champctl-bot, announce]
     env_file: bot.env
 
-  # The live championship, the one the livery drain writes to, so cron needs no
-  # id that changes every month. In the entrypoint rather than the command,
-  # which anything after the service name replaces: `run standings --dry-run`
-  # would have lost it. For another championship:
+  # The championship in .env, so a cron line needs no id. In the entrypoint
+  # rather than the command, which anything after the service name replaces:
+  # `run standings --dry-run` would have lost it. For another championship:
   # `docker compose run --rm --entrypoint champctl-bot standings standings <id>`.
   standings:
     <<: *job

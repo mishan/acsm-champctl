@@ -155,11 +155,13 @@ unrestricted**. Worth reading twice: a league that sets `roleIds` and leaves
 `roleIds` also confines uploads to the server, since a DM has no member and no
 roles for a clamp to check.
 
-`championshipId` is optional and pins which championship uploads belong to. The
-bot works it out from the manager otherwise, and refuses when the answer is
-ambiguous — nought unfinished championships and two are both cases where
-quietly choosing one puts a livery on the wrong car. A league running a second
-series wants this set.
+`championshipId` is optional and pins which championship uploads and incident
+reports belong to, until that championship finishes. The bot works it out from
+the manager otherwise, and refuses when the answer is ambiguous — nought
+unfinished championships and two are both cases where quietly choosing one puts
+a livery on the wrong car. A league running a second series, or setting up next
+season while this one races, wants this set; once the pinned one finishes the
+bot uses the one still running and tells the admin channel the pin is stale.
 
 Omitting `livery` entirely means the league has no self-serve uploads and
 `champctl-bot serve` refuses to start, rather than registering commands that

@@ -29,7 +29,13 @@ import {
   handleUploadUrl,
 } from "./livery.js"
 import type { LiveryClamp, UploadContext, UploadLimits } from "./livery.js"
-import { isFinished } from "./nightly.js"
+import {
+  type CurrentOptions,
+  currentChampionship,
+  type Problem,
+  type Running,
+  running,
+} from "./current.js"
 import { racedCars } from "../liveries/coverage.js"
 import { rosterOf } from "../liveries/plan.js"
 import type { CommandReply, CommandRouter, SlashCommand } from "./transport.js"
@@ -45,8 +51,9 @@ export interface LiveryRouterOptions {
   /** From the profile. Only ever a promise about the drain; see `autoApplyPromised`. */
   autoApply?: boolean
   uploadBaseUrl?: string
-  /** Pins the championship, for a league running two series at once. */
+  /** Pins the championship, for a league running two series at once, until it finishes. */
   championshipId?: string
+  stalePin?: CurrentOptions["stalePin"]
   limits?: UploadLimits
   now?: () => Date
   /** Championships already found finished, which a claim needn't read again. */
@@ -254,48 +261,17 @@ export class LiveryRouter implements CommandRouter {
     return { claim, announcement: claimAnnouncement(claim, hint ? { hint } : {}) }
   }
 
-  /**
-   * Which championship this upload is for (docs/discord-livery-upload.md §7).
-   *
-   * Refuses ambiguity rather than picking. Two unfinished championships is a
-   * real state for a league running a second series, and quietly choosing one
-   * puts a livery on the wrong car — a failure nobody would look for, because
-   * the upload succeeded.
-   */
-  async #championship(read?: Live[] | { problem: string }): Promise<Live | { problem: string }> {
-    const pinned = this.#options.championshipId
-    if (pinned) {
-      try {
-        return {
-          championship: await this.#options.reader.exportChampionship(pinned),
-          championshipId: pinned,
-        }
-      } catch (e) {
-        return {
-          problem:
-            `I can't read the championship this server is set up for (${pinned}). ` +
-            `That's a champctl problem rather than anything you did — tell an admin. ` +
-            `(${e instanceof Error ? e.message : String(e)})`,
-        }
-      }
-    }
-
-    const live = read ?? (await this.#live())
-    if ("problem" in live) return live
-    if (live.length === 1) return live[0] as Live
-    if (live.length === 0) {
-      return {
-        problem:
-          `There's no championship with racing still to come, so there's nowhere to put a ` +
-          `livery. If a new one is being set up, this'll work once it exists.`,
-      }
-    }
-    return {
-      problem:
-        `There are ${live.length} championships running, so I can't tell which one you mean: ` +
-        `${live.map((l) => l.championship.Name ?? l.championshipId).join(", ")}. An admin needs ` +
-        `to pin one with discord.livery.championshipId.`,
-    }
+  /** Which championship this upload is for (docs/discord-livery-upload.md §7). */
+  #championship(read?: Running[] | Problem): Promise<Running | Problem> {
+    return currentChampionship(
+      {
+        reader: this.#options.reader,
+        ...(this.#options.championshipId ? { pinned: this.#options.championshipId } : {}),
+        ...(this.#options.finished ? { finished: this.#options.finished } : {}),
+        ...(this.#options.stalePin ? { stalePin: this.#options.stalePin } : {}),
+      },
+      read,
+    )
   }
 
   /**
@@ -304,7 +280,7 @@ export class LiveryRouter implements CommandRouter {
    * one signed up for next season can claim while this one races. With none,
    * every running one, so each refusal can suggest the names it nearly matched.
    */
-  async #claimTargets(name: string): Promise<Live[] | { problem: string }> {
+  async #claimTargets(name: string): Promise<Running[] | Problem> {
     const live = await this.#live()
     const wanted = name.trim().normalize("NFC")
     const named =
@@ -317,44 +293,9 @@ export class LiveryRouter implements CommandRouter {
     return "problem" in fallback ? fallback : [fallback]
   }
 
-  /** The championships that aren't finished. */
-  async #live(): Promise<Live[] | { problem: string }> {
-    let summaries: Awaited<ReturnType<AcsmReader["listChampionships"]>>
-    try {
-      summaries = await this.#options.reader.listChampionships()
-    } catch (e) {
-      return {
-        problem:
-          `I can't reach Server Manager to work out which championship this is for. ` +
-          `Try again in a minute; if it keeps happening, tell an admin. ` +
-          `(${e instanceof Error ? e.message : String(e)})`,
-      }
-    }
-
-    const live: Live[] = []
-    const finished = this.#options.finished?.all()
-    for (const summary of summaries) {
-      const id = summary.ID
-      if (!id || finished?.has(id)) continue
-      try {
-        const championship = await this.#options.reader.exportChampionship(id)
-        // A finished championship cannot be acted on — the same test the
-        // nightly report uses to decide there is nothing left to say about one.
-        if (!isFinished(championship)) live.push({ championship, championshipId: id })
-        else this.#options.finished?.add(id)
-      } catch {
-        // One unreadable championship should not stop an upload for a different
-        // one. If it was the only one, the count below says so anyway.
-      }
-    }
-
-    return live
+  #live(): Promise<Running[] | Problem> {
+    return running(this.#options.reader, this.#options.finished)
   }
-}
-
-interface Live {
-  championship: Championship
-  championshipId: string
 }
 
 function mb(bytes: number): string {

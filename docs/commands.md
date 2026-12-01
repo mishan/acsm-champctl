@@ -266,6 +266,7 @@ champctl-liveries <championship-id> --zip <pack.zip> [options]
 champctl-liveries <championship-id> --carset <out.zip> [options]
 champctl-liveries <championship-id> --claims [--release <discord-user-id>]
 champctl-liveries <championship-id> --drain [--push] [--watch]
+champctl-liveries --drain --push --watch      whatever is queued, for any championship
 
   --zip <path>          the livery pack
   --carset <path>       write the archive drivers install, from what has been

@@ -28,6 +28,7 @@ import { contentCommand } from "../bot/content.js"
 import { GatewayTransport } from "../bot/discord.js"
 import { type FinishedChampionships, SqliteFinishedStore } from "../bot/finished.js"
 import { LiveryRouter, liveryRouterSettings } from "../bot/livery-router.js"
+import { currentChampionship, tellStalePinOnce } from "../bot/current.js"
 import { AcsmAccessAlarm } from "../bot/acsm-access.js"
 import { carsetUrl } from "../bot/livery.js"
 import { nightlyMessages, splitMessage, standingsMessage } from "../bot/message.js"
@@ -1077,6 +1078,15 @@ async function serve(args: Args): Promise<number> {
     // while the bot was down is taken at its start without a post.
     setInterval(() => installed.peek(), 60_000).unref()
     const livery = profile.discord.livery
+    const stalePin = tellStalePinOnce((content) => {
+      process.stderr.write(`${content}\n`)
+      const channelId = profile.discord?.adminChannelId
+      if (channelId) {
+        transport
+          .post({ channelId, content, source: "discord.adminChannelId in the profile" })
+          .catch((e: unknown) => process.stderr.write(`Couldn't post that: ${asMessage(e)}\n`))
+      }
+    })
     const router = new LiveryRouter({
       reader,
       claims,
@@ -1084,6 +1094,7 @@ async function serve(args: Args): Promise<number> {
       tokens,
       store: liveries,
       finished: finished.for("livery"),
+      stalePin,
       ...liveryRouterSettings(livery),
     })
 
@@ -1098,7 +1109,14 @@ async function serve(args: Args): Promise<number> {
             ...(process.env["CHAMPCTL_REPLAY_URL"]
               ? { replayUrl: process.env["CHAMPCTL_REPLAY_URL"] }
               : {}),
-            ...(livery.championshipId ? { championshipId: livery.championshipId } : {}),
+            current: () =>
+              currentChampionship({
+                reader,
+                ...(livery.championshipId ? { pinned: livery.championshipId } : {}),
+                finished: finished.for("livery"),
+                untilNextStarts: true,
+                stalePin,
+              }),
             reader,
             claims,
             store: incidentStore,

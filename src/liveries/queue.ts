@@ -75,6 +75,12 @@ export interface SubmitResult {
   superseded?: Submission
 }
 
+/**
+ * Where a drain given no championship records that it ran: it applies whatever
+ * is queued, under the championship the bot queued it for.
+ */
+export const ANY_CHAMPIONSHIP = "*"
+
 const MIGRATIONS: Migration[] = [
   {
     name: "queue: initial schema",
@@ -584,11 +590,32 @@ export class SqliteSubmissionQueue {
     return Number(r.changes) > 0
   }
 
+  /**
+   * The later of this championship's drain and one taking whatever is queued,
+   * unless it's halted: that drain passes a halted championship by.
+   */
   async lastDrainRun(championshipId: string): Promise<Date | undefined> {
     const row = this.#db
-      .prepare("SELECT ran_at FROM drain_run WHERE championship_id = ?")
-      .get(championshipId) as unknown as { ran_at: string } | undefined
-    return row ? new Date(row.ran_at) : undefined
+      .prepare(
+        `SELECT MAX(ran_at) AS ran_at FROM drain_run WHERE championship_id = ?
+           OR (championship_id = ? AND NOT EXISTS
+                 (SELECT 1 FROM drain_halt WHERE lower(championship_id) = ?))`,
+      )
+      .get(championshipId, ANY_CHAMPIONSHIP, key(championshipId)) as unknown as {
+      ran_at: string | null
+    }
+    return row.ran_at ? new Date(row.ran_at) : undefined
+  }
+
+  /** Every championship with a submission waiting for the drain. */
+  async waitingChampionships(): Promise<string[]> {
+    const rows = this.#db
+      .prepare(
+        `SELECT DISTINCT championship_id FROM livery_submission WHERE state = 'queued'
+         ORDER BY championship_id`,
+      )
+      .all() as unknown as { championship_id: string }[]
+    return rows.map((r) => r.championship_id)
   }
 
   /** The audit trail, newest first. */

@@ -15,6 +15,7 @@ import { readFile, rename, rm, stat } from "node:fs/promises"
 import { dirname, join } from "node:path"
 
 import type { AcsmReader } from "../acsm/client.js"
+import type { Problem, Running } from "../bot/current.js"
 import type { Championship } from "../acsm/types.js"
 import { classes, normGuid, slots } from "../acsm/view.js"
 import type {
@@ -89,8 +90,8 @@ export interface IncidentRouterOptions {
   acContent?: string
   /** This deployment's /replays, for the clip's link. */
   replayUrl?: string
-  /** The championship whose claims say who a driver is. */
-  championshipId?: string
+  /** The championship whose claims say who a driver is: the one /livery acts on. */
+  current?: () => Promise<Running | Problem>
   reader: AcsmReader
   claims: {
     forDiscordUser(championshipId: string, discordUserId: string): Promise<DriverClaim | undefined>
@@ -143,7 +144,7 @@ export class IncidentRouter {
   readonly #deciding = new Set<string>()
   /** Drafts being opened or withdrawn: a press, a second press, a report again and the sweep. */
   readonly #drafting = new Set<number>()
-  #entryList: { at: number; value: Promise<Championship | undefined> } | undefined
+  #current: { at: number; value: Promise<Running | Problem> } | undefined
   /** Renders run one at a time; a race night's reports can wait their turn. */
   #rendering: Promise<unknown> = Promise.resolve()
 
@@ -183,7 +184,7 @@ export class IncidentRouter {
     if (focused === "what") {
       const who = await this.#who(command.userId, false)
       const mine =
-        who?.claim && who.championship
+        who && "claim" in who && who.claim
           ? this.#reporterCars(who.claim.entrantName, index, who.championship)
           : []
       const choices: Choice[] = []
@@ -227,6 +228,7 @@ export class IncidentRouter {
         content: "Incident reports aren't set up yet: no championship is pinned. Tell an admin.",
       }
     }
+    if ("problem" in who) return { content: who.problem }
     const { claim, championship } = who
     if (!claim) {
       return {
@@ -238,13 +240,6 @@ export class IncidentRouter {
     const index = await this.#index(command.options["race"])
     if (!index)
       return { content: "Pick the race from the list, so I know which recording to look at." }
-    // Without the entry list there's no GUID to check a car against, and a name alone proves nothing.
-    if (!championship) {
-      return {
-        content:
-          "I can't read the championship's entry list right now. Try again in a few minutes.",
-      }
-    }
     const mine = this.#reporterCars(claim.entrantName, index, championship)
     if (mine.length === 0) {
       return {
@@ -875,7 +870,7 @@ export class IncidentRouter {
     const atMs = parseClock(command.options["when"] ?? "")
     if (atMs === undefined) return undefined
     const who = await this.#who(command.userId, false)
-    if (!who?.claim || !who.championship) return undefined
+    if (!who || "problem" in who || !who.claim) return undefined
     const then = index.start + atMs
     const holding = (c: JournalCar) => carAt(index, c.carId, then) === c
     const me = this.#reporterCars(who.claim.entrantName, index, who.championship).find(holding)
@@ -983,15 +978,16 @@ export class IncidentRouter {
    * keystroke asks and Server Manager's rate limit is shared with the rest of the bot.
    */
   async #who(discordUserId: string, fresh: boolean) {
-    const championshipId = this.#o.championshipId
-    if (!championshipId) return undefined
-    const claim = await this.#o.claims.forDiscordUser(championshipId, discordUserId)
+    const current = this.#o.current
+    if (!current) return undefined
     const now = Date.now()
-    if (fresh || !this.#entryList || now - this.#entryList.at > ENTRY_LIST_TTL_MS) {
-      const value = this.#o.reader.exportChampionship(championshipId).catch(() => undefined)
-      this.#entryList = { at: now, value }
+    if (fresh || !this.#current || now - this.#current.at > ENTRY_LIST_TTL_MS) {
+      this.#current = { at: now, value: current() }
     }
-    return { championshipId, claim, championship: await this.#entryList.value }
+    const resolved = await this.#current.value
+    if ("problem" in resolved) return resolved
+    const claim = await this.#o.claims.forDiscordUser(resolved.championshipId, discordUserId)
+    return { ...resolved, claim }
   }
 }
 

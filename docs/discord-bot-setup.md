@@ -144,7 +144,9 @@ Three things to get right:
 `championshipId` is optional. The bot works out which championship uploads
 belong to from the manager, and refuses when the answer is ambiguous — nought
 unfinished championships and two are both cases where quietly choosing one puts
-a livery on the wrong car. If you run a second series, pin it here.
+a livery on the wrong car. If you run a second series, or set up next season
+while this one races, pin it here. A pin lapses when its championship finishes:
+the bot then uses the one still running and tells the admin channel.
 
 ## 5. Decide where the shared database lives
 
@@ -197,11 +199,15 @@ the game server:
 ```sh
 export CHAMPCTL_USERNAME='…'
 export CHAMPCTL_PASSWORD='…'
-champctl-liveries <championship-id> --drain --push --watch
+champctl-liveries --drain --push --watch
 ```
 
-Do one pass by hand first, without `--watch`, and read what it says before
-letting it loop.
+Given no championship it applies whatever is queued, each to the championship
+the bot queued it for, so there's nothing to change when a season ends.
+
+Do one pass by hand first, `champctl-liveries <championship-id> --drain --push`
+for the championship with uploads waiting, and read what it says before letting
+it loop.
 
 Liveries appear at the next practice start. The drain never restarts a practice
 session — a driver uploading at 8pm must not be able to disconnect everyone in

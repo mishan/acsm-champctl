@@ -27,7 +27,7 @@ import { hostname } from "node:os"
 import { dirname, join, resolve } from "node:path"
 import { pathToFileURL } from "node:url"
 
-import { AcsmError, HttpAcsmReader } from "../acsm/client.js"
+import { AcsmError, asMessage, HttpAcsmReader } from "../acsm/client.js"
 import { AcsmAuthError, AcsmSession, PasswordChangeRequiredError } from "../acsm/session.js"
 import { events } from "../acsm/view.js"
 import {
@@ -53,7 +53,7 @@ import {
   readLiveryPack,
   readSingleLivery,
 } from "../liveries/pack.js"
-import { type DrainHalt, SqliteSubmissionQueue } from "../liveries/queue.js"
+import { ANY_CHAMPIONSHIP, type DrainHalt, SqliteSubmissionQueue } from "../liveries/queue.js"
 import { LIBRARY, SqliteLiveryStore } from "../liveries/store.js"
 import { loadProfile } from "../profile/load.js"
 import {
@@ -80,7 +80,7 @@ Usage:
   champctl-liveries <championship-id> --carset <out.zip> [options]
   champctl-liveries <championship-id> --claims [--release <discord-user-id>]
   champctl-liveries <championship-id> --drain [--push]
-  champctl-liveries <championship-id> --drain --push --watch [--interval <s>]
+  champctl-liveries [<championship-id>] --drain --push --watch [--interval <s>]
   champctl-liveries <championship-id> --clear-halt
   champctl-liveries <championship-id> --coverage
   champctl-liveries --import <zip-or-folder> --stock <folder> [--push]
@@ -461,7 +461,21 @@ async function runCommand(argv: readonly string[]): Promise<number> {
     return await importLibrary(args, args.import, args.stock)
   }
   if (args.stock !== undefined) throw new UsageError("--stock only means anything with --import.")
-  if (!args.championshipId) throw new UsageError("Needs a championship id.")
+  if (!args.championshipId) {
+    const others = [
+      args.zip,
+      args.carset !== undefined,
+      args.claims,
+      args.release !== undefined,
+      args.clearHalt,
+      args.coverage,
+      args.restart !== undefined,
+    ]
+    if (args.drain && args.watch && !others.some(Boolean)) return await watchDrain(args)
+    throw new UsageError(
+      "Needs a championship id. Only --drain --watch goes without one, taking whatever is queued.",
+    )
+  }
   if (args.coverage) return await reportCoverage(args, args.championshipId)
 
   if (args.clearHalt) {
@@ -1015,7 +1029,7 @@ function fillBatch<T extends { livery: Livery }>(
  * login every two minutes for ever is a worse thing to do to a server than
  * stopping. `wontComeRight` draws that line.
  */
-async function watchDrain(args: Args, championshipId: string): Promise<number> {
+async function watchDrain(args: Args, championshipId?: string): Promise<number> {
   if (!args.push) {
     // A watcher that only previews looks exactly like a watcher that works,
     // in the logs and in the process list, while applying nothing at all.
@@ -1043,52 +1057,63 @@ async function watchDrain(args: Args, championshipId: string): Promise<number> {
   process.once("SIGTERM", stop)
 
   process.stderr.write(
-    `Draining ${championshipId} every ${intervalSeconds}s. ` +
+    `Draining ${championshipId ?? "whatever is queued"} every ${intervalSeconds}s. ` +
       `Uploads apply by themselves while this is running.\n`,
   )
 
-  let haltLogged = false
+  const haltLogged = new Set<string>()
   while (!stopping) {
+    let failed = false
+    let ids: string[] = []
     try {
-      // `--yes` for the duration: a timer cannot answer a prompt, and a watcher
-      // blocked on one would sit there looking healthy.
-      const code = await drain({ ...args, yes: true }, championshipId, { quiet: true })
-      // Halted: stay up, write nothing, say so once. Exiting would only have
-      // the container restarted into the same refusal, over and over.
-      if (code === EXIT_HALTED) {
-        if (!haltLogged) {
-          process.stderr.write(
-            `Stopped applying liveries to ${championshipId}: a save changed more than the ` +
-              `liveries, or couldn't be checked. Nothing will be written until someone restores ` +
-              `it and runs champctl-liveries ${championshipId} --clear-halt.\n`,
-          )
-          haltLogged = true
-        }
-      } else {
-        haltLogged = false
-      }
-      consecutiveFailures = 0
+      ids = championshipId ? [championshipId] : await queuedChampionships(args)
     } catch (e) {
-      if (e instanceof ChampionshipDriftError || e instanceof ChampionshipUnverifiedError) {
-        // Already recorded as a halt by drain(); the next pass finds it.
-        process.stderr.write(`${e.message}\n`)
-        haltLogged = true
-        if (stopping) break
-        await sleep(intervalMs, () => stopping)
-        continue
-      }
-      if (wontComeRight(e)) {
-        process.stderr.write(
-          `Stopping: ${e.message}\nBad credentials don't come right on their own, and retrying ` +
-            `a login every ${intervalSeconds}s is worse for the server than stopping.\n`,
-        )
-        return 3
-      }
-      consecutiveFailures += 1
-      process.stderr.write(
-        `Drain failed (${consecutiveFailures} in a row): ${e instanceof Error ? e.message : e}\n`,
-      )
+      failed = true
+      process.stderr.write(`Couldn't read the queue: ${asMessage(e)}\n`)
     }
+    for (const id of ids) {
+      if (stopping) break
+      try {
+        // `--yes` for the duration: a timer cannot answer a prompt, and a watcher
+        // blocked on one would sit there looking healthy.
+        const code = await drain({ ...args, yes: true }, id, { quiet: true })
+        // Halted: stay up, write nothing, say so once. Exiting would only have
+        // the container restarted into the same refusal, over and over.
+        if (code === EXIT_HALTED) {
+          if (!haltLogged.has(id)) {
+            process.stderr.write(
+              `Stopped applying liveries to ${id}: a save changed more than the ` +
+                `liveries, or couldn't be checked. Nothing will be written until someone ` +
+                `restores it and runs champctl-liveries ${id} --clear-halt.\n`,
+            )
+            haltLogged.add(id)
+          }
+        } else {
+          haltLogged.delete(id)
+        }
+      } catch (e) {
+        if (e instanceof ChampionshipDriftError || e instanceof ChampionshipUnverifiedError) {
+          // Already recorded as a halt by drain(); the next pass finds it.
+          process.stderr.write(`${e.message}\n`)
+          haltLogged.add(id)
+          continue
+        }
+        if (wontComeRight(e)) {
+          process.stderr.write(
+            `Stopping: ${e.message}\nBad credentials don't come right on their own, and ` +
+              `retrying a login every ${intervalSeconds}s is worse for the server than stopping.\n`,
+          )
+          return 3
+        }
+        // Caught per championship: last season's queue failing every pass must
+        // not hold this season's up behind it.
+        failed = true
+        process.stderr.write(
+          `Draining ${id} failed (${consecutiveFailures + 1} in a row): ${asMessage(e)}\n`,
+        )
+      }
+    }
+    consecutiveFailures = failed ? consecutiveFailures + 1 : 0
 
     if (stopping) break
     const backoff = Math.min(intervalMs * 2 ** consecutiveFailures, maxBackoffMs)
@@ -1096,6 +1121,26 @@ async function watchDrain(args: Args, championshipId: string): Promise<number> {
   }
 
   return 0
+}
+
+/**
+ * The championships with submissions waiting, for a watcher given none. The
+ * bot chose each one when it queued the upload, so this never has to: a
+ * championship id in the compose file was one more thing to change every month,
+ * and a stale one drained last season's queue while this season's waited.
+ */
+async function queuedChampionships(args: Args): Promise<string[]> {
+  const queue = await SqliteSubmissionQueue.open(storePath(args))
+  try {
+    const waiting = await queue.waitingChampionships()
+    // Only on an empty queue: each championship's own drain records its run,
+    // and skips that when halted or failing, which is what stops the bot
+    // promising drivers their uploads apply by themselves.
+    if (waiting.length === 0) await queue.recordDrainRun(ANY_CHAMPIONSHIP, new Date())
+    return waiting
+  } finally {
+    queue.close()
+  }
 }
 
 /**
