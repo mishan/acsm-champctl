@@ -5,7 +5,7 @@
  * to them and a silent reclassification would change behaviour without
  * changing any code the UI can see. And the message, because this is the
  * boundary where an internal failure could carry a path, a query or part of a
- * form out to a browser — champctl's own refusals are written to be read and
+ * form out to a browser — GridMom's own refusals are written to be read and
  * go out verbatim, and everything else gets a generic sentence.
  */
 
@@ -24,7 +24,7 @@ import { ReorderError } from "../src/reorder/plan.js"
 import { ScheduleError } from "../src/finalize/schedule.js"
 import { ApiError, describeError } from "../src/web/errors.js"
 
-describe("champctl's own refusals", () => {
+describe("GridMom's own refusals", () => {
   it("carries an ApiError's status, code and message through", () => {
     const d = describeError(
       new ApiError(400, "bad-round", "That round isn't in this championship."),
@@ -71,7 +71,7 @@ describe("champctl's own refusals", () => {
     expect(d.body.error.code).toBe("finalize")
   })
 
-  it("returns 422 for a reorder champctl declined", () => {
+  it("returns 422 for a reorder GridMom declined", () => {
     const d = describeError(new ReorderError("Round 2 has already been raced."))
     expect(d.status).toBe(422)
     expect(d.body.error.code).toBe("reorder")
@@ -151,7 +151,7 @@ describe("failures that came from ACSM", () => {
     expect(d.body.error.code).toBe("acsm-password-change")
   })
 
-  it("calls ACSM being unreachable a gateway failure, not champctl's", () => {
+  it("calls ACSM being unreachable a gateway failure, not GridMom's", () => {
     const d = describeError(new AcsmError("ACSM returned 503."))
     expect(d.status).toBe(502)
     expect(d.body.error.code).toBe("acsm")
@@ -164,7 +164,7 @@ describe("failures that came from ACSM", () => {
   })
 
   it("does not pass on the transport detail or the path it was fetching", () => {
-    // The real shape from `HttpAcsmReader`: champctl's own sentence wrapped
+    // The real shape from `HttpAcsmReader`: GridMom's own sentence wrapped
     // around whatever undici said. Useful in a terminal; it names an internal
     // address, and the login endpoint that can raise it needs no session.
     const d = describeError(
@@ -217,9 +217,9 @@ describe("anything else", () => {
   })
 
   it("does the same for a thrown non-error", () => {
-    // `throw "boom"` and `throw { path: "/srv/champctl/profiles/batl.json" }`
+    // `throw "boom"` and `throw { path: "/srv/gridmom/profiles/batl.json" }`
     // both reach here, and neither has a message worth forwarding.
-    const d = describeError({ path: "/srv/champctl/profiles/batl.json" })
+    const d = describeError({ path: "/srv/gridmom/profiles/batl.json" })
     expect(d.status).toBe(500)
     expect(d.body.error.message).not.toContain("/srv")
     expect(d.unexpected).toBe(true)

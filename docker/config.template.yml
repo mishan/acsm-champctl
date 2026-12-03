@@ -1,6 +1,6 @@
 ################################################################################
 #
-#  ACSM configuration TEMPLATE for the champctl test harness.
+#  ACSM configuration TEMPLATE for the gridmom test harness.
 #
 #  Not read directly. docker/entrypoint.sh renders this into config.yml at
 #  boot, substituting the __STEAM_*__ placeholders from docker/.env — so
@@ -37,7 +37,7 @@ http:
   hostname: 0.0.0.0:8772
   # Fixed so sessions survive a container restart mid-recon. This is a
   # throwaway local key and must never be reused anywhere real.
-  session_key: champctl-local-harness-not-a-secret
+  session_key: gridmom-local-harness-not-a-secret
   server_manager_base_URL:
   session_store_type: cookie
   session_store_path: ""

@@ -90,7 +90,7 @@ export function check(
  * `champ.no-events` and `champ.no-entrants`. Those are *siblings* of the check
  * id, not dotted children, so prefix matching never reached them and
  * `--suppress champ.acsr` silently did nothing — leaving a league to discover
- * an emitted code that appears in no list champctl prints.
+ * an emitted code that appears in no list GridMom prints.
  */
 function isSuppressed(f: Finding, suppressed: ReadonlySet<string>): boolean {
   if (suppressed.size === 0) return false

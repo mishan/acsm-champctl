@@ -48,7 +48,7 @@ export interface ConfigResponse {
   practiceMinutes: number
   /** The league's named shorthands — "1x40", "2x20" — from its profile. */
   formats: FormatPreset[]
-  /** The champctl release serving this, or `dev`. */
+  /** The GridMom release serving this, or `dev`. */
   version: string
 }
 
@@ -129,7 +129,7 @@ export interface ChampionshipView {
    * The class car list, as folder names.
    *
    * Here so the create screen can show what a clone would inherit instead of
-   * carrying it silently. Off the first class: champctl builds one class per
+   * carrying it silently. Off the first class: GridMom builds one class per
    * championship, and a hand-made multi-class one is not something this screen
    * can represent anyway.
    */
@@ -162,15 +162,15 @@ export interface ContentResponse {
   cars: InstalledItem[]
   tracks: InstalledItem[]
   /**
-   * Track folder name to its layouts, or `null` for "champctl has no index".
+   * Track folder name to its layouts, or `null` for "GridMom has no index".
    *
    * A track with no layout to choose has no entry at all, rather than an empty
-   * array — ACSM spells that case `<default>` and champctl drops it, so the
+   * array — ACSM spells that case `<default>` and GridMom drops it, so the
    * screen can treat "absent" as "this field does not apply here".
    *
    * `null` is a different statement, and the client has to tell them apart:
    * ACSM lists layouts on exactly one page and reading it can fail, so `null`
-   * means champctl does not know, and a field that then offers no choice is
+   * means GridMom does not know, and a field that then offers no choice is
    * claiming something it has not checked. The screen falls back to letting a
    * layout be typed.
    */
@@ -181,7 +181,7 @@ export interface ChampionshipResponse {
   championship: ChampionshipView
   /** The championship as it stands, before anyone edits anything. */
   gridmom: CheckReport
-  /** Set when a save went wrong and champctl has stopped writing liveries to it. */
+  /** Set when a save went wrong and GridMom has stopped writing liveries to it. */
   liveriesHalt: LiveriesHaltView | null
   /** Set, to why, when the livery queue couldn't be read, so whether it's halted is unknown. */
   liveriesHaltUnknown?: string
@@ -414,7 +414,7 @@ export interface TrackRequest {
    *
    * Absent and empty mean the same thing here and both reach the emitter as
    * "no name", which is what ACSM writes for an event it creates — the manager
-   * then shows the track. There is deliberately no default: champctl inventing
+   * then shows the track. There is deliberately no default: GridMom inventing
    * a label would go stale the moment somebody changed the track under it.
    */
   name?: string
@@ -539,7 +539,7 @@ export interface ErrorResponse {
   error: {
     /** Stable machine code, so the UI branches without matching on prose. */
     code: string
-    /** One plain sentence champctl wrote, safe to render as-is. */
+    /** One plain sentence GridMom wrote, safe to render as-is. */
     message: string
   }
 }

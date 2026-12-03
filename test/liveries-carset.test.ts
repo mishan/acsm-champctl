@@ -342,7 +342,7 @@ describe("the store and the carset together", () => {
       "discord",
     )
 
-    const dir = await mkdtemp(join(tmpdir(), "champctl-carset-"))
+    const dir = await mkdtemp(join(tmpdir(), "gridmom-carset-"))
     onTestFinished(() => rm(dir, { recursive: true, force: true }))
     const out = join(dir, "carset.zip")
     const plan = carsetPlan(CHAMP, await store.list(CHAMP), { championshipName: "March 2026" })

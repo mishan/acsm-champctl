@@ -25,7 +25,7 @@
  *
  * `filepath.Dir` is not sanitised there, so a filename carrying `..` writes
  * outside the skins directory — on the league's game server, as whatever user
- * runs it. champctl builds those filenames, so this is the module that has to
+ * runs it. GridMom builds those filenames, so this is the module that has to
  * be sure of them.
  */
 
@@ -107,7 +107,7 @@ export interface PackLimits {
 }
 
 /**
- * The files of a skin the server is sent; the rest stay in champctl's store.
+ * The files of a skin the server is sent; the rest stay in GridMom's store.
  *
  * ACSM shows the preview and the livery swatch and reads the name and number
  * from ui_skin.json; the game server only needs the folder. The textures and
@@ -300,7 +300,7 @@ function assertSafeName(kind: string, value: string, where: string): void {
     throw new LiveryPackError(
       `${where}: "${value}" is not a usable ${kind}. Letters in any script, digits, spaces and ` +
         `. _ ' ( ) [ ] # + - & , ! @ are fine, up to 64 characters, but it can't start with a ` +
-        `dot, a dash or a space. champctl builds a file path out of it and hands that to the ` +
+        `dot, a dash or a space. GridMom builds a file path out of it and hands that to the ` +
         `game server, so a name that could be read as a path or as terminal control is refused.`,
     )
   }
@@ -569,7 +569,7 @@ export function readLiveryPack(
     impossibleSize: (name, claimed, compressed) =>
       `Refusing the pack: its directory says "${name}" is ${claimed} bytes, but it holds ` +
       `${compressed} compressed bytes, which cannot unpack to that. The zip has been damaged or ` +
-      `edited by hand, and what champctl would get back from it is a truncated file.`,
+      `edited by hand, and what GridMom would get back from it is a truncated file.`,
   })
   const liveries: Livery[] = []
   let totalBytes = 0
@@ -635,7 +635,7 @@ export function readLiveryPack(
 }
 
 /**
- * One driver's skin zip, when champctl already knows whose it is.
+ * One driver's skin zip, when GridMom already knows whose it is.
  *
  * The Discord path. A driver sends `my_livery.zip` with the files loose inside
  * it: no car folder, and a filename that is whatever they called it. Neither
@@ -740,7 +740,7 @@ export function usableAsFolder(normalised: string): boolean {
 function assertUsableAsFolder(kind: string, normalised: string, asGiven: string): void {
   if (!usableAsFolder(normalised)) {
     throw new LiveryPackError(
-      `Can't upload for ${kind} ${JSON.stringify(asGiven)}: champctl turns it into a folder on ` +
+      `Can't upload for ${kind} ${JSON.stringify(asGiven)}: GridMom turns it into a folder on ` +
         `the game server and that name can't be one. This is an entry list problem rather than ` +
         `anything wrong with the zip — an admin has to change the name in ACSM before this ` +
         `driver can submit a livery.`,
@@ -781,7 +781,7 @@ function readOneLivery(
     impossibleSize: (name, claimed, compressed) =>
       `Refusing ${carModel}/${driverName}: its directory says "${name}" is ${claimed} bytes, but ` +
       `it holds ${compressed} compressed bytes, which cannot unpack to that. The zip has been ` +
-      `damaged or edited by hand, and what champctl would get back from it is a truncated file.`,
+      `damaged or edited by hand, and what GridMom would get back from it is a truncated file.`,
   })
   const files: SkinFile[] = []
   let totalBytes = 0
@@ -904,7 +904,7 @@ function readOneLivery(
  *
  * A DX10 header is a warning too, though plain Assetto Corsa draws the surface
  * white: the league runs Custom Shaders Patch, which loads them, BC7 especially.
- * The sentence is champctl's own, so it says what a driver here will see
+ * The sentence is GridMom's own, so it says what a driver here will see
  * rather than what plain Assetto Corsa does.
  */
 function textureWarnings(where: string, files: readonly SkinFile[]): TextureWarning[] {

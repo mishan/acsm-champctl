@@ -7,7 +7,7 @@
     {
       "path": "Description",
       "kind": "removed",
-      "before": "Created by champctl recon. Safe to delete."
+      "before": "Created by GridMom recon. Safe to delete."
     },
     {
       "path": "Events[0].Sessions",
@@ -40,7 +40,7 @@
     {
       "path": "Description",
       "kind": "removed",
-      "before": "Created by champctl recon. Safe to delete."
+      "before": "Created by GridMom recon. Safe to delete."
     }
   ],
   "pitBoxes": {

@@ -16,12 +16,12 @@ set -euo pipefail
 # the literal placeholder. Off, and the replacements are quoted as well.
 shopt -u patsub_replacement 2>/dev/null || true
 
-TEMPLATE=${CHAMPCTL_CONFIG_TEMPLATE:-/home/assetto/server-manager/config.template.yml}
-OUTPUT=${CHAMPCTL_CONFIG:-/home/assetto/server-manager/config.yml}
-ASSETTO_DIR=${CHAMPCTL_ASSETTO_DIR:-/home/assetto/server-manager/assetto}
+TEMPLATE=${GRIDMOM_CONFIG_TEMPLATE:-/home/assetto/server-manager/config.template.yml}
+OUTPUT=${GRIDMOM_CONFIG:-/home/assetto/server-manager/config.yml}
+ASSETTO_DIR=${GRIDMOM_ASSETTO_DIR:-/home/assetto/server-manager/assetto}
 AC_SERVER="$ASSETTO_DIR/acServer"
 
-say() { printf 'champctl-harness: %s\n' "$1" >&2; }
+say() { printf 'gridmom-harness: %s\n' "$1" >&2; }
 
 # YAML single-quoted scalars escape a quote by doubling it, which is the only
 # character that needs handling once the value is quoted in the template.
@@ -31,7 +31,7 @@ say() { printf 'champctl-harness: %s\n' "$1" >&2; }
 # quote for the pattern parser, so this matches a bare ' and replaces it with
 # ''. Verified against  quote'inside -> quote''inside  and  'leading -> ''leading.
 # There is a check for this at the bottom of the file; run the script with
-# CHAMPCTL_SELF_TEST=1 to exercise it.
+# GRIDMOM_SELF_TEST=1 to exercise it.
 yaml_single_quote() { printf '%s' "${1//\'/\'\'}"; }
 
 # force_update goes into the YAML *unquoted*, because it has to land as a
@@ -56,7 +56,7 @@ yaml_boolean() {
   esac
 }
 
-if [[ "${CHAMPCTL_SELF_TEST:-}" == "1" ]]; then
+if [[ "${GRIDMOM_SELF_TEST:-}" == "1" ]]; then
   fail=0
   check() {
     local got; got=$(yaml_single_quote "$1")

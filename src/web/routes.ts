@@ -125,7 +125,7 @@ import { dirname, join } from "node:path"
 declare module "fastify" {
   interface FastifyContextConfig {
     /**
-     * Reachable without a champctl session.
+     * Reachable without a GridMom session.
      *
      * Absent means protected. Every route that wants otherwise says so at the
      * route, where the person adding it is looking.
@@ -165,7 +165,7 @@ export interface ApiContext {
   spectatorPlans: PlanStore<SpectatorPlan>
   /**
    * The livery queue's database, shared with the drain: a halt there stops
-   * every champctl write of a championship's form, and its lease keeps two
+   * every GridMom write of a championship's form, and its lease keeps two
    * such writes from overlapping. Backups go in `backups` beside it.
    */
   liveriesStore: string
@@ -175,7 +175,7 @@ export interface ApiContext {
    * that Brands Hatch is `ks_brands_hatch`.
    */
   content: ContentCache
-  /** The release this is, from the image's `CHAMPCTL_VERSION`; `dev` outside one. */
+  /** The release this is, from the image's `GRIDMOM_VERSION`; `dev` outside one. */
   version: string
   /**
    * Track layouts, held the same way — but read on a caller's session rather
@@ -264,7 +264,7 @@ const planBodySchema = {
     extraLap: { type: "boolean" },
     // At least a minute: every reader of the export takes 0 to mean "use the
     // league default", so a 0 written here would disagree with the start time
-    // champctl worked out from it.
+    // GridMom worked out from it.
     practiceMinutes: { type: "integer", minimum: 1, maximum: MAX_MINUTES },
     qualiMinutes: { type: "integer", minimum: 1, maximum: MAX_MINUTES },
     quali: {
@@ -569,7 +569,7 @@ export function apiRoutes(ctx: ApiContext): FastifyPluginAsync {
           throw new ApiError(
             429,
             "throttled",
-            `Too many failed logins from this address. champctl forwards these to ${ctx.baseUrl}, ` +
+            `Too many failed logins from this address. GridMom forwards these to ${ctx.baseUrl}, ` +
               `so it stops asking on your behalf for ${Math.ceil(wait / 60_000)} more minutes. ` +
               `If this is you, that is how long until the next attempt.`,
           )
@@ -585,7 +585,7 @@ export function apiRoutes(ctx: ApiContext): FastifyPluginAsync {
           // for the address: a handful of timeouts or 502s and the person was
           // locked out for another fifteen minutes *after* the service came
           // back, having never typed a wrong password. The throttle exists to
-          // stop champctl forwarding guesses at someone else's manager, and a
+          // stop GridMom forwarding guesses at someone else's manager, and a
           // manager that is down is not being guessed at.
           if (isRejectedCredential(e)) ctx.throttle.fail(req.ip)
           throw e
@@ -639,7 +639,7 @@ export function apiRoutes(ctx: ApiContext): FastifyPluginAsync {
      *
      * Behind a session like every other read, even though ACSM serves both
      * listings without credentials. Not for secrecy — it is a list of folder
-     * names — but because it is champctl's most expensive read, and an
+     * names — but because it is GridMom's most expensive read, and an
      * unauthenticated endpoint that walks five pages of a league's manager is
      * something a stranger could point at that manager on a loop.
      */
@@ -647,13 +647,13 @@ export function apiRoutes(ctx: ApiContext): FastifyPluginAsync {
      * The layout index, on this caller's session, and never fatal.
      *
      * On the caller's session because the form that lists layouts is the one
-     * page ACSM will not serve without a login, and champctl holds no
+     * page ACSM will not serve without a login, and GridMom holds no
      * credentials of its own. Held for an hour afterwards, so it is one read
      * per manager rather than one per screen.
      *
      * Nothing here is worth failing a request over: the create screen falls
      * back to a free-text layout field, and gridmom skips its layout checks.
-     * Both degrade to what champctl did before it could read layouts at all.
+     * Both degrade to what GridMom did before it could read layouts at all.
      *
      * Logged, though, and that is not decoration. Swallowed silently this reads
      * as a manager whose tracks each have one layout — a wrong answer shaped
@@ -1122,7 +1122,7 @@ export function apiRoutes(ctx: ApiContext): FastifyPluginAsync {
             throw new ApiError(
               409,
               "liveries-halted",
-              `champctl has stopped writing this championship since a save on ` +
+              `gridmom has stopped writing this championship since a save on ` +
                 `${halt.haltedAt.toISOString()}: ${halt.reason} Check it, resume it here, and try again.`,
             )
           }
@@ -1158,7 +1158,7 @@ export function apiRoutes(ctx: ApiContext): FastifyPluginAsync {
               throw new ApiError(
                 409,
                 "liveries-halted",
-                "champctl has just stopped writing this championship after a save went wrong. Nothing was written.",
+                "GridMom has just stopped writing this championship after a save went wrong. Nothing was written.",
               )
             }
             const checked = await checkChampionshipSave(
@@ -1215,7 +1215,7 @@ export function apiRoutes(ctx: ApiContext): FastifyPluginAsync {
     )
 
     /**
-     * Lets champctl write this championship's form again after a halt. The
+     * Lets GridMom write this championship's form again after a halt. The
      * staff who'd check the championship have no CLI, so this is theirs.
      */
     app.post<{ Params: { id: string }; Body: { haltedAt: string } }>(
@@ -1256,7 +1256,7 @@ export function apiRoutes(ctx: ApiContext): FastifyPluginAsync {
             throw new ApiError(
               409,
               "halt-changed",
-              "champctl stopped writing this championship again since this was shown. " +
+              "GridMom stopped writing this championship again since this was shown. " +
                 "Nothing was resumed; look at the new reason first.",
             )
           }
@@ -1273,7 +1273,7 @@ export function apiRoutes(ctx: ApiContext): FastifyPluginAsync {
      * A past championship, rebuilt as a new one, and written nowhere.
      *
      * The same `cloneChampionship` and the same `check` the CLI runs — one built
-     * by the browser and one built by `champctl-championship clone` are the same
+     * by the browser and one built by `gridmom championship clone` are the same
      * championship or one of them is wrong.
      *
      * The source is both template and spec: `specFromChampionship` reads the
@@ -1351,7 +1351,7 @@ export function apiRoutes(ctx: ApiContext): FastifyPluginAsync {
           })
         } catch (e) {
           // The emitter's refusals are written for a person and are about the
-          // request rather than about champctl — an empty car list, a
+          // request rather than about GridMom — an empty car list, a
           // championship with no name to inherit. 422 for the same reason a gridmom block
           // is: understood, and declined.
           if (e instanceof EmitError) throw new ApiError(422, "emit", named(e.message))
@@ -1594,9 +1594,9 @@ function requireSession(ctx: ApiContext, req: FastifyRequest): StoredSession {
     401,
     id ? "session-expired" : "not-authenticated",
     id
-      ? "Your champctl session has expired. Log in again — nothing was lost, and the round is " +
+      ? "Your GridMom session has expired. Log in again — nothing was lost, and the round is " +
           "still where you left it."
-      : "Log in to champctl with your ACSM username and password.",
+      : "Log in to GridMom with your ACSM username and password.",
   )
 }
 

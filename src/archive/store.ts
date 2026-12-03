@@ -159,7 +159,7 @@ export class SqliteArchiveStore implements ArchiveStore {
     // 0700 on any directory this creates. The archive holds driver names and
     // Steam GUIDs, and .gitignore keeps it out of the repo but does nothing
     // about the other accounts on a league VPS — under the usual 0022 umask
-    // the default is world-readable. Only directories champctl creates are
+    // the default is world-readable. Only directories GridMom creates are
     // restricted; an existing one is the operator's to set, and quietly
     // rewriting its mode would be worse than leaving it.
     if (path !== ":memory:") await mkdir(dirname(path), { recursive: true, mode: 0o700 })

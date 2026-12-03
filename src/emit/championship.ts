@@ -177,7 +177,7 @@ export function emitChampionship(options: EmitOptions): EmitResult {
     )
   }
 
-  // A spec is usually parsed JSON — champctl-championship reads one from a file — so
+  // A spec is usually parsed JSON — gridmom championship reads one from a file — so
   // a blank track is a plausible typo rather than a programming error. Left
   // alone it emits an event with `Track: ""`, which ACSM accepts and then
   // fails to load on race night.
@@ -334,7 +334,7 @@ export function emitChampionship(options: EmitOptions): EmitResult {
     if (!s) {
       throw new EmitError(
         `Internal: the schedule has ${schedule.length} entries for ${spec.rounds.length} rounds, ` +
-          `so round ${i + 1} has no date. This is a champctl bug, not a problem with the spec.`,
+          `so round ${i + 1} has no date. This is a GridMom bug, not a problem with the spec.`,
       )
     }
     return s
@@ -637,7 +637,7 @@ function buildEvent(o: BuildEventOptions): ChampionshipEvent {
      * July's round one, while `RaceSetup.Track` was correct throughout. gridmom
      * reported the right tracks and the manager displayed the wrong ones.
      *
-     * Empty rather than a label champctl invents, because that is what ACSM
+     * Empty rather than a label GridMom invents, because that is what ACSM
      * itself writes — every event in a championship it created exports as
      * `Name: ""` — and the manager derives the display name from the track.
      * Making one up here would be a second answer to a question ACSM already

@@ -68,7 +68,7 @@ describe("parsing an ACSM event form", () => {
    * Measured against 2.4.15, not reasoned about. The event form renders one
    * skin `<select>` per entrant, and the ones belonging to `any_car_model`
    * slots come back with no options at all, because ACSM populates them from
-   * JavaScript that champctl doesn't run. Six entrants gave two skins; forcing
+   * JavaScript that GridMom doesn't run. Six entrants gave two skins; forcing
    * that POST through by hand got an HTTP 500 out of ACSM, which indexes these
    * arrays in parallel without a length check. Padding turned it into a 302
    * with every skin still attached to its own car.
@@ -164,7 +164,7 @@ describe("entry list shape checking", () => {
    * an explicit 0 or 1 first, so a real browser sends all three, correctly
    * paired, and the feature works.
    *
-   * champctl now produces the same three values. It still strips them before
+   * GridMom now produces the same three values. It still strips them before
    * POST, which is unchanged behaviour and still safe — absent reads as false
    * for everyone. Sending them faithfully would preserve a genuinely ticked
    * one, and is worth doing once someone has measured it against a live

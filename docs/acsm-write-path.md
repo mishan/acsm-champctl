@@ -23,7 +23,7 @@ built from a 1.7.8 zip stays 1.7.8 however long it runs.
 
 A 1.7.x harness **does** settle:
 
-- Whether champctl's own machinery works end to end — login, cookie jar, form
+- Whether GridMom's own machinery works end to end — login, cookie jar, form
   parse, mutate, POST, re-export, diff. This is most of the risk in the client,
   and none of it is version-specific.
 - The shape of the round-trip: which fields ACSM rewrites on import, whether
@@ -76,7 +76,7 @@ Note the unguarded indexing on `EntryList.Car`, `Skin`, `Name`, `Team`, `GUID`,
 `Ballast`, `Restrictor`, `FixedSetup` and `InternalUUID`: a short array there is
 an index-out-of-range panic in ACSM, not a validation message.
 
-**Consequence for champctl:** build the POST body by round-tripping the rendered
+**Consequence for gridmom:** build the POST body by round-tripping the rendered
 form, never by assembling it from the JSON export. This is the plan's §3.2
 read-modify-write rule, and the source is why it isn't optional.
 
@@ -123,7 +123,7 @@ Two things worth keeping from being wrong about it:
 
 - The `else` branch above is still real and still dangerous. Any client that
   omits the key renumbers every pit box, whether or not the form renders it.
-  champctl round-trips whatever the form gives it, so this is safe by
+  GridMom round-trips whatever the form gives it, so this is safe by
   construction rather than by luck.
 - **Still unverified on 2.4.5.** 1.7.9 renders it; that is one data point about
   a build BATL doesn't run. `npm run recon:forms` reports the count, so a run
@@ -190,13 +190,13 @@ above is fed exactly what it expects. The `formValueAsInt(...) == 1` in that
 snippet is the other half of the same story: ACSM's Go side has never been
 given the browser default `on`, and reads it as false.
 
-**Consequence for champctl**, and it is much broader than these two keys:
+**Consequence for GridMom**, and it is much broader than these two keys:
 `parseForm` emits `1`/`0` for every checkbox on the page. Echoing a form back
 the browser-standard way turned off every box that was on — measured on 2.4.5,
 a single finalize took an event from three sessions to none while reporting
 success. See `docs/acsm-2.4.15.md` §5.
 
-champctl still strips these two per-entrant keys before POST, which is
+GridMom still strips these two per-entrant keys before POST, which is
 unchanged behaviour and safe: absent reads as false for everyone. Sending them
 faithfully is now possible and would preserve a genuinely ticked one, and wants
 measuring against a live manager before it changes.
@@ -228,7 +228,7 @@ premium build, and it means:
 
 - The harness on the public image cannot exercise `AcsmReader.listChampionships`
   or `standings`. Those stay verified against live BATL only.
-- Any league on the public build gets a champctl that can check a championship
+- Any league on the public build gets a GridMom that can check a championship
   by ID but can't discover them. `gridmom list` should fail with something
   better than a JSON parse error there.
 
@@ -283,7 +283,7 @@ So a wrong password is a **200 with the login page**, not a 401, and success is
 a **302**. That's the stable signal across versions.
 
 The session cookie name is not. 2.4.5 calls it `_acsm_data`; the 1.7.x login
-form doesn't even have the `RememberMe` field 2.4.5's does. champctl briefly
+form doesn't even have the `RememberMe` field 2.4.5's does. GridMom briefly
 judged success by `_acsm_data` being set, which reported a perfectly good 1.7.8
 login as `Login as admin failed`. Extra form fields are harmless — Go ignores
 what it doesn't read — so sending `RememberMe` anyway is fine.
@@ -319,7 +319,7 @@ Failure is invisible from the response: on a bad import ACSM adds a flash and
 re-renders the page with a **200**, so there is no status code to check. Only
 the redirect to `/championship/{id}` means success.
 
-So champctl reads the mechanism off the form rather than assuming
+So GridMom reads the mechanism off the form rather than assuming
 (`detectImportMechanism`): a file input means multipart with that field name, a
 textarea means urlencoded with that field name, neither means say so loudly.
 
@@ -351,7 +351,7 @@ const (
 
 Both `RaceSetup.Sessions` and the event's `Sessions` are
 `map[SessionType]...`, so an unrecognised key is **not an error** — it just
-never matches. champctl originally looked up `"Race"`, which meant every §6.3
+never matches. GridMom originally looked up `"Race"`, which meant every §6.3
 format check quietly found nothing and passed. Silence, not a crash.
 
 Read sessions through `session()` / `eventSession()` in `view.ts`, which resolve
@@ -416,7 +416,7 @@ event-schedule-recurrence
 
 posted to `/championship/{id}/event/{eventID}/schedule`. A separate request from
 the event save, so changing a quali time is two writes (plan §5.2). Note
-`recurrence` — scheduled events can repeat, which champctl doesn't model yet.
+`recurrence` — scheduled events can repeat, which GridMom doesn't model yet.
 
 **Round trip:** faithful. Seven raw differences, all explained:
 
@@ -484,7 +484,7 @@ Two things still unconfirmed, both cheap to settle on the harness:
 - Whether the single field is a hidden input, a select, or something else.
   Only the count and the value were captured.
 - The same question for the other boolean-looking scalars on that form —
-  `ABSAllowed`, `TyreBlanketsAllowed`, `ForceVirtualMirror`. champctl doesn't
+  `ABSAllowed`, `TyreBlanketsAllowed`, `ForceVirtualMirror`. GridMom doesn't
   write any of them yet, so nothing depends on the answer today, but anything
   that starts writing them needs to ask first.
 
@@ -497,7 +497,7 @@ before deciding what a field means.
 ## 15. `Track` and `TrackLayout` cannot be round-tripped by the HTML rules
 
 Measured on **2.4.15**, and this one had already destroyed data: every event
-save champctl made rewrote the round's layout, and some of them rewrote the
+save GridMom made rewrote the round's layout, and some of them rewrote the
 track.
 
 The event form renders both as `<select>`, and the browser rules our parser
@@ -510,7 +510,7 @@ track's layouts as `{track}:{layout}`, with `{track}:<default>` for a track that
 has none. On load, `loadTrackLayouts()` empties it and rebuilds it from the
 chosen track's layouts alone, with bare values (`indy`, not
 `ks_brands_hatch:indy`). A browser therefore never sends what the server
-rendered. champctl runs no JavaScript, so it sent the first option:
+rendered. GridMom runs no JavaScript, so it sent the first option:
 
 ```
 before: ks_brands_hatch "indy"
@@ -528,10 +528,10 @@ The server does say which layout is current, in the only place it can without a
 `src/acsm/event-form.ts` reads it, and `findEventForm` applies it to every
 event-form write.
 
-Where champctl deliberately parts company with a browser: when the track has
+Where GridMom deliberately parts company with a browser: when the track has
 layouts and none is marked current — an event whose stored layout is not one
 this track has — the page's rebuilt dropdown would be *showing* the first
-layout, and a browser would post that. champctl posts `""`. There is nobody
+layout, and a browser would post that. GridMom posts `""`. There is nobody
 looking at a dropdown here to notice that Brands Hatch just became `indy`, so
 guessing would write a plausible wrong answer into a race under cover of a save
 about something else.

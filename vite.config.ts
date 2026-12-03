@@ -21,7 +21,7 @@ export default defineConfig({
   server: {
     /**
      * `npm run dev` serves the client and forwards the API to a
-     * `champctl-serve` on 3000.
+     * `gridmom serve` on 3000.
      *
      * `changeOrigin` stays off deliberately. With it off the proxied request
      * keeps `Host: localhost:5173`, which matches the browser's `Origin`, so

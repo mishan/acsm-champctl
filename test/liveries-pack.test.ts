@@ -152,7 +152,7 @@ describe("readLiveryPack refusals", () => {
   it("refuses a path that climbs out of the pack", () => {
     // ACSM builds the destination with filepath.Dir(header.Filename) and does
     // not sanitise it, so this writes outside the skins directory on the game
-    // server. champctl chooses those filenames, so this is where it stops.
+    // server. GridMom chooses those filenames, so this is where it stops.
     refuses(() => pack({ [`../../etc/Misha.zip`]: skin() }), /climbs out of the pack/)
   })
 
@@ -658,7 +658,7 @@ describe("readLiveryPack limits", () => {
 /**
  * The Discord path (docs/discord-livery-upload.md §4).
  *
- * A driver sends a bare skin zip and champctl supplies the two things the CLI
+ * A driver sends a bare skin zip and GridMom supplies the two things the CLI
  * reads off the pack's own filenames. The point of these tests is not that
  * `readSingleLivery` works — it is that it refuses everything `readLiveryPack`
  * refuses, since it is about to be handed bytes by a stranger rather than by an
@@ -764,7 +764,7 @@ describe("readSingleLivery", () => {
   /**
    * The refusal that is aimed at the operator rather than the driver.
    *
-   * ACSM will store an entrant name that champctl cannot turn into a folder, so
+   * ACSM will store an entrant name that GridMom cannot turn into a folder, so
    * this is reachable without anybody doing anything wrong — and telling the
    * driver their zip is bad would send them re-zipping a file that was never
    * the problem.

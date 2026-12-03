@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 /**
- * champctl-championship — build a championship and, optionally, import it (plan §5.1).
+ * gridmom championship — build a championship and, optionally, import it (plan §5.1).
  *
  * The phase 4 emitter with a face on it.
  *
  * This one creates championships, so the safety ordering is stricter than
- * `champctl-finalize`'s. By default it **prints a summary and writes nothing
+ * `gridmom finalize`'s. By default it **prints a summary and writes nothing
  * at all**: the championship JSON reaches a file only with `--out`, and ACSM
  * only with `--import`. An accidental extra import is recoverable — delete it
  * — but only if you notice, and a championship that appears without anyone
@@ -49,11 +49,11 @@ import {
 // while there is still only one class.
 export { UsageError }
 
-const USAGE = `champctl-championship — create a championship
+const USAGE = `gridmom championship — create a championship
 
 Usage:
-  champctl-championship build --spec <spec.json> --template <export.json> [options]
-  champctl-championship clone <championship-id> [options]
+  gridmom championship build --spec <spec.json> --template <export.json> [options]
+  gridmom championship clone <championship-id> [options]
 
 Options:
   --spec <path>         championship spec JSON (see docs/commands.md). Required for build.
@@ -66,19 +66,19 @@ Options:
   --out <path>          write the championship JSON here
   --import              send it to ACSM. Without this, nothing is written.
   --yes                 skip the confirmation prompt
-  --profile <id|path>   league profile (default: $CHAMPCTL_PROFILE, else batl)
+  --profile <id|path>   league profile (default: $GRIDMOM_PROFILE, else batl)
   --pits <path>         track pit table
-                        (default: $CHAMPCTL_PITS, else data/track-pits.json)
+                        (default: $GRIDMOM_PITS, else data/track-pits.json)
   --base-url <url>      override the profile's ACSM base URL
   --json                machine-readable summary
   -h, --help            this
 
-Credentials for --import come from CHAMPCTL_USERNAME and CHAMPCTL_PASSWORD.
+Credentials for --import come from GRIDMOM_USERNAME and GRIDMOM_PASSWORD.
 
 Exit codes:
   0  built (and imported, if asked)
   2  gridmom found an error in the generated championship
-  3  champctl itself failed
+  3  GridMom itself failed
 `
 
 interface Args {
@@ -220,7 +220,7 @@ async function readJson<T>(path: string, what: string): Promise<T> {
  * `readJson<ChampionshipSpec>` is a cast, not a check — parsing tells you the bytes
  * were JSON, nothing more. A spec of `{}` got as far as `spec.rounds.length`
  * and died with "Cannot read properties of undefined (reading 'length')" and
- * exit 3, which reads as champctl breaking rather than as a bad file. The
+ * exit 3, which reads as GridMom breaking rather than as a bad file. The
  * `--template` path already fails properly, with an EmitError naming the
  * problem, so this only brings `--spec` up to the same standard.
  *
@@ -251,7 +251,7 @@ export async function main(argv: readonly string[]): Promise<number> {
     return await runCommand(argv)
   } catch (e) {
     if (e instanceof UsageError) return reportUsageError(e, USAGE)
-    // Same split as champctl-finalize: a ScheduleError is a date or time the
+    // Same split as gridmom finalize: a ScheduleError is a date or time the
     // person typed, so it gets the usage block that documents the flag. An
     // EmitError is about the *contents* of a spec or template file, where the
     // message is long and specific and the usage block adds nothing.
@@ -358,11 +358,11 @@ async function importIt(
   const baseUrl = args.baseUrl ?? profileBaseUrl
   if (!baseUrl) throw new UsageError("No ACSM base URL for the import.")
 
-  const username = process.env["CHAMPCTL_USERNAME"]
-  const password = process.env["CHAMPCTL_PASSWORD"]
+  const username = process.env["GRIDMOM_USERNAME"]
+  const password = process.env["GRIDMOM_PASSWORD"]
   if (!username || !password) {
     throw new UsageError(
-      "--import needs CHAMPCTL_USERNAME and CHAMPCTL_PASSWORD in the environment. They are read " +
+      "--import needs GRIDMOM_USERNAME and GRIDMOM_PASSWORD in the environment. They are read " +
         "from there rather than from a flag so they stay out of shell history.",
     )
   }
@@ -401,9 +401,9 @@ function specOverrides(args: Args): Partial<ChampionshipSpec> {
   return o
 }
 
-/** Entry point for `bin/champctl-championship.js` and `npm run championship`. */
+/** Entry point for `gridmom championship` and `npm run championship`. */
 export async function run(argv: readonly string[]): Promise<void> {
-  await runCli({ name: "champctl-championship", usage: USAGE, main }, argv)
+  await runCli({ name: "gridmom championship", usage: USAGE, main }, argv)
 }
 
 if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {

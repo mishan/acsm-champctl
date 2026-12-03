@@ -8,7 +8,7 @@
  * (plan §3.2). Losing three weeks of results to a convenience feature is the
  * worst outcome this tool can produce, so that route is not on the table.
  *
- * So champctl reorders the calendar by moving what a round *is* between the
+ * So GridMom reorders the calendar by moving what a round *is* between the
  * slots, rather than moving the slots. Round 2 stays event `abc` with its own
  * entry list, its own results and its own place in the array; what changes is
  * the track it runs at and the format it runs. Every write is the ordinary
@@ -27,7 +27,7 @@
  *   season schedule must not do.
  *
  * The name staying is the same argument as the date, and it also happens to be
- * the safe answer: champctl has never captured a field for the event name on
+ * the safe answer: GridMom has never captured a field for the event name on
  * the edit form, so writing one would be a guess on the write path.
  *
  * Nothing here writes. `apply.ts` does that.
@@ -209,7 +209,7 @@ export function assertNothingRaced(
   throw new ReorderError(
     `${raced.length === 1 ? `Round ${raced[0]} has` : `Rounds ${raced.join(", ")} have`} already ` +
       `been raced, and this order would move ${raced.length === 1 ? "it" : "them"}. Results belong ` +
-      `to the track they were set at, so champctl won't move a round that has run. Reorder the ` +
+      `to the track they were set at, so GridMom won't move a round that has run. Reorder the ` +
       `rounds still to come.`,
   )
 }
@@ -259,8 +259,8 @@ export async function planReorder(
     const eventId = (slot.ID ?? "").trim()
     if (!eventId) {
       throw new ReorderError(
-        `Round ${i + 1} has no event id in the export, so champctl has no form to post to it. ` +
-          `The export may be from a build champctl hasn't seen; reload and look at the round in ACSM.`,
+        `Round ${i + 1} has no event id in the export, so GridMom has no form to post to it. ` +
+          `The export may be from a build GridMom hasn't seen; reload and look at the round in ACSM.`,
       )
     }
 

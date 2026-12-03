@@ -21,7 +21,7 @@ describe("pacing logins against ACSM's limiter", () => {
   let statePath = ""
 
   beforeEach(async () => {
-    dir = await mkdtemp(join(tmpdir(), "champctl-pace-"))
+    dir = await mkdtemp(join(tmpdir(), "gridmom-pace-"))
     statePath = join(dir, "window.json")
   })
   afterEach(async () => {

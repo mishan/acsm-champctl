@@ -6,7 +6,7 @@
 #   scripts/harness/oss.sh start   # download if needed, boot, wait for ready
 #   scripts/harness/oss.sh stop
 #
-# This is the *only* build champctl's live suite can run unattended. 2.4.x
+# This is the *only* build GridMom's live suite can run unattended. 2.4.x
 # needs a per-purchase ACSM.License that cannot go in a public repo, and 1.7.x
 # needs neither that nor a Steam account — so the public build is what makes
 # the live suite a CI gate rather than something someone remembers to run.
@@ -70,7 +70,7 @@ import re, sys
 path, port = sys.argv[1], sys.argv[2]
 s = open(path).read()
 s = re.sub(r'hostname:.*', f'hostname: 127.0.0.1:{port}', s, count=1)
-s = re.sub(r'session_key:.*', 'session_key: champctl-local-harness-not-a-secret', s, count=1)
+s = re.sub(r'session_key:.*', 'session_key: gridmom-local-harness-not-a-secret', s, count=1)
 s = re.sub(r'^(\s*)path: server_manager\.db', r'\1path: db/server_manager.db', s, count=1, flags=re.M)
 open(path, 'w').write(s)
 PY
@@ -85,7 +85,7 @@ prepare_dirs() {
   # miss: 1.7.9's event edit form enumerates tracks to build its dropdown and
   # answers 500 without somewhere to enumerate ("couldn't build championship
   # race ... open assetto/content/tracks"). Eleven live tests failed on that,
-  # and every one of them read like a champctl bug.
+  # and every one of them read like a GridMom bug.
   mkdir -p "$RUN/db" "$RUN/assetto/system" "$RUN/assetto/content/cars"
   # Tracks are synthesised rather than downloaded — no licence question, no
   # Steam, and a pit count a test can assert. See scripts/harness/tracks.ts.

@@ -32,7 +32,7 @@ const open = () => SqliteSubmissionQueue.open(":memory:")
  * column directly is the only way to assert the property the comments promise.
  */
 const onDisk = async () => {
-  const dir = await mkdtemp(join(tmpdir(), "champctl-queue-"))
+  const dir = await mkdtemp(join(tmpdir(), "gridmom-queue-"))
   const path = join(dir, "liveries.db")
   const queue = await SqliteSubmissionQueue.open(path)
   const peek = new DatabaseSync(path)
@@ -257,7 +257,7 @@ describe("SqliteSubmissionQueue", () => {
 /**
  * The heartbeat that keeps `autoApply` honest.
  *
- * The timer lives in champctl-liveries, which holds the ACSM credentials the
+ * The timer lives in gridmom liveries, which holds the ACSM credentials the
  * bot must never have — so the profile flag is a claim about a different
  * process, and without something to check it an operator who sets the flag and
  * forgets the watcher has every driver told "shortly" for ever.
@@ -322,7 +322,7 @@ describe("the drain lease", () => {
   // sees the first one's committed row. BEGIN IMMEDIATE is what makes the
   // interleaved case safe and it is not tested here.
   const twoProcesses = async () => {
-    const dir = await mkdtemp(join(tmpdir(), "champctl-lease-"))
+    const dir = await mkdtemp(join(tmpdir(), "gridmom-lease-"))
     const db = join(dir, "liveries.db")
     const a = await SqliteSubmissionQueue.open(db)
     const b = await SqliteSubmissionQueue.open(db)
@@ -415,16 +415,16 @@ describe("the drain lease", () => {
 })
 
 describe("which championship a halt or lease is for", () => {
-  // ACSM reads ids case-insensitively, and the CLI, the drain and champctl web
+  // ACSM reads ids case-insensitively, and the CLI, the drain and GridMom web
   // each get theirs from somewhere different. Rows already written under
   // another spelling, by this version or an older one still running during an
   // upgrade, have to count too.
   const UPPER = CHAMP.toUpperCase()
   const MIXED = "Aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee"
 
-  /** A queue, and a second connection writing rows as an older champctl did. */
+  /** A queue, and a second connection writing rows as an older GridMom did. */
   async function withOldWriter() {
-    const dir = await mkdtemp(join(tmpdir(), "champctl-queue-"))
+    const dir = await mkdtemp(join(tmpdir(), "gridmom-queue-"))
     const path = join(dir, "liveries.db")
     const q = await SqliteSubmissionQueue.open(path)
     const old = new DatabaseSync(path)

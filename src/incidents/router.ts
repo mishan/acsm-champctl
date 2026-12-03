@@ -233,7 +233,7 @@ export class IncidentRouter {
     if (!claim) {
       return {
         content:
-          "First tell champctl which driver you are, with `/racer claim` and your name as it " +
+          "First tell GridMom which driver you are, with `/racer claim` and your name as it " +
           "appears on the entry list. Then report the incident.",
       }
     }

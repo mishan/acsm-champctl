@@ -42,7 +42,7 @@ export class AcsmAuthError extends Error {
  * What it does with a session that has expired between reading a form and
  * posting it — to "/" on 2.4.15, "/login" on 1.7.9 — and plausibly with an
  * account that may not write. An auth error rather than a write error so the
- * web UI ends the champctl session and offers the login screen: as a 502 it
+ * web UI ends the GridMom session and offers the login screen: as a 502 it
  * said "sign in again" and left a dead session in place, and the retry then
  * failed on the form page instead.
  */
@@ -87,12 +87,12 @@ export class PasswordChangeRequiredError extends AcsmAuthError {
 }
 
 /**
- * A write ACSM refused, or one champctl refused to send.
+ * A write ACSM refused, or one GridMom refused to send.
  *
  * Extends `AcsmError` because that is what it is — a failure talking to ACSM —
  * and because every CLI already has a branch for `AcsmError` that reports it as
  * such. Extending plain `Error` meant those branches missed it and it fell
- * through to the catch-all, so a refused save was reported as "champctl itself
+ * through to the catch-all, so a refused save was reported as "GridMom itself
  * failed" rather than as ACSM saying no.
  */
 export class AcsmWriteError extends AcsmError {
@@ -102,7 +102,7 @@ export class AcsmWriteError extends AcsmError {
   }
 }
 
-/** A write champctl refused to send: nothing reached ACSM. */
+/** A write GridMom refused to send: nothing reached ACSM. */
 export class UnsentWriteError extends AcsmWriteError {
   constructor(message: string, url?: string) {
     super(message, undefined, url)
@@ -117,7 +117,7 @@ export class UnsentWriteError extends AcsmWriteError {
  * It does not know or care which cookie is the session: ACSM names that
  * differently across versions — 2.4.5 calls it `_acsm_data`, older builds
  * don't — and assuming a name is what previously made a good login look like a
- * failure. champctl sets `current-server` itself; everything else comes from
+ * failure. GridMom sets `current-server` itself; everything else comes from
  * the server.
  *
  * There is deliberately no host, path or domain handling. That is safe only
@@ -134,7 +134,7 @@ export class UnsentWriteError extends AcsmWriteError {
  * Node's own `fetch` uses, and it is already in the dependency tree via
  * cheerio.
  *
- * If champctl ever needs to talk to two managers at once, that's two sessions
+ * If GridMom ever needs to talk to two managers at once, that's two sessions
  * with two jars, not a jar that learned about hosts.
  */
 export class CookieJar {
@@ -244,14 +244,14 @@ function describeLoginFailure(status: number): string {
   if (status === 304) {
     return (
       "something answered the login POST with 304 Not Modified, which is a cache talking rather " +
-      "than Server Manager — champctl sends no conditional-request headers. Look for a caching " +
+      "than Server Manager — GridMom sends no conditional-request headers. Look for a caching " +
       "proxy in front of it"
     )
   }
   if (status === 429) {
     return (
       "ACSM is rate-limiting logins — it allows about 5 requests per 20 seconds and answers 429 " +
-      "past that. This is ACSM's own limiter, not champctl's, so champctl's rate limit does not " +
+      "past that. This is ACSM's own limiter, not GridMom's, so GridMom's rate limit does not " +
       "prevent it: every command logs in once, and a handful run back to back is enough. Wait " +
       "twenty seconds and retry, or space the commands out"
     )
@@ -303,7 +303,7 @@ export interface AcsmSessionOptions {
   serverIndex?: number
   /**
    * Called once a write has been sent, whatever ACSM answered — a refusal can
-   * follow a partial save. Not called when champctl refused to send at all.
+   * follow a partial save. Not called when GridMom refused to send at all.
    */
   afterWrite?: () => Promise<void>
 }
@@ -364,7 +364,7 @@ export class AcsmSession {
     this.#baseUrl = options.baseUrl.replace(/\/+$/, "")
     this.#fetch = options.fetch ?? globalThis.fetch.bind(globalThis)
     this.#timeoutMs = options.timeoutMs ?? 30_000
-    this.#userAgent = options.userAgent ?? "acsm-champctl/0.1"
+    this.#userAgent = options.userAgent ?? "gridmom/0.1"
     this.#serverIndex = String(options.serverIndex ?? 0)
     this.#limiter =
       options.rateLimit === false ? undefined : new RateLimiter(options.rateLimit ?? {})
@@ -479,8 +479,8 @@ export class AcsmSession {
     // write will work until it's dealt with in the browser.
     if (isRedirect(res) && location.includes("new-password")) {
       throw new PasswordChangeRequiredError(
-        `${username} must set a new password in ACSM before champctl can use this account. ` +
-          `Log in at ${this.#baseUrl} in a browser, set one, and put it in CHAMPCTL_LIVE_PASSWORD.`,
+        `${username} must set a new password in ACSM before GridMom can use this account. ` +
+          `Log in at ${this.#baseUrl} in a browser, set one, and put it in GRIDMOM_LIVE_PASSWORD.`,
         new URL(location, this.url("/")).pathname,
       )
     }
@@ -599,7 +599,7 @@ export class AcsmSession {
    * Refuses to send a payload whose `EntryList.*` arrays are ragged. ACSM
    * indexes them in parallel, so a short array panics the server and a long one
    * silently reassigns entrant data (docs/acsm-write-path.md §1). This is the
-   * guard that stops champctl destroying an entry list while appearing to work.
+   * guard that stops GridMom destroying an entry list while appearing to work.
    */
   async postForm(
     path: string,
@@ -611,7 +611,7 @@ export class AcsmSession {
     // ACSM reads these two positionally but renders them unpaired, so a
     // browser omits the unchecked ones and whichever values remain land on the
     // wrong entrants (docs/acsm-write-path.md §4). form.ts has documented that
-    // champctl omits them since it was written; nothing did, and every write
+    // GridMom omits them since it was written; nothing did, and every write
     // echoed back whatever the form had rendered. Absent means "false for
     // everyone" — the only reading that cannot silently apply one entrant's
     // setting to another.
@@ -627,10 +627,10 @@ export class AcsmSession {
         .join("; ")
       // Two different mistakes share this refusal, and they need different
       // advice: a ragged array is usually a mutation bug, a missing key is
-      // usually a form champctl didn't parse as expected.
+      // usually a form GridMom didn't parse as expected.
       const missing = problems.some((p) => p.count === 0)
       const hint = missing
-        ? `A key champctl never saw is a parsing problem, not a mutation one — run ` +
+        ? `A key GridMom never saw is a parsing problem, not a mutation one — run ` +
           `\`npm run recon:forms\` against this manager and compare what the form ` +
           `renders with REQUIRED_ENTRY_LIST_FIELDS in form.ts.`
         : `If one of those keys is a form-level field rather than a per-entrant ` +

@@ -12,7 +12,7 @@
  * What that costs is the reason this is separate from the cars-and-tracks
  * index rather than part of the same walk:
  *
- * - **It needs a login.** `champctl-serve` holds no credentials of its own, so
+ * - **It needs a login.** `gridmom serve` holds no credentials of its own, so
  *   this can only run on the session of whoever is asking. It cannot be warmed
  *   at boot the way the content walk is.
  * - **It needs a championship with an event** to hang the form off, which is
@@ -46,13 +46,13 @@ export type { TrackLayouts }
 const MAX_CANDIDATES = 5
 
 /**
- * The layout index, or `null` for "champctl could not find one".
+ * The layout index, or `null` for "GridMom could not find one".
  *
  * The distinction is the whole reason for the return type. An empty map is an
  * answer — a manager where every track has a single layout — and a screen can
  * act on it by not offering a choice. `null` is the absence of an answer, and
  * a screen that treats the two alike hides the layout field on a server whose
- * layouts champctl simply failed to read, leaving no way to set one at all.
+ * layouts GridMom simply failed to read, leaving no way to set one at all.
  */
 export async function readTrackLayouts(
   session: AcsmSession,

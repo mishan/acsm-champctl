@@ -79,7 +79,7 @@ afterEach(async () => {
 
 /** A temp store seeded with one queued submission per name. */
 async function seeded(names: string[], champ: Championship, onExport?: (db: string) => void) {
-  const dir = await mkdtemp(join(tmpdir(), "champctl-drain-"))
+  const dir = await mkdtemp(join(tmpdir(), "gridmom-drain-"))
   const db = join(dir, "liveries.db")
   const queue = await SqliteSubmissionQueue.open(db)
   let i = 0
@@ -125,7 +125,7 @@ async function watchUntil(args: string[], done: () => Promise<boolean>): Promise
   return watching
 }
 
-describe("champctl-liveries --drain", () => {
+describe("gridmom liveries --drain", () => {
   it("refuses only the driver who left the entry list, and keeps the rest", async () => {
     const { db, stub } = await seeded(["Ann", "Bob"], oneClass(["Ann"]))
 
@@ -212,7 +212,7 @@ describe("champctl-liveries --drain", () => {
   })
 
   it("watches an empty queue, given none, without touching the server", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "champctl-drain-"))
+    const dir = await mkdtemp(join(tmpdir(), "gridmom-drain-"))
     const db = join(dir, "liveries.db")
     const stub = await acsmStub(CHAMP, oneClass(["Ann"]))
     open.push({ dir, stub })
@@ -229,7 +229,7 @@ describe("champctl-liveries --drain", () => {
   })
 
   it("returns 1 and touches nothing when the queue is empty", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "champctl-drain-"))
+    const dir = await mkdtemp(join(tmpdir(), "gridmom-drain-"))
     const db = join(dir, "liveries.db")
     const queue = await SqliteSubmissionQueue.open(db)
     queue.close()
@@ -255,8 +255,8 @@ describe("champctl-liveries --drain", () => {
     await q.haltDrain(CHAMP, "Again.", "/backups/second.json", NOW)
     q.close()
 
-    vi.stubEnv("CHAMPCTL_USERNAME", "operator")
-    vi.stubEnv("CHAMPCTL_PASSWORD", "secret")
+    vi.stubEnv("GRIDMOM_USERNAME", "operator")
+    vi.stubEnv("GRIDMOM_PASSWORD", "secret")
     const code = await main([
       CHAMP,
       "--drain",
@@ -281,7 +281,7 @@ describe("champctl-liveries --drain", () => {
     // The whole drain over the socket, against an ACSM whose save drops the
     // spectator car. The first pass has to record the halt with its backup;
     // the second has to do nothing — no login, no save over the damage.
-    const dir = await mkdtemp(join(tmpdir(), "champctl-drain-"))
+    const dir = await mkdtemp(join(tmpdir(), "gridmom-drain-"))
     const db = join(dir, "liveries.db")
     const queue = await SqliteSubmissionQueue.open(db)
     await queue.submit({
@@ -329,8 +329,8 @@ describe("champctl-liveries --drain", () => {
     })
     open.push({ dir, stub })
 
-    vi.stubEnv("CHAMPCTL_USERNAME", "operator")
-    vi.stubEnv("CHAMPCTL_PASSWORD", "secret")
+    vi.stubEnv("GRIDMOM_USERNAME", "operator")
+    vi.stubEnv("GRIDMOM_PASSWORD", "secret")
     const args = [CHAMP, "--drain", "--push", "--yes", "--base-url", stub.baseUrl, "--store", db]
 
     expect(await main(args)).toBe(4)
@@ -401,8 +401,8 @@ describe("champctl-liveries --drain", () => {
     // reaches the network and the drain stops for a reason that has nothing to
     // do with the lease — which is how the first version of this test passed
     // without the guard it was written for.
-    vi.stubEnv("CHAMPCTL_USERNAME", "operator")
-    vi.stubEnv("CHAMPCTL_PASSWORD", "secret")
+    vi.stubEnv("GRIDMOM_USERNAME", "operator")
+    vi.stubEnv("GRIDMOM_PASSWORD", "secret")
 
     const code = await main([
       CHAMP,
@@ -452,8 +452,8 @@ describe("champctl-liveries --drain", () => {
     const pack = join(dir, "pack.zip")
     await writeFile(pack, zipSync({ [`${CAR}/Ann.zip`]: skinZip() }))
 
-    vi.stubEnv("CHAMPCTL_USERNAME", "operator")
-    vi.stubEnv("CHAMPCTL_PASSWORD", "secret")
+    vi.stubEnv("GRIDMOM_USERNAME", "operator")
+    vi.stubEnv("GRIDMOM_PASSWORD", "secret")
     const said: string[] = []
     vi.spyOn(process.stdout, "write").mockImplementation((s) => (said.push(String(s)), true))
     vi.spyOn(process.stderr, "write").mockImplementation((s) => (said.push(String(s)), true))
@@ -493,8 +493,8 @@ describe("champctl-liveries --drain", () => {
       return true
     })
 
-    vi.stubEnv("CHAMPCTL_USERNAME", "operator")
-    vi.stubEnv("CHAMPCTL_PASSWORD", "secret")
+    vi.stubEnv("GRIDMOM_USERNAME", "operator")
+    vi.stubEnv("GRIDMOM_PASSWORD", "secret")
     // 4 is the halt's own exit code.
     expect(
       await main([CHAMP, "--zip", pack, "--push", "--base-url", stub.baseUrl, "--store", db]),
@@ -518,8 +518,8 @@ describe("champctl-liveries --drain", () => {
     await writeFile(pack, zipSync({ [`${CAR}/Ann.zip`]: skinZip() }))
     vi.spyOn(SqliteLiveryStore, "open").mockRejectedValueOnce(new Error("database is locked"))
 
-    vi.stubEnv("CHAMPCTL_USERNAME", "operator")
-    vi.stubEnv("CHAMPCTL_PASSWORD", "secret")
+    vi.stubEnv("GRIDMOM_USERNAME", "operator")
+    vi.stubEnv("GRIDMOM_PASSWORD", "secret")
     await expect(
       main([CHAMP, "--zip", pack, "--push", "--yes", "--base-url", stub.baseUrl, "--store", db]),
     ).rejects.toThrow(/database is locked/)
@@ -578,8 +578,8 @@ describe("champctl-liveries --drain", () => {
       const pack = join(dir, "pack.zip")
       await writeFile(pack, zipSync({ [`${CAR}/Ann.zip`]: skinZip() }))
 
-      vi.stubEnv("CHAMPCTL_USERNAME", "operator")
-      vi.stubEnv("CHAMPCTL_PASSWORD", "secret")
+      vi.stubEnv("GRIDMOM_USERNAME", "operator")
+      vi.stubEnv("GRIDMOM_PASSWORD", "secret")
       const how = path === "drain" ? ["--drain"] : ["--zip", pack, "--no-store"]
       const said: string[] = []
       vi.spyOn(process.stdout, "write").mockImplementation((s) => (said.push(String(s)), true))

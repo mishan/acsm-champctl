@@ -1,10 +1,10 @@
 /**
  * Failed-login throttle.
  *
- * champctl's login endpoint forwards whatever it is given to a league's ACSM
+ * GridMom's login endpoint forwards whatever it is given to a league's ACSM
  * and reports back whether it worked. Unthrottled, that is a credential-testing
  * oracle for the league's admin panel that also launders the attacker's address
- * — every attempt reaches ACSM from champctl's host, so the manager's own logs
+ * — every attempt reaches ACSM from GridMom's host, so the manager's own logs
  * show one busy client rather than whoever is guessing. ACSM's documented rate
  * limit doesn't help here; that governs the public read API, not `/login`.
  *

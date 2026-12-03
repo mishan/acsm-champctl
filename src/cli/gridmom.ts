@@ -33,9 +33,9 @@ Usage:
   gridmom laps <championship-id>      propose a round's race laps from its practice
 
 Options:
-  --profile <id|path>   league profile (default: $CHAMPCTL_PROFILE, else batl)
+  --profile <id|path>   league profile (default: $GRIDMOM_PROFILE, else batl)
   --pits <path>         track pit table JSON
-                        (default: $CHAMPCTL_PITS, else data/track-pits.json)
+                        (default: $GRIDMOM_PITS, else data/track-pits.json)
   --format <fmt>        text | json | discord   (default: text)
   --min <severity>      ERROR | WARN | INFO     (default: INFO, discord: WARN)
   --suppress <codes>    comma-separated finding codes or prefixes to hide
@@ -337,7 +337,7 @@ export function describeLaps(r: RoundLaps, zone: string): string {
   return lines.join("\n")
 }
 
-/** Entry point used by both `bin/gridmom.js` and `npm run gridmom`. */
+/** Entry point for `gridmom check`, `list` and `laps`, and `npm run gridmom`. */
 export async function run(argv: readonly string[]): Promise<void> {
   await runCli({ name: "gridmom", usage: USAGE, main }, argv)
 }

@@ -67,7 +67,7 @@ const champ = (names: string[] = ["Misha", "postaL"]) =>
  * textarea that is posted renders empty — the two details the first
  * production save got wrong.
  *
- * `secondClass` renders a second real class, which is the shape champctl
+ * `secondClass` renders a second real class, which is the shape GridMom
  * refuses outright.
  */
 function editPage(
@@ -185,7 +185,7 @@ async function fakeSession(
     submitLocation?: string
     /** Render the #class-template block the browser removes. */
     classTemplate?: boolean
-    /** Render a second real class, which champctl refuses to write. */
+    /** Render a second real class, which GridMom refuses to write. */
     secondClass?: string[]
     practiceStatus?: number
     /** The session-wide default, to show the upload does not use it. */
@@ -201,7 +201,7 @@ async function fakeSession(
     deadline?: string
     /** The export says there is a description and the page shows none. */
     descriptionMismatch?: boolean
-    /** Somebody edits the championship between champctl's checks and its save. */
+    /** Somebody edits the championship between GridMom's checks and its save. */
     editedAfterChecks?: boolean
     /** Reading the championship back after the save fails. */
     exportFailsAfterSave?: boolean
@@ -541,7 +541,7 @@ describe("applyLiveries", () => {
 
   it("never posts to an event form", async () => {
     // The whole design: the class list is the source and per-event lists are
-    // overrides that champctl leaves alone.
+    // overrides that GridMom leaves alone.
     const { session, requests } = await fakeSession()
     await applyLiveries(session, plan(), { restartPracticeRound: 1, eventIds: [EVENT_ID] })
     expect(requests.filter((r) => r.url.includes("/event/submit"))).toEqual([])
@@ -605,7 +605,7 @@ describe("applyLiveries", () => {
     await expect(applyLiveries(session, plan())).rejects.toThrowError(MultiClassError)
     expect(requests.filter((r) => r.url.includes(CHAMPIONSHIP_SUBMIT_PATH))).toEqual([])
     // Refused before anything is written: the form is read and checked ahead of
-    // the uploads, so a save champctl won't make leaves no skin behind either.
+    // the uploads, so a save GridMom won't make leaves no skin behind either.
     expect(requests.filter((r) => r.url.includes("/skin"))).toEqual([])
   })
 
@@ -795,7 +795,7 @@ describe("what a championship save leaves behind", () => {
 
   it("refuses the save, writing nothing, when the championship changed after the checks", async () => {
     // Otherwise someone's edit in the meantime reads, afterwards, as drift
-    // champctl caused, and the backup doesn't have it.
+    // GridMom caused, and the backup doesn't have it.
     const { session, requests } = await fakeSession({ editedAfterChecks: true })
     await expect(applyLiveries(session, plan())).rejects.toBeInstanceOf(RosterChangedError)
     expect(requests.filter((r) => r.url.includes(CHAMPIONSHIP_SUBMIT_PATH))).toEqual([])
@@ -814,7 +814,7 @@ describe("what a championship save leaves behind", () => {
   })
 
   it("says so, with the backup, when ACSM made more of the save than the skins", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "champctl-backup-"))
+    const dir = await mkdtemp(join(tmpdir(), "gridmom-backup-"))
     try {
       const { session } = await fakeSession({ misreadSpectator: true })
       const err = await applyLiveries(session, plan(), { backupDir: dir }).catch((e: unknown) => e)
@@ -918,7 +918,7 @@ describe("adding spectator cars through the shared save", () => {
 
 describe("the backups a save keeps", () => {
   it("keeps the last twenty per championship, never overwriting one", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "champctl-backup-"))
+    const dir = await mkdtemp(join(tmpdir(), "gridmom-backup-"))
     try {
       const written: string[] = []
       for (let i = 0; i < 23; i++) written.push(await writeBackup(dir, CHAMP_ID, `{"n":${i}}`))

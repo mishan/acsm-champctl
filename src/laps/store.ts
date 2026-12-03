@@ -1,5 +1,5 @@
 /**
- * Race-day lap counts, in the shared database. `champctl-laps` decides each
+ * Race-day lap counts, in the shared database. `gridmom-laps` decides each
  * round's count and writes it to ACSM; the bot reads the outcome and posts it.
  * That split is the point: the bot holds no ACSM credentials, so these tables
  * are the only thing the two share. See docs/lap-count.md.
@@ -94,7 +94,7 @@ export const LAP_MIGRATIONS: Migration[] = [
         DROP TABLE lap_proposal;
         ALTER TABLE lap_proposal_v2 RENAME TO lap_proposal;
 
-        -- A round's laps when champctl first saw it. A count that differs on
+        -- A round's laps when GridMom first saw it. A count that differs on
         -- race day was set by someone, and is left alone.
         CREATE TABLE lap_baseline (
           championship_id TEXT NOT NULL,
@@ -121,7 +121,7 @@ export type ProposalStatus =
   /** Being written, by `holder` until `leaseUntil`. */
   | "applying"
   | "applied"
-  /** Left as it was: set by hand, timed, or a round champctl only saw today. */
+  /** Left as it was: set by hand, timed, or a round GridMom only saw today. */
   | "kept"
   /** No count could be worked out, such as a week with no clean practice laps. */
   | "none"
@@ -271,7 +271,7 @@ export class SqliteLapProposals {
     return row ? fromRow(row) : undefined
   }
 
-  /** The laps champctl last wrote to this round, on whatever night. */
+  /** The laps GridMom last wrote to this round, on whatever night. */
   lastApplied(championshipId: string, eventId: string): number | undefined {
     const row = this.#db
       .prepare(

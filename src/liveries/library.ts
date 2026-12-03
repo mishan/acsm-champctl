@@ -1,5 +1,5 @@
 /**
- * Skins collected before champctl, read into its store.
+ * Skins collected before GridMom, read into its store.
  *
  * Leagues have kept these by hand: a shared folder of past seasons' liveries,
  * or a player's own Assetto Corsa install. Either is a tree with
@@ -216,7 +216,7 @@ export async function* importSkins(
         kind: "refused",
         skin,
         reason:
-          `Refusing ${forMessage(key(skin))}: champctl can't make that a folder on the server. ` +
+          `Refusing ${forMessage(key(skin))}: GridMom can't make that a folder on the server. ` +
           `Rename it and import again.`,
       }
     } else if (stock && !original) {

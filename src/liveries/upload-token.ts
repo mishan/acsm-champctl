@@ -2,10 +2,10 @@
  * One-time upload links, for the drivers Discord's own ceiling shuts out
  * (docs/discord-livery-upload.md §3).
  *
- * A free Discord account can attach around 10 MB and champctl will take 90 MB a
+ * A free Discord account can attach around 10 MB and GridMom will take 90 MB a
  * file, so the tighter limit is Discord's and the driver who hits it has no way
- * to tell champctl anything at all — the rejection happens on their client,
- * before the bot exists. The link is the way round: champctl hosts the upload
+ * to tell GridMom anything at all — the rejection happens on their client,
+ * before the bot exists. The link is the way round: GridMom hosts the upload
  * itself and the driver sends the file over HTTP.
  *
  * The token *is* the authentication, which is what most of this file is about.
@@ -101,7 +101,7 @@ export class UploadTokenError extends Error {
  *
  * Anchored to the end rather than the start, because `uploadUrl` keeps any path
  * in `uploadBaseUrl` and this used to insist on `/u/` at the root: a league
- * mounted at `https://host/champctl/` minted links its own server 404'd. Being
+ * mounted at `https://host/gridmom/` minted links its own server 404'd. Being
  * relaxed about what comes before costs nothing — the token is the credential
  * and is still looked up before anything is served.
  */

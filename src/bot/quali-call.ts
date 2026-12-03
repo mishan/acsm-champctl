@@ -183,7 +183,7 @@ export class QualiCall {
     if (this.#o.posted?.has(roundKey(ev, round.index))) return
     await this.#tell(
       `${round.name} round ${round.index + 1} finished at ${this.#clock(Date.parse(completed))}, ` +
-        `and its standings haven't been posted. \`champctl-bot standings ${round.championshipId}\` ` +
+        `and its standings haven't been posted. \`gridmom bot standings ${round.championshipId}\` ` +
         `posts them.`,
     )
   }

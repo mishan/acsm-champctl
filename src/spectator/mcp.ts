@@ -1,8 +1,8 @@
 /**
  * The recordings as MCP tools: sessions, their collisions, and one collision
  * measured with a suggested call and a drawing, for a steward to talk an
- * incident through with a model. `champctl-spectator mcp` serves these alone;
- * `champctl-mcp` serves them with the rest of champctl.
+ * incident through with a model. `gridmom spectator mcp` serves these alone;
+ * `gridmom mcp` serves them with the rest of gridmom.
  */
 
 import { basename, join } from "node:path"
@@ -188,7 +188,7 @@ export function recordingTools(o: RecordingToolOptions): McpTool[] {
 
 export async function serveMcp(o: McpOptions): Promise<void> {
   await serveTools({
-    name: "champctl-spectator",
+    name: "gridmom spectator",
     version: "0.1.0",
     instructions:
       "Recorded race sessions and the collisions in them. Start with list_sessions, then list_incidents and get_incident. Facts come from a server-side recording; the suggested call is from fixed rules; the decision is a human steward's.",

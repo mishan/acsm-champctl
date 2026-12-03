@@ -1,11 +1,11 @@
 /**
- * The carset: every livery champctl has applied to a championship, as one
+ * The carset: every livery GridMom has applied to a championship, as one
  * archive a driver can drop on Content Manager
  * (docs/discord-livery-upload.md §6).
  *
  * A livery on the server is half the job. Everyone else on the grid needs the
  * files too, or they see the default skin where a car should be — which is why
- * leagues maintain a carset archive by hand, and why champctl keeping the bytes
+ * leagues maintain a carset archive by hand, and why GridMom keeping the bytes
  * is only useful if it can hand them back in the shape the game expects.
  *
  * ## The layout is the whole feature

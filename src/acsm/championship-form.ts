@@ -1,11 +1,11 @@
 /**
- * The championship edit form — the one champctl writes a livery through.
+ * The championship edit form — the one GridMom writes a livery through.
  *
  * A different form from the event one, and the only place a change to an
  * entrant reaches every round. `ChampionshipEvent.CombineEntryLists` builds the
  * list ACSM actually races from `championship.AllEntrants()`, so the class
  * entry list is the source and the per-event lists are overrides on top of it.
- * champctl writes the source and leaves the overrides alone.
+ * GridMom writes the source and leaves the overrides alone.
  *
  * Three things about this form are not what a naive read of the HTML says, and
  * each of them is a way to silently destroy an entry list.
@@ -19,7 +19,7 @@
  *     $tmpl.remove();
  *
  * so a browser submits fewer rows than the server rendered — measured on
- * BATL's 2.4.15, 32 rendered for 29 entrants. champctl runs no JavaScript, and
+ * BATL's 2.4.15, 32 rendered for 29 entrants. GridMom runs no JavaScript, and
  * `EntryList.*` keys are parallel positional arrays, so keeping those rows
  * shifts every entrant and pushes the last ones past `start+length`, where
  * ACSM simply never reads them. This module does what the page does: removes
@@ -32,7 +32,7 @@
  * **3. `EntryList.EntrantID` is not rendered here at all**, unlike the event
  * form. ACSM's template excludes it when `$.IsChampionship`, and
  * `BuildEntryList` then falls to `e.PitBox = i`. That is what the ACSM UI's own
- * Save does, so champctl matches it rather than inventing values — see
+ * Save does, so GridMom matches it rather than inventing values — see
  * `CHAMPIONSHIP_REQUIRED_ENTRY_LIST_FIELDS`.
  *
  * Measurements behind all of this are in docs/acsm-champ-form.md.
@@ -66,10 +66,10 @@ export const ENTRANT_TEMPLATE_ID = "entrantTemplate"
  * spectator car.
  *
  * Older ACSM source never read it — the line in `BuildEntryList` was commented
- * out — so champctl stripped it as noise. BATL's September 2026 build reads it:
+ * out — so GridMom stripped it as noise. BATL's September 2026 build reads it:
  * a livery push that left it out had ACSM take the spectator car as the first
  * class entrant, move every driver down a row and drop the last one off the
- * end. A browser sends it, so champctl sends it, exactly as rendered. It marks
+ * end. A browser sends it, so GridMom sends it, exactly as rendered. It marks
  * some rows rather than describing every row, so it is exempt from the arity
  * check and counted in `championshipRows` instead.
  */
@@ -149,7 +149,7 @@ export interface StrippedTemplates {
  *
  * and `RaceSetup` removes an `#entrantTemplate` per class block, and — since
  * BATL's September 2026 update — `initSpectatorCarTemplate` a
- * `#spectatorTemplate`. A browser therefore submits none of them, and champctl —
+ * `#spectatorTemplate`. A browser therefore submits none of them, and GridMom —
  * which runs no JavaScript — has to remove each by hand.
  *
  * **Missing the class one is not a cosmetic error.** Measured against a real
@@ -182,7 +182,7 @@ export function stripClonedTemplates(html: string): StrippedTemplates {
   // `handleGlobalBoP` clones the *last* `.class-bop` on the page as the row it
   // stamps out per car, and removes it. That row is a hidden one outside any
   // class; posted, it adds a balance-of-performance entry for no car. Anything
-  // else in last place is a layout champctl hasn't seen, and the caller refuses
+  // else in last place is a layout GridMom hasn't seen, and the caller refuses
   // it rather than removing a real row the way ACSM's own script would.
   const bops = $(".class-bop")
   const lastBop = bops.last()
@@ -237,7 +237,7 @@ export interface ChampionshipForm {
  *
  * The load-bearing part is the arithmetic at the end. Every other check here
  * looks for a specific known problem; that one catches the unknown ones,
- * because a build that renders a row champctl doesn't understand shows up as a
+ * because a build that renders a row GridMom doesn't understand shows up as a
  * count that doesn't add up rather than as a driver getting someone else's car.
  */
 export function findChampionshipForm(html: string, pageUrl: string): ChampionshipForm {
@@ -264,7 +264,7 @@ export function findChampionshipForm(html: string, pageUrl: string): Championshi
   const description = cheerio.load(stripped.html)("#ChampionshipInfoHolder").html()?.trim() ?? ""
   if (getAll(fields, "ChampionshipInfo").length > 1) {
     throw new ChampionshipFormError(
-      "The championship form renders more than one ChampionshipInfo field, which champctl doesn't know how to fill.",
+      "The championship form renders more than one ChampionshipInfo field, which GridMom doesn't know how to fill.",
     )
   }
   if (description && !(getAll(fields, "ChampionshipInfo")[0] ?? "").trim()) {
@@ -298,7 +298,7 @@ export function championshipRows(
   stripped?: StrippedTemplates,
 ): { entrantsPerClass: number[]; spectatorRows: number; rows: number } {
   const removed = stripped
-    ? `champctl dropped ${stripped.classTemplates} #${CLASS_TEMPLATE_ID}, ` +
+    ? `gridmom dropped ${stripped.classTemplates} #${CLASS_TEMPLATE_ID}, ` +
       `${stripped.entrantTemplates} #${ENTRANT_TEMPLATE_ID} and ` +
       `${stripped.spectatorTemplates} #${SPECTATOR_TEMPLATE_ID} already. `
     : ""
@@ -312,7 +312,7 @@ export function championshipRows(
   if (entrantsPerClass.length === 0 || entrantsPerClass.some((n) => !Number.isFinite(n) || n < 0)) {
     throw new ChampionshipFormError(
       `The championship form has no usable EntryList.NumEntrants. That field is how ACSM decides ` +
-        `which rows belong to which class, so champctl cannot place an entrant without it.`,
+        `which rows belong to which class, so GridMom cannot place an entrant without it.`,
     )
   }
 
@@ -354,14 +354,14 @@ export function championshipRows(
       `Refusing to write the championship form: it has ${rows} entrant rows, and the classes ` +
         `account for ${classTotal} (${entrantsPerClass.join(" + ")}) with ${spectatorRows} ` +
         `spectator ${spectatorRows === 1 ? "car" : "cars"} marked ahead of them — that doesn't ` +
-        `add up. ACSM reads these as parallel positional arrays, so writing a payload champctl ` +
+        `add up. ACSM reads these as parallel positional arrays, so writing a payload GridMom ` +
         `can't account for would give entrants each other's cars. ${removed}${recon}`,
     )
   }
   if (spectatorRows > MAX_SPECTATOR_ROWS) {
     throw new ChampionshipFormError(
       `Refusing to write the championship form: it has ${spectatorRows} spectator cars, and ` +
-        `champctl has measured how ACSM lays out at most ${MAX_SPECTATOR_ROWS}. Edit this ` +
+        `gridmom has measured how ACSM lays out at most ${MAX_SPECTATOR_ROWS}. Edit this ` +
         `championship in ACSM itself.`,
     )
   }
@@ -442,7 +442,7 @@ export function entrantRowIndex(
  * it assumes a leading spectator row, that class blocks are in export order, and
  * that nothing else on the page renders an entrant row. Every one of those had
  * to be learned by being wrong about it. The name is not derived — it is
- * rendered in the row champctl wants to edit, right next to the skin.
+ * rendered in the row GridMom wants to edit, right next to the skin.
  *
  * `undefined` when the name is not there, and a refusal when it is there twice,
  * because the whole point is to not guess. NFC on both sides, matching
@@ -462,7 +462,7 @@ export function findEntrantRow(form: ChampionshipForm, driverName: string): numb
   if (found.length > 1) {
     throw new ChampionshipFormError(
       `The championship form has "${wanted}" in ${found.length} rows (${found.join(", ")}), so ` +
-        `champctl can't tell which one to put the livery on. Fix the duplicate entrant in ACSM.`,
+        `gridmom can't tell which one to put the livery on. Fix the duplicate entrant in ACSM.`,
     )
   }
   return found[0]

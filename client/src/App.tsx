@@ -17,7 +17,7 @@ import { confirmLeave, useRoute } from "./route"
  * Everything above the three screens: who is logged in, which league this is,
  * and getting back to the login form when a session dies mid-flow.
  *
- * That last one is the only interesting part. A champctl session lasts an hour
+ * That last one is the only interesting part. A GridMom session lasts an hour
  * and an ACSM one can be revoked sooner, so "you were logged in when this
  * screen opened and you are not now" is an ordinary event rather than an edge
  * case. Every screen reports it upward through `onAuthLost` instead of
@@ -59,7 +59,7 @@ export function App(): React.JSX.Element {
     }
   }, [navigate])
 
-  if (fatal) return <Message kind="error" title="champctl couldn't start" body={fatal} />
+  if (fatal) return <Message kind="error" title="GridMom couldn't start" body={fatal} />
   if (!config || !session) return <Splash />
 
   if (!session.authenticated) {
@@ -75,7 +75,7 @@ export function App(): React.JSX.Element {
           onClick={() => navigate({ name: "home" })}
           disabled={route.name === "home"}
         >
-          champctl
+          GridMom
         </button>
         <span className="bar-league">{config.league.name}</span>
         <button type="button" className="link" onClick={() => void logout()}>
@@ -144,7 +144,7 @@ function Splash(): React.JSX.Element {
   return (
     <div className="splash">
       <span className="spinner" aria-hidden="true" />
-      <p>Loading champctl…</p>
+      <p>Loading GridMom…</p>
     </div>
   )
 }

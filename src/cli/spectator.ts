@@ -1,5 +1,5 @@
 /**
- * `champctl-spectator`: a car on the server that records everyone else.
+ * `gridmom spectator`: a car on the server that records everyone else.
  */
 
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises"
@@ -27,24 +27,24 @@ import type { Vec3 } from "ac-spectator"
 import { loadProfile } from "../profile/load.js"
 import { defaultProfile, runCli, UsageError } from "./args.js"
 
-export const USAGE = `champctl-spectator — records every race from a car parked on the server.
+export const USAGE = `gridmom spectator — records every race from a car parked on the server.
 
 Usage:
-  champctl-spectator record --server <host:port> --ac-root <dir> --car <model>
+  gridmom spectator record --server <host:port> --ac-root <dir> --car <model>
                             --guid <steam64> --out <dir> [options]
-  champctl-spectator replay <journal.ndjson.gz> [--out <file>] [--interval <ms>]
+  gridmom spectator replay <journal.ndjson.gz> [--out <file>] [--interval <ms>]
                             [--from <m:ss>] [--to <m:ss>]
                             [--cars <dir>]
-  champctl-spectator incidents <journal.ndjson.gz>
-  champctl-spectator cuts <journal.ndjson.gz> --ac-root <dir> [--min-gain <s>]
-  champctl-spectator video <journal.ndjson.gz> --ac-root <dir> --from <m:ss> --to <m:ss>
+  gridmom spectator incidents <journal.ndjson.gz>
+  gridmom spectator cuts <journal.ndjson.gz> --ac-root <dir> [--min-gain <s>]
+  gridmom spectator video <journal.ndjson.gz> --ac-root <dir> --from <m:ss> --to <m:ss>
                            [--focus <driver,driver>] [--out <file.mp4>]
-  champctl-spectator incident <journal.ndjson.gz> <n> --ac-root <dir>
+  gridmom spectator incident <journal.ndjson.gz> <n> --ac-root <dir>
                               [--svg <file>] [--prompt] [--rules <file>]
                               [--profile <id|path>]
-  champctl-spectator mcp --journals <dir> --ac-root <dir> [--rules <file>]
+  gridmom spectator mcp --journals <dir> --ac-root <dir> [--rules <file>]
                          [--profile <id|path>]
-  champctl-spectator organize <dir> [--dry-run] [--profile <id|path>]
+  gridmom spectator organize <dir> [--dry-run] [--profile <id|path>]
 
 record joins the server as a car and stays: when ACSM moves to the next event
 it rejoins. Each session becomes a journal in --out, and when the session ends
@@ -79,12 +79,12 @@ Record options:
                              timing instead of the plugin feed, for when no
                              admin can add a plugin. It doesn't say where on
                              the car the contact was
-  --replay-url <url>         where champctl-serve publishes the replays, e.g.
-                             https://champctl.example.org/replays. With
-                             CHAMPCTL_REPLAY_WEBHOOK set to a Discord webhook,
+  --replay-url <url>         where gridmom serve publishes the replays, e.g.
+                             https://gridmom.example.org/replays. With
+                             GRIDMOM_REPLAY_WEBHOOK set to a Discord webhook,
                              each session's replay is posted there
   --profile <id|path>        the league profile, whose time zone dates the
-                             round folders (default: $CHAMPCTL_PROFILE, else batl)
+                             round folders (default: $GRIDMOM_PROFILE, else batl)
   --no-replay                keep journals only
 
 Give the recorder a spectator car of its own in the championship, locked to
@@ -119,14 +119,14 @@ naming the rule and its numbers, or "unclear" when none clearly applies. The
 thresholds come from the league profile's incidentThresholds. --prompt prints
 the incident written up for any chat model to give a second opinion on,
 judged against --rules (a text file of the league's rules; common sim racing
-conventions otherwise). champctl calls no model itself.
+conventions otherwise). GridMom calls no model itself.
 
 mcp serves the journals in --journals over MCP, on stdin and stdout, for a
 steward's MCP client (Claude Desktop, Claude Code, a local model) to list
 sessions and incidents and fetch one with its drawing and suggested call.
 
 The join password, if the server has one, comes from
-CHAMPCTL_SPECTATOR_PASSWORD rather than the command line, where anyone on the
+GRIDMOM_SPECTATOR_PASSWORD rather than the command line, where anyone on the
 machine could read it.
 
   -h, --help                 this
@@ -381,7 +381,7 @@ export function parseArgs(argv: readonly string[]): Args {
     const replayUrl = take("--replay-url") || undefined
     if (replayUrl !== undefined && !/^https?:\/\//.test(replayUrl)) {
       throw new UsageError(
-        `--replay-url must be where the replays page is, such as https://champctl.example.org/replays, not ${JSON.stringify(replayUrl)}.`,
+        `--replay-url must be where the replays page is, such as https://gridmom.example.org/replays, not ${JSON.stringify(replayUrl)}.`,
       )
     }
     const acContent = take("--ac-content") || undefined
@@ -455,9 +455,9 @@ const log = (m: string): void => {
 
 /** The shared database's alerts, for the bot to post; recording goes on without them. */
 async function openAlerts(log: (m: string) => void): Promise<{ alerts?: SqliteRecorderAlerts }> {
-  const path = process.env["CHAMPCTL_STORE"]
+  const path = process.env["GRIDMOM_STORE"]
   if (!path) {
-    log("CHAMPCTL_STORE isn't set, so nobody will be told if the recorder can't join")
+    log("GRIDMOM_STORE isn't set, so nobody will be told if the recorder can't join")
     return {}
   }
   try {
@@ -596,12 +596,12 @@ async function main(argv: readonly string[]): Promise<number> {
   )
   const replays = new Set<Promise<void>>()
   // A secret, so from the environment rather than the command line.
-  const webhook = replayWebhook(process.env["CHAMPCTL_REPLAY_WEBHOOK"])
+  const webhook = replayWebhook(process.env["GRIDMOM_REPLAY_WEBHOOK"])
   if (Boolean(webhook) !== Boolean(args.replayUrl)) {
     log(
       webhook
-        ? "CHAMPCTL_REPLAY_WEBHOOK is set but --replay-url isn't, so there's no link to post"
-        : "--replay-url is set but CHAMPCTL_REPLAY_WEBHOOK isn't, so nothing will be posted",
+        ? "GRIDMOM_REPLAY_WEBHOOK is set but --replay-url isn't, so there's no link to post"
+        : "--replay-url is set but GRIDMOM_REPLAY_WEBHOOK isn't, so nothing will be posted",
     )
   }
   const toReplay = async (journal: string): Promise<void> => {
@@ -641,7 +641,7 @@ async function main(argv: readonly string[]): Promise<number> {
         team: "",
         nation: "",
         car: args.car,
-        password: process.env["CHAMPCTL_SPECTATOR_PASSWORD"] ?? "",
+        password: process.env["GRIDMOM_SPECTATOR_PASSWORD"] ?? "",
       },
       pose: () => ({ pos: args.park, rot: [0, 0, 0], vel: [0, 0, 0] }),
     },
@@ -717,14 +717,14 @@ export function replayWebhook(value: string | undefined): string | undefined {
     new URL(value)
   } catch {
     throw new UsageError(
-      "CHAMPCTL_REPLAY_WEBHOOK isn't a URL. It should be a Discord channel's webhook URL, as copied.",
+      "GRIDMOM_REPLAY_WEBHOOK isn't a URL. It should be a Discord channel's webhook URL, as copied.",
     )
   }
   return value
 }
 
 export async function run(argv: readonly string[]): Promise<void> {
-  await runCli({ name: "champctl-spectator", usage: USAGE, main }, argv)
+  await runCli({ name: "gridmom spectator", usage: USAGE, main }, argv)
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {

@@ -183,7 +183,7 @@ export class GatewayTransport implements DiscordTransport {
     if (!channel.isSendable()) {
       throw new BotError(
         `Discord channel ${message.channelId} is a ${channel.type} — nothing can be posted to ` +
-          `it. champctl needs an ordinary text channel; check ${source}.`,
+          `it. GridMom needs an ordinary text channel; check ${source}.`,
       )
     }
     // Nothing this bot posts should ever ping anybody. The claim announcement
@@ -242,12 +242,12 @@ export class GatewayTransport implements DiscordTransport {
    *
    * Guild-scoped, not global. Guild commands update the moment this returns;
    * global ones propagate on Discord's own schedule, which turns "I renamed an
-   * option" into "why is it still the old one" for an hour. champctl is a
+   * option" into "why is it still the old one" for an hour. GridMom is a
    * single-league tool and there is no second guild to serve.
    *
    * `set` rather than `create`: it replaces the list, so a subcommand that has
    * been removed from `commands.ts` disappears from Discord rather than
-   * lingering as something a driver can run and champctl will not answer.
+   * lingering as something a driver can run and GridMom will not answer.
    */
   async registerCommands(guildId: string, commands: readonly CommandDefinition[]): Promise<void> {
     const application = this.#client.application
@@ -559,7 +559,7 @@ export class GatewayTransport implements DiscordTransport {
         }).catch(() => {})
       }
     } catch (e) {
-      // The exception itself never reaches the driver — it is champctl being
+      // The exception itself never reaches the driver — it is GridMom being
       // broken rather than anything they did, and a stack trace gives them
       // nothing to act on.
       process.stderr.write(`${commandLine(interaction)} failed: ${message(e)}\n`)
@@ -759,7 +759,7 @@ export class GatewayTransport implements DiscordTransport {
 }
 
 /**
- * A `discord.js` interaction as champctl's own shape.
+ * A `discord.js` interaction as GridMom's own shape.
  *
  * The whole adapter, and the reason nothing else in `src/bot` imports
  * `discord.js`: past this function it is ids, strings and one thunk.

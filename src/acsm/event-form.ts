@@ -1,7 +1,7 @@
 /**
  * The event form's one field a browser does not submit the way it reads.
  *
- * **This is a data-corrupting bug in every event save champctl made before it,
+ * **This is a data-corrupting bug in every event save GridMom made before it,
  * measured against 2.4.15.** The rendered `TrackLayout` select carries every
  * track's layouts as `{track}:{layout}` and marks *none* of them `selected`.
  * By the HTML rules `parseForm` correctly follows, a select with nothing
@@ -12,7 +12,7 @@
  *
  * A browser never sends that because the page's JavaScript empties the select
  * on load and rebuilds it from the chosen track's layouts alone, with bare
- * values — `indy`, not `ks_brands_hatch:indy`. champctl runs no JavaScript, so
+ * values — `indy`, not `ks_brands_hatch:indy`. GridMom runs no JavaScript, so
  * it has to do the same thing by reading what the server rendered.
  *
  * The server does say which one is current, in the only place it can without a
@@ -83,7 +83,7 @@ const CURRENT = "current"
  * corrupted by the bug above.
  *
  * A browser in that position posts the first layout in the list, because that
- * is what its rebuilt dropdown happens to be showing. champctl does not, and
+ * is what its rebuilt dropdown happens to be showing. GridMom does not, and
  * the difference is the point. There is nobody looking at a dropdown here to
  * notice that Brands Hatch just became `indy` when the event said Grand Prix,
  * so guessing would write a plausible wrong answer into a race under cover of

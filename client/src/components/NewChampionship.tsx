@@ -81,7 +81,7 @@ interface TrackRow {
    * What to call this round, or empty for the track's own name.
    *
    * Empty is the normal case and the right default: ACSM shows the track when
-   * an event has no name, and champctl inventing one would go stale the moment
+   * an event has no name, and GridMom inventing one would go stale the moment
    * the track under it changed.
    */
   name: string
@@ -103,14 +103,14 @@ export function NewChampionship({
    * What the manager has installed, for the fields that ask for a folder name.
    *
    * `null` until the answer arrives, which is a different thing from empty:
-   * the first time champctl talks to a manager it walks its `/cars` pages, and
+   * the first time GridMom talks to a manager it walks its `/cars` pages, and
    * a field that says "couldn't read what's installed" while that is still in
    * flight is saying something false.
    */
   const [installed, setInstalled] = useState<{
     cars: InstalledItem[]
     tracks: InstalledItem[]
-    /** Null when champctl has no layout index — see `TrackList`. */
+    /** Null when GridMom has no layout index — see `TrackList`. */
     layouts: Record<string, string[]> | null
   } | null>(null)
   const [draft, setDraft] = useState<Draft | null>(null)
@@ -169,7 +169,7 @@ export function NewChampionship({
         }
       } catch {
         // Deliberately quiet, and empty rather than left loading: `Picker`
-        // says "champctl couldn't read what's installed" in the field itself,
+        // says "GridMom couldn't read what's installed" in the field itself,
         // which is where somebody wondering why the list is empty is already
         // looking.
         if (live) setInstalled({ cars: [], tracks: [], layouts: null })
@@ -390,7 +390,7 @@ export function NewChampionship({
         {sources.length === 0 && !template && (
           <p className="fineprint">
             This manager has no championships yet, so there is nothing to clone. Build the first one
-            with `champctl-championship build`.
+            with `gridmom championship build`.
           </p>
         )}
       </section>
@@ -462,7 +462,7 @@ export function NewChampionship({
           {previewing && <span className="spinner spinner-inline" aria-hidden="true" />}
         </h2>
 
-        {error && <Message kind="error" title="champctl refused this" body={error} />}
+        {error && <Message kind="error" title="GridMom refused this" body={error} />}
         {plan && <Review plan={plan} tracks={installed?.tracks ?? []} />}
         {!plan && !error && !previewing && (
           <p className="muted">
@@ -613,7 +613,7 @@ function CarList({
         items={installed.filter((c) => !chosen.includes(c.id))}
         placeholder="Search installed cars"
         loading={loading}
-        emptyHint="champctl couldn't read the cars installed on this manager."
+        emptyHint="GridMom couldn't read the cars installed on this manager."
         onChange={(id) => {
           if (id && !chosen.includes(id)) onChange([...chosen, id])
         }}
@@ -653,10 +653,10 @@ function TrackList({
   rows: TrackRow[]
   installed: readonly InstalledItem[]
   /**
-   * Track folder name to its layouts, or null when champctl has no index.
+   * Track folder name to its layouts, or null when GridMom has no index.
    *
    * A track absent from the map has one layout and needs no field. A null map
-   * is champctl not knowing, which is not the same claim and must not render
+   * is GridMom not knowing, which is not the same claim and must not render
    * as one.
    */
   layouts: Record<string, string[]> | null
@@ -732,13 +732,13 @@ function TrackList({
               items={installed}
               placeholder="Search installed tracks"
               loading={loading}
-              emptyHint="champctl couldn't read the tracks installed on this manager."
+              emptyHint="GridMom couldn't read the tracks installed on this manager."
               onChange={(track) => chooseTrack(i, track)}
             />
             {/*
               Three states, because there are three things to say. ACSM lists
               layouts nowhere but the event edit form — see `web/layouts.ts` —
-              so champctl either has that list or it does not.
+              so GridMom either has that list or it does not.
 
               With the list: a picker when the track has a choice, and nothing
               at all when it does not, since a track the form never mentions
@@ -748,7 +748,7 @@ function TrackList({
 
               Without it (`layouts === null`): a text box, once a track is
               chosen. Not a picker with nothing in it and not a hidden field —
-              this is the case where champctl could not read the index, and a
+              this is the case where GridMom could not read the index, and a
               round at Brands Hatch still needs `indy` set. Free text is worse
               than a list and it is the only thing here that is not a dead end.
               Held back until there is a track because a layout belongs to one,

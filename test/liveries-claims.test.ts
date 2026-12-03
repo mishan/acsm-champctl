@@ -67,11 +67,11 @@ describe("claimProblem", () => {
   /**
    * Found here rather than at upload time, on purpose.
    *
-   * ACSM stores names champctl cannot turn into a folder, so this is reachable
+   * ACSM stores names GridMom cannot turn into a folder, so this is reachable
    * with nobody having done anything wrong — and the worst moment to learn that
    * only an admin can fix it is while holding a zip.
    */
-  it("refuses a name ACSM allows but champctl can't make a folder from", () => {
+  it("refuses a name ACSM allows but GridMom can't make a folder from", () => {
     const problem = claimProblem(champ([".hidden"]), ".hidden", MISHA, undefined)
     expect(problem).toMatch(/can't be one/)
     expect(problem).toMatch(/An admin has to rename/)
@@ -84,7 +84,7 @@ describe("claimProblem", () => {
 
   it("does not say who holds it", () => {
     // Whoever this is already knows, or is trying it on. Handing them the
-    // account that owns the name is not champctl's job either way.
+    // account that owns the name is not GridMom's job either way.
     const problem = claimProblem(champ(), "Misha", IMPOSTOR, claim()) ?? ""
     expect(problem).not.toContain(MISHA)
     expect(problem).not.toContain("misha")
@@ -385,7 +385,7 @@ describe("claims are per championship", () => {
 describe("migrating a database written before claims were per championship", () => {
   let dir = ""
   beforeEach(async () => {
-    dir = await mkdtemp(join(tmpdir(), "champctl-claims-migrate-"))
+    dir = await mkdtemp(join(tmpdir(), "gridmom-claims-migrate-"))
   })
   afterEach(async () => {
     if (dir) await rm(dir, { recursive: true, force: true })
@@ -413,7 +413,7 @@ describe("migrating a database written before claims were per championship", () 
   }
 
   it("keeps the claim, rather than making everyone re-claim", async () => {
-    // The only databases this can meet are ones champctl itself wrote, and a
+    // The only databases this can meet are ones GridMom itself wrote, and a
     // migration that dropped their rows would silently un-claim a whole grid.
     await openGlobal(dir)
 
@@ -514,12 +514,12 @@ describe("migrating a database written before claims were per championship", () 
     }
   })
 
-  it("refuses a database from a newer champctl rather than writing to it", async () => {
+  it("refuses a database from a newer GridMom rather than writing to it", async () => {
     const path = join(dir, "liveries.db")
     const db = new DatabaseSync(path)
     db.exec(`
-      CREATE TABLE champctl_schema (component TEXT PRIMARY KEY, version INTEGER NOT NULL) STRICT;
-      INSERT INTO champctl_schema VALUES ('claims', 99);
+      CREATE TABLE gridmom_schema (component TEXT PRIMARY KEY, version INTEGER NOT NULL) STRICT;
+      INSERT INTO gridmom_schema VALUES ('claims', 99);
     `)
     db.close()
 

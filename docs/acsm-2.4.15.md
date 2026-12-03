@@ -75,7 +75,7 @@ championship import away from the same crash.
 ## 5. Checkboxes are "1"/"0", not "on" — and this destroyed events
 
 The one that mattered. It presented as "the form is populated by JavaScript and
-champctl can never drive it", which was wrong; the form is fully
+GridMom can never drive it", which was wrong; the form is fully
 server-rendered. What is not standard is how checkboxes are submitted.
 
 ACSM installs a global submit handler that rewrites every checkbox before the
@@ -92,7 +92,7 @@ $("form").submit(function () {
 ```
 
 So its Go side has only ever been handed an explicit `1` or `0`. It reads the
-browser default `on` as false. champctl echoed the form back the way a browser
+browser default `on` as false. GridMom echoed the form back the way a browser
 would, `Race.Enabled=on` came back false, and a single finalize took the event
 from three sessions to none:
 
@@ -121,14 +121,14 @@ without the fix.
   It is also moot on 2.4.x: `EntryList.OverwriteAllEvents` and
   `EntryList.TransferTeamPoints` are rendered **zero** times on the event form
   for six entrants, and neither name appears anywhere on the page. They are on
-  the championship *edit* form (`/championship/{id}/edit`), which champctl does
+  the championship *edit* form (`/championship/{id}/edit`), which GridMom does
   not drive — and there they render **8 and 7 times for 6 entrants**, so that
-  form needs reading properly before anything writes it. champctl still strips
+  form needs reading properly before anything writes it. GridMom still strips
   them from every POST, which on 2.4.x strips nothing, and remains right for
   1.7.9 where the event form does render them.
 - **The schedule form lives on the championship page**, not at its own action.
   `GET /championship/{id}/event/{id}/schedule` is **405** on 2.4.x — that route
-  is POST-only. champctl was fetching the action URL, so a finalize that moved
+  is POST-only. GridMom was fetching the action URL, so a finalize that moved
   quali failed *after* the event save had already gone through.
 
 ### What actually caused the "JavaScript-populated" symptom
@@ -163,7 +163,7 @@ fetch 2: names=[P5,P6,P1,P2,P3,P4]  EntrantID=[0,1,2,3,4,5]
 ```
 
 So any save renumbers pit boxes by whatever order the map produced — in the
-ACSM UI as much as in champctl. BATL neither assigns nor promises pit boxes and
+ACSM UI as much as in gridmom. BATL neither assigns nor promises pit boxes and
 drivers do not expect to keep one, so this is noise rather than data loss.
 `entryListFingerprint` ignores both the ordering and `EntrantID` deliberately,
 and the live tests compare entrants by GUID rather than by position. Recorded
@@ -204,7 +204,7 @@ additions is how a real one goes unnoticed.
 
 BATL's manager was updated in late September 2026, and two read endpoints that
 used to answer a logged-out request started redirecting it to `/` instead:
-`/api/championships/list.json` (404 before) and `standings.json`. champctl now
+`/api/championships/list.json` (404 before) and `standings.json`. GridMom now
 falls back for both — to scraping `/championships`, and to the standings tab of
 the championship page. The write path was re-checked, since plan §3.2 asks for
 that after any upgrade and a form change would break writes silently.
@@ -213,7 +213,7 @@ that after any upgrade and a form change would break writes silently.
 and `/static/js/server-manager.js` is byte-identical on the two, so the
 harness's answers stand for BATL's manager without a capture from production.
 
-**The forms champctl writes are unchanged.** `npm run recon:forms` on the
+**The forms GridMom writes are unchanged.** `npm run recon:forms` on the
 harness, committed as `fixtures/recon/forms-v2.4.15.json`:
 
 - No CSRF token on any form, so plain POSTs still work.
@@ -236,5 +236,5 @@ is a whole-championship save.
 
 **A lapsed session redirects too**, on both builds: an event or schedule save
 without a valid session is a 302 to `/` on 2.4.15 and to `/login` on 1.7.9.
-A save that went through redirects back to the championship. champctl counts
+A save that went through redirects back to the championship. GridMom counts
 only the latter as saved; see `assertAccepted` in `src/finalize/apply.ts`.

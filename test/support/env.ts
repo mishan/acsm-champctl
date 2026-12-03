@@ -7,6 +7,6 @@
  * assert the built-in defaults failed for a reason that had nothing to do with
  * the code. Tests that want one set it with `vi.stubEnv`.
  */
-for (const name of ["CHAMPCTL_PROFILE", "CHAMPCTL_PITS", "CHAMPCTL_STORE"]) {
+for (const name of ["GRIDMOM_PROFILE", "GRIDMOM_PITS", "GRIDMOM_STORE"]) {
   delete process.env[name]
 }

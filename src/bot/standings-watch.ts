@@ -9,7 +9,7 @@
  *
  * A round raced in the last RECENT and not in `posted` is posted, so one that
  * finished while the bot was down or restarting goes out when it's back. An
- * older stamp never is: that is `champctl-bot standings`' job.
+ * older stamp never is: that is `gridmom bot standings`' job.
  */
 
 import type { AcsmReader } from "../acsm/client.js"
@@ -21,7 +21,7 @@ import { finishedAt } from "./trophies.js"
 const MINUTE = 60_000
 /** How often the championship list is re-read, for one created mid-season. */
 const REFRESH = 15 * MINUTE
-/** A stamp older than this is left to `champctl-bot standings`. */
+/** A stamp older than this is left to `gridmom bot standings`. */
 const RECENT = 3 * 60 * MINUTE
 
 export interface PostedRounds {
@@ -33,7 +33,7 @@ export interface StandingsWatchOptions {
   reader: AcsmReader
   /**
    * Posts the standings of the championship with this id. True when they went
-   * out but something about them needs a person: ACSM's and champctl's
+   * out but something about them needs a person: ACSM's and GridMom's
    * disagreed, or ACSM's couldn't be read. `sent` is called as each message
    * goes out: once one has, a retry would post it twice.
    */
@@ -141,7 +141,7 @@ export class StandingsWatch {
       for (const f of fresh) this.#o.posted?.add(f.key)
       if (warned) {
         await this.#tell(
-          `${name}'s standings are posted, but ACSM's and champctl's own disagreed, or ACSM's ` +
+          `${name}'s standings are posted, but ACSM's and GridMom's own disagreed, or ACSM's ` +
             `couldn't be read. Worth a look; the log says which.`,
         )
       }

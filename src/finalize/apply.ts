@@ -8,7 +8,7 @@
  * > form fetch and form POST will be silently reverted. Someone approves a
  * > driver in ACSM while the tool has an edit screen open, the tool saves, and
  * > the new entrant vanishes with no error anywhere. **This is the most likely
- * > way champctl could destroy data while appearing to work.**
+ * > way GridMom could destroy data while appearing to work.**
  *
  * So the entry list is fingerprinted when the screen opens, and the form is
  * re-fetched and re-fingerprinted immediately before the POST. Different means
@@ -80,7 +80,7 @@ export class PartialWriteError extends FinalizeError {
         ? `Half of this went through. The event was saved, so the new practice length is ` +
             `applied, but the schedule save failed and practice still starts when it did — so ` +
             `round ${plan.round}'s quali now starts at ${moved}: ${why}. Set the quali time ` +
-            `again in champctl once you know why the schedule POST failed.`
+            `again in GridMom once you know why the schedule POST failed.`
         : `Half of this went through. The event was saved, so the format is applied, but the ` +
             `schedule save failed and round ${plan.round} is still at its old time: ${why}. ` +
             `Re-running would re-apply a format that is already applied — set the quali time in ` +
@@ -132,7 +132,7 @@ export async function saveEventForm(session: AcsmSession, write: EventWrite): Pr
   // rendered by the form, so this only restates it; `action` is not — it is
   // carried by the submit button, and `parseForm` drops buttons on purpose. So
   // a payload built purely from the parsed form is missing it, which is how a
-  // browser and champctl come to send different things. Both live tests that
+  // browser and GridMom come to send different things. Both live tests that
   // drive this endpoint set them explicitly for the same reason.
   setOne(fields, "Editing", write.eventId)
   setOne(fields, "action", "saveChampionship")
@@ -262,7 +262,7 @@ async function saveSchedule(session: AcsmSession, plan: FinalizePlan): Promise<v
   const fields = [...form.fields]
   for (const [name, value] of Object.entries(schedule.values)) {
     // Recurrence is the exception: keep whatever the form already holds.
-    // Blanking it would cancel a repeat somebody set up in ACSM, and champctl
+    // Blanking it would cancel a repeat somebody set up in ACSM, and GridMom
     // does not model recurrence yet so it has no business changing it.
     if (name === SCHEDULE_FIELD.recurrence) continue
     setOne(fields, name, value)

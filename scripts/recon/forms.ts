@@ -4,7 +4,7 @@
  *   npm run recon:forms
  *
  * Imports a throwaway championship into the harness, then snapshots the shape
- * of every form champctl needs to drive, into fixtures/recon/. Commit the
+ * of every form GridMom needs to drive, into fixtures/recon/. Commit the
  * output: the diff on the next ACSM upgrade is the point.
  *
  * The headline question it answers is whether `EntryList.EntrantID` is rendered
@@ -117,7 +117,7 @@ async function main(): Promise<void> {
   const { championship: seed, source } = await seedChampionship(
     session,
     FIXTURE,
-    "champctl recon — safe to delete",
+    "GridMom recon — safe to delete",
     // The entrants page 404s unless sign-ups are on, and that page is the
     // approve/reject queue recon item 5 is about.
     { keepSignUpsEnabled: true },
@@ -156,7 +156,7 @@ async function main(): Promise<void> {
     log(`  !! EntryList.EntrantID is NOT rendered.`)
     log(`     Saving this form sets every pit box to its list position, so BATL's`)
     log(`     assignments would be renumbered 0..${Math.max(0, nameCount - 1)}.`)
-    log(`     champctl must send EntrantID explicitly. See docs/acsm-write-path.md §2.`)
+    log(`     GridMom must send EntrantID explicitly. See docs/acsm-write-path.md §2.`)
   } else if (entrantIdCount === nameCount) {
     log(`  EntryList.EntrantID is rendered ${entrantIdCount} times — pit boxes round-trip.`)
   } else {

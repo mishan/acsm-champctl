@@ -71,7 +71,7 @@ export class RosterChangedError extends LiveryApplyError {
  * championship to fix something a click in ACSM fixes.
  */
 /**
- * The liveries are on the server and champctl failed to write them down.
+ * The liveries are on the server and GridMom failed to write them down.
  *
  * Its own type, and its own sentence, because the obvious message is wrong in
  * both directions. "Failed to apply liveries" would send an operator to
@@ -106,7 +106,7 @@ export class PracticeRestartError extends LiveryApplyError {
 }
 
 /**
- * The championship has more than one class, and champctl will not write it.
+ * The championship has more than one class, and GridMom will not write it.
  *
  * `docs/acsm-champ-form.md` §4.4: the championship form renders no
  * `EntryList.EntrantID`, so ACSM's `BuildEntryList` falls back to `PitBox = i`
@@ -118,7 +118,7 @@ export class PracticeRestartError extends LiveryApplyError {
  * Nobody has measured a multi-class save against a real manager, and the way to
  * measure it is not on a league's championship the evening before a race. BATL
  * runs one class plus the spectator van, so this refusal costs BATL nothing —
- * and champctl is deliberately public, so the league it does not cost nothing
+ * and GridMom is deliberately public, so the league it does not cost nothing
  * is somebody else's.
  *
  * A refusal rather than a warning because there is no safe half-measure: the
@@ -128,7 +128,7 @@ export class PracticeRestartError extends LiveryApplyError {
 export class MultiClassError extends LiveryApplyError {
   constructor(readonly classCount: number) {
     super(
-      `This championship has ${classCount} classes, and champctl only writes single-class ` +
+      `This championship has ${classCount} classes, and GridMom only writes single-class ` +
         `championships. The championship form carries no EntryList.EntrantID, so ACSM rebuilds ` +
         `the pit boxes by position and restarts the numbering for each class — two classes means ` +
         `two drivers assigned the same pit box, and one of them is dropped from the entry list ` +
@@ -356,7 +356,7 @@ async function uploadSkinFiles(
     if (/timed out/i.test(why)) {
       throw new LiveryApplyError(
         `Uploading ${livery.driverName}'s livery for ${carModel} timed out. That request ` +
-          `was ${mb(bytes)} across ${files.length} files, and champctl allowed ` +
+          `was ${mb(bytes)} across ${files.length} files, and GridMom allowed ` +
           `${Math.round(uploadTimeoutMs(bytes) / 1000)}s for it — so either the connection to the ` +
           `server is slower than ${mb(SLOWEST_ASSUMED_UPLOAD_BYTES_PER_SECOND)}/s or the server ` +
           `stopped answering. Nothing was assigned; re-running re-uploads only what is missing.`,
@@ -388,7 +388,7 @@ function skinEdit(plan: LiveryPlan): ChampionshipEdit {
       const row = findEntrantRow(form, a.driverName)
       if (row === undefined) {
         throw new RosterChangedError(
-          `champctl matched ${a.driverName} against the championship export, and the ` +
+          `gridmom matched ${a.driverName} against the championship export, and the ` +
             `entry list on the form does not have them.`,
         )
       }

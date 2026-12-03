@@ -1,7 +1,7 @@
 /**
  * The installed-content index, read once and held.
  *
- * `listContent` is by far the most expensive read champctl makes: `/cars` pages
+ * `listContent` is by far the most expensive read GridMom makes: `/cars` pages
  * at fifty and offers no way to ask for more — measured, `size`, `limit`,
  * `pageSize` and `perPage` are all ignored — so a stock install is four
  * requests plus `/tracks`, and a league running mod content is more. There is
@@ -23,12 +23,12 @@
  * - `warm()` starts the first read at boot, so the one load that genuinely has
  *   nothing to serve happens while nobody is looking at it.
  *
- * The other half of the fix is not here: `champctl-serve` gives this its own
+ * The other half of the fix is not here: `gridmom serve` gives this its own
  * reader with its own rate limiter, so a walk cannot take slots an interactive
  * read is waiting for.
  *
  * Held in memory, and optionally written through to a `store` so a restart
- * does not start from nothing — `champctl-serve` passes one backed by the
+ * does not start from nothing — `gridmom serve` passes one backed by the
  * response cache's database. Without a store this is memory only, and every
  * boot re-reads; `warm()` is what keeps that off the first click either way.
  */
@@ -53,7 +53,7 @@ export interface ContentCacheOptions<T = InstalledContent> {
    * How to read it, when that can be decided up front.
    *
    * Optional because it cannot always be. The cars-and-tracks index reads
-   * without credentials, so `champctl-serve` builds its loader at boot and
+   * without credentials, so `gridmom serve` builds its loader at boot and
    * `warm()` runs it there. The layout index comes off an event edit form,
    * which ACSM only serves to a logged-in session — and this process holds no
    * credentials of its own, by design. That loader can only be built from the
@@ -155,7 +155,7 @@ export class ContentCache<T = InstalledContent> {
    * Whatever was stored is served immediately even if it is old, because a
    * month-old list of installed cars is a far better answer than a spinner.
    * Failure is not fatal and not rethrown: a manager that is down when
-   * champctl boots is one champctl should still start against, and the next
+   * GridMom boots is one GridMom should still start against, and the next
    * `get()` tries again.
    */
   async warm(): Promise<void> {
@@ -207,7 +207,7 @@ export class ContentCache<T = InstalledContent> {
   }
 
   /**
-   * A fresh read another process sharing the store made: champctl web and the
+   * A fresh read another process sharing the store made: GridMom web and the
    * bot each hold the list, and one of them reading it a week is enough.
    */
   async #fromStore(): Promise<T | undefined> {

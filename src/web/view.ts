@@ -104,7 +104,7 @@ export function roundView(ev: ChampionshipEvent, round: number, profile: LeagueP
     practiceMinutes,
     quali: quali ? localTime(quali) : null,
     // Derived rather than read off `Scheduled` directly, so the two never
-    // disagree: `currentQualiStart` is what champctl believes the quali time
+    // disagree: `currentQualiStart` is what GridMom believes the quali time
     // is, and practice start is that minus the practice length by definition.
     // Reading the raw field would also mean rendering Go's zero time for an
     // unscheduled event as though it were a date in the year 1.
@@ -142,7 +142,7 @@ export function newChampionshipPlanView(
       throw new Error(
         `No schedule for round ${i + 1} of ${result.schedule.length}, though the championship has ` +
           `${events(result.championship).length} events. The emitter produced an event and a ` +
-          `schedule that disagree, which is a bug in champctl rather than anything the caller did.`,
+          `schedule that disagree, which is a bug in GridMom rather than anything the caller did.`,
       )
     }
     const track = ev.RaceSetup?.Track ?? ""

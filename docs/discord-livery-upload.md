@@ -4,7 +4,7 @@ Status: built, and running in BATL since October 2026. Three of the five
 measurements in §10 were taken there; two are still open. The design below is kept as written
 except where the build disagreed with it — those places say so.
 
-`champctl-liveries` already does the hard half — read an untrusted zip, match it
+`gridmom liveries` already does the hard half — read an untrusted zip, match it
 to the entry list, upload it, assign it. What it does not do is get the zip. A
 driver still sends it to an operator, who saves it, drops it in a folder named
 after the car, re-zips the lot and runs the CLI. This is the plan for removing
@@ -52,13 +52,13 @@ having been able to send it there itself".
 ### Three answers, and the one to take
 
 **(a) Give the bot credentials.** Delete the test, add
-`CHAMPCTL_USERNAME`/`CHAMPCTL_PASSWORD` to `champctl-bot`. Now a process that
+`GRIDMOM_USERNAME`/`GRIDMOM_PASSWORD` to `gridmom bot`. Now a process that
 accepts arbitrary bytes from anyone in a Discord server also holds write access
 to the league's server manager, and the only thing between them is
 `pack.ts`. That is a lot of weight on one allowlist. Rejected.
 
 **(b) Proposal only, exactly as §7 says.** The bot validates the zip, stashes
-it, and posts the operator a link into `champctl-serve`: "Misha submitted a
+it, and posts the operator a link into `gridmom serve`: "Misha submitted a
 livery for `rss_formula_hybrid_2021` — review and apply." A human clicks under
 their own login.
 
@@ -72,9 +72,9 @@ The Discord-facing process and the ACSM-writing process are two programs that
 share a queue and never share a secret:
 
 ```
-  champctl-bot                    champctl-liveries drain
+  gridmom bot                    gridmom liveries drain
   ─────────────                   ───────────────────────
-  CHAMPCTL_DISCORD_TOKEN          CHAMPCTL_USERNAME / _PASSWORD
+  GRIDMOM_DISCORD_TOKEN          GRIDMOM_USERNAME / _PASSWORD
   no ACSM credentials             no Discord token
   imports nothing from            imports nothing from
     the write path                  src/bot/
@@ -91,7 +91,7 @@ wrong.
 
 And it gives the league a dial rather than a fork. The drainer running on a
 timer is self-serve; the drainer never running and the operator clicking a link
-in `champctl-serve` is (b). Same queue, same engine, same refusals — one config
+in `gridmom serve` is (b). Same queue, same engine, same refusals — one config
 line apart. Default is off.
 
 ---
@@ -197,10 +197,10 @@ driver's public GUID and replace that driver's entire response, Discord handle
 included. Sourcing authentication from a field the attacker can overwrite is not
 a mapping; it is an invitation.
 
-**In champctl, in the queue database.** A `driver_discord` table: Discord user
+**In GridMom, in the queue database.** A `driver_discord` table: Discord user
 id, entrant name, when it was claimed, by whom. Same shape §8.2 already calls
 for — a canonical driver with a mapping table beside it, names as display data
-rather than join keys — so it is a table champctl needed anyway, arriving early.
+rather than join keys — so it is a table GridMom needed anyway, arriving early.
 
 **And use the sign-up answer as a hint, on the credentialed side.** This is the
 part that changes given the above. The drainer holds admin credentials, so it
@@ -217,7 +217,7 @@ nothing when the league never added the question.
 
 ### Claiming
 
-Sign-ups happen in ACSM. champctl is not in that loop, so the mapping has to be
+Sign-ups happen in ACSM. GridMom is not in that loop, so the mapping has to be
 established some other way, and there are two:
 
 - **`/livery claim name:<entrant name>`** — the driver names themselves once.
@@ -322,7 +322,7 @@ for `adminChannelId`. That check exists because of what people paste.
 
 ### Size
 
-Discord's own limit is far below champctl's, and drivers will hit Discord's
+Discord's own limit is far below GridMom's, and drivers will hit Discord's
 first. As of August 2026 a free account may attach 20 MB per file — doubled
 from the 10 MB cap imposed two years earlier — while Nitro Basic is 50 MB and
 Nitro 500 MB, and server boosting raises the floor for everyone in the guild.
@@ -331,7 +331,7 @@ current numbers before putting any of them in help text; this one has moved
 three times in three years.
 
 So the practical ceiling on a bot upload is set by the submitting driver's
-Discord tier, which champctl cannot see and should not guess. Do not hardcode a
+Discord tier, which GridMom cannot see and should not guess. Do not hardcode a
 number. Validate the attachment size that actually arrives against
 `DEFAULT_LIMITS`, and when a driver reports "Your files are too powerful" and
 never reaches the bot at all, the answer is documentation, not code: a 4K DDS
@@ -345,18 +345,18 @@ down.
 ### The way round it: a one-time upload link
 
 For a driver whose zip is over their tier's ceiling, the bot can hand out a URL
-champctl hosts itself and take the file over HTTP instead. `/livery upload-url`,
+GridMom hosts itself and take the file over HTTP instead. `/livery upload-url`,
 or offered automatically when an attachment is refused for size.
 
 This is worth having for a second reason beyond size. It is the only path that
 works when a driver's client refuses the upload outright — Discord's rejection
-happens before the bot exists, so today that driver has no way to tell champctl
+happens before the bot exists, so today that driver has no way to tell GridMom
 anything at all.
 
-**Where it is hosted matters more than it looks.** Not `champctl-serve`: that
+**Where it is hosted matters more than it looks.** Not `gridmom serve`: that
 process holds ACSM credentials, and this endpoint is unauthenticated, internet-
 facing and accepts tens of megabytes from a stranger. Put it in its own process
-— `champctl-upload` — with no Discord token and no ACSM credentials, writing to
+— `gridmom upload` — with no Discord token and no ACSM credentials, writing to
 the same queue database as everything else. That is §1's argument applied a
 third time, and the shape is now a rule rather than a one-off: **every process
 that faces something untrusted has nothing worth stealing.**
@@ -511,7 +511,7 @@ one first.
 
 ### Draining
 
-`champctl-liveries drain <championship-id>` — a subcommand on the existing CLI,
+`gridmom liveries drain <championship-id>` — a subcommand on the existing CLI,
 which already has the credentials, the `--push` gate and the `--json` output.
 
 It reads every `queued` row for the championship, builds **one** `LiveryPack`
@@ -536,7 +536,7 @@ Serialise the drain. One at a time, per championship, whatever the trigger.
 
 - **`autoApply: false`** (default) — the bot posts into the admin channel: "3
   liveries queued for September 2026" with a link. A human runs the drain, or
-  clicks in `champctl-serve`. This is plan §7 verbatim.
+  clicks in `gridmom serve`. This is plan §7 verbatim.
 - **`autoApply: true`** — a timer runs the drain. Self-serve.
 
 The dial is what makes this worth building as a queue rather than as a direct
@@ -553,9 +553,9 @@ a league solves that today is somebody maintaining a "carset" archive by hand,
 which is the same job this feature exists to delete, one step further along.
 
 So the queue is not a queue. Bytes stay for the life of the championship, and
-`champctl` builds the carset out of them on demand.
+`gridmom` builds the carset out of them on demand.
 
-### The store is what champctl applied, not what Discord received
+### The store is what GridMom applied, not what Discord received
 
 If only bot submissions are retained, the pack is a lie the first week an
 operator uploads someone's livery by hand — the file is on the server, missing
@@ -563,14 +563,14 @@ from the pack, and the driver who installed the pack still cannot see that car.
 A pack that is *almost* complete is worse than no pack, because nobody knows
 which car is the one they're missing.
 
-So the recording point is `applyLiveries`, not the bot. **Everything champctl
+So the recording point is `applyLiveries`, not the bot. **Everything GridMom
 puts on the server gets written to the store, whatever route it came in by** —
 `--zip` from an operator, the drain, anything later. The store then answers
-"what has champctl put on this championship's cars", which is a more useful
+"what has GridMom put on this championship's cars", which is a more useful
 question than "what did Discord send" and is the one the pack needs.
 
 It is still not "every skin on the server": a livery uploaded through ACSM's own
-web UI is invisible to champctl and always will be. The pack should say what it
+web UI is invisible to GridMom and always will be. The pack should say what it
 is — a count, and the date — rather than implying completeness it cannot have.
 
 ### Layout
@@ -614,7 +614,7 @@ The pack gets a content hash, so "has the carset changed since Tuesday" is a
 string compare rather than a judgement. It can be served with a strong `ETag`,
 so a driver re-checking the link before a race night downloads nothing when
 nothing changed — which is the common case, and the pack is the largest thing
-champctl will ever serve. And a rebuilt pack that differs only in a zip
+GridMom will ever serve. And a rebuilt pack that differs only in a zip
 timestamp does not look like a new carset to everyone who already has it.
 
 ### Size, and not reusing the upload limits
@@ -631,7 +631,7 @@ decision that rejected them.
 
 ### Serving it
 
-`champctl-upload` — the process from §3 that already faces the internet with no
+`gridmom upload` — the process from §3 that already faces the internet with no
 credentials. Same argument, and it is now the obvious home rather than a new
 one.
 
@@ -646,7 +646,7 @@ Two things to decide:
   the plan. The reason `/livery upload-url` exists is that one driver's zip can
   be larger than Discord will carry; the carset is *every* driver's zip at once,
   so it is larger than that by construction. "Pinned in Discord" would have been
-  an instruction to attach a file Discord refuses. `champctl-upload` serves it
+  an instruction to attach a file Discord refuses. `gridmom upload` serves it
   from `/c/<slug>` and `/livery carset` hands out the address.
 
   Not through ACSM's Content Manager wrapper either: its `cars` map is one URL
@@ -763,7 +763,7 @@ manager in October 2026; 1 and 4 are still outstanding.
    files in place. Confirm ACSM overwrites rather than erroring, and confirm
    what happens to a file present in the old skin and absent from the new one —
    a stale `livery.dds` left behind under a new `preview.jpg` is a car that
-   renders the old livery for reasons nothing in champctl would explain.
+   renders the old livery for reasons nothing in GridMom would explain.
 
    **Measured:** a re-upload overwrites the files it carries, and a file it
    doesn't carry stays. That no longer matters for the textures: the server is
@@ -839,7 +839,7 @@ and because step 9 turned out to be the one that mattered.
    grow a `--skin <zip> --for <driver>` mode as its first caller and that is
    independently useful.
 3. The store: schema, `src/liveries/store.ts`, recording from `applyLiveries`
-   whatever the route, and `champctl-liveries drain` behind `--push`. Still no
+   whatever the route, and `gridmom liveries drain` behind `--push`. Still no
    bot. Testable with rows inserted by hand.
 4. The carset pack — build from the store, serve nothing yet. A CLI subcommand
    that writes the zip to a path is enough to install by hand and prove the
@@ -847,7 +847,7 @@ and because step 9 turned out to be the one that mattered.
 5. `driver_discord` and the claim/unclaim commands, with the admin-channel
    announcement.
 6. `/livery upload` — clamp, download, validate, queue, reply.
-7. `champctl-upload` and the one-time link, for the drivers Discord's own
+7. `gridmom upload` and the one-time link, for the drivers Discord's own
    ceiling shuts out. Its own process, no credentials of any kind.
 8. `autoApply` and the timer.
 9. Extend `test/bot.test.ts`'s import guard to the new modules under

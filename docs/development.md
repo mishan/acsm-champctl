@@ -1,6 +1,6 @@
 # Development
 
-How champctl is put together, and why. For using it, see the
+How GridMom is put together, and why. For using it, see the
 [README](../README.md); for the working rules, [AGENTS.md](../AGENTS.md).
 
 ## Layout
@@ -20,7 +20,7 @@ src/
   spectator/   a car that joins the game server and records every other car,
                the UDP plugin feed for collisions, the .acreplay writer, and
                incident analysis: measurements, a rules engine, an MCP server
-  bot/         what champctl says in Discord: the nightly walk, the week's
+  bot/         what GridMom says in Discord: the nightly walk, the week's
                announcement, standings, the message composer, and the one
                module that imports discord.js
   web/         the HTTP service: Fastify routes, session and plan stores,
@@ -68,7 +68,7 @@ the one whose report never arrives.
 
 **There is no schedule table, and there should not be one.** Plan §7 has the
 announcement coming "from the tool's own schedule table, not ACSM". The export
-already carries `Scheduled`, champctl already knows `Scheduled = qualiStart −
+already carries `Scheduled`, GridMom already knows `Scheduled = qualiStart −
 practice`, and a second copy of the calendar is a second thing to be wrong. If
 the announcement and the manager ever disagreed about when the race was, the
 manager is what the server actually runs — so the manager is what gets read.
@@ -98,7 +98,7 @@ is ACSM's own arithmetic and cannot disagree with the page drivers look at, but
 it is premium-only (docs/acsm-write-path.md §6) — no harness serves it, no
 fixture of it exists, and `parseStandings` is therefore written to *fail to
 recognise* rather than to dig hopefully through an object nobody has measured.
-The export works everywhere, at the cost of champctl doing the sums.
+The export works everywhere, at the cost of GridMom doing the sums.
 
 `computeStandings` refuses where ACSM's scoring is unmeasured — more than one
 class, `IgnoreXWorstEvents`, the three penalty-points fields, and the second
@@ -233,14 +233,14 @@ delete championships.
 npm run harness:up
 set -a && . docker/.env && set +a
 
-npm run recon:forms        # snapshot every form champctl drives
+npm run recon:forms        # snapshot every form GridMom drives
 npm run recon:roundtrip    # import, export, diff
 npm run test:live          # assertions those answers should hold to
 npm run harness:reset      # back to an empty manager
 ```
 
-The live suite has its own config and skips unless *both* `CHAMPCTL_LIVE_URL`
-and `CHAMPCTL_LIVE_PASSWORD` are set. Setting only one skips everything while
+The live suite has its own config and skips unless *both* `GRIDMOM_LIVE_URL`
+and `GRIDMOM_LIVE_PASSWORD` are set. Setting only one skips everything while
 looking configured.
 
 `test/live/flows.live.test.ts` drives finalize and championship creation end to end: that the
@@ -287,7 +287,7 @@ ACSM source rather than guessed. The load-bearing parts:
 - **`InternalUUID` is not a join key.** The class list and each event list use
   different UUIDs for the same driver; `CAR_n` is what lines them up.
 - **`EntryListType` and `PracticeEntryListType` are championship-level.** Not
-  `RaceSetup`, where champctl kept them until a real export said otherwise —
+  `RaceSetup`, where GridMom kept them until a real export said otherwise —
   see plan §4.4. A field in the wrong place fails silently in both directions:
   ACSM drops what the emitter writes, and a check reading it back finds
   `undefined` and quietly does nothing.
@@ -395,7 +395,7 @@ Two copies of that list is one that gets updated and one that doesn't.
 ## Known gaps
 
 - **Only the web screens check installed content.** `installedContentIndex`
-  builds the index from the `/cars` and `/tracks` listings `champctl-serve`
+  builds the index from the `/cars` and `/tracks` listings `gridmom serve`
   already holds, and the round list and the new-championship preview pass it
   to gridmom. The CLI, the nightly bot report and the finalize and reorder
   plans don't read the listings, so their reports skip the track and car
@@ -430,7 +430,7 @@ Two copies of that list is one that gets updated and one that doesn't.
   simple enough to score, and its standings matched the page exactly. The other
   60 weren't scored. 31 have reversed-grid two-race rounds, 16 drop the worst
   round, 3 run more than one class and 10 award a fastest-lap point, each a
-  rule champctl hasn't measured. The page is what the bot posts, so this only
+  rule GridMom hasn't measured. The page is what the bot posts, so this only
   matters if the page goes away. Reversed-grid rounds are the rule to measure
   first, since they cover half the championships.
 - **CI doesn't exercise the real Discord gateway.** `GatewayTransport` is the

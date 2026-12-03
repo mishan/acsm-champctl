@@ -19,7 +19,7 @@ export interface SessionLengths {
  *
  * A length of 0 reads as the league's, because that is how `Scheduled` is
  * worked out (`practiceMinutesFor`) and how gridmom reads it. Reporting the 0
- * would describe a practice no other part of champctl believes in.
+ * would describe a practice no other part of GridMom believes in.
  */
 export function sessionLengthsOf(
   ev: ChampionshipEvent,

@@ -1,7 +1,7 @@
 /**
  * Saving the championship edit form, which replaces the whole championship.
  *
- * Every champctl write of this form goes through here. The form, its traps
+ * Every GridMom write of this form goes through here. The form, its traps
  * and the measurements behind each check are in `championship-form.ts` and
  * docs/acsm-champ-form.md; this is the order of operations around one save,
  * which is the same whatever the save changes:
@@ -142,7 +142,7 @@ async function readForm(
   // class's pit boxes restart at 0 and collide with the first's.
   if (form.entrantsPerClass.length > 1) {
     throw new AcsmWriteError(
-      `This championship has ${form.entrantsPerClass.length} classes, and champctl only writes ` +
+      `This championship has ${form.entrantsPerClass.length} classes, and GridMom only writes ` +
         `single-class championships (docs/acsm-champ-form.md §4.4). Nothing was written.`,
       undefined,
       CHAMPIONSHIP_SUBMIT_PATH,
@@ -159,11 +159,11 @@ async function saveChampionship(
 ): Promise<void> {
   // The championship has to be as it was when it was backed up. An admin
   // editing it in the meantime would otherwise read, after the save, as drift
-  // champctl caused — and the backup would not have their edit in it.
+  // GridMom caused — and the backup would not have their edit in it.
   const nowText = await session.getText(exportPath(championshipId))
   if (nowText !== checked.beforeText) {
     throw new ChampionshipChangedError(
-      `The championship changed between champctl's checks and its save — someone edited it, or ` +
+      `The championship changed between GridMom's checks and its save — someone edited it, or ` +
         `a sign-up arrived. Nothing was written to it; the next pass will start again from the ` +
         `championship as it now is.`,
     )
@@ -313,7 +313,7 @@ function checkSpectatorRows(before: Championship, form: ChampionshipForm): void 
   if (stored.length !== onForm.length || stored.some((g, i) => g !== onForm[i])) {
     throw new AcsmWriteError(
       `The edit page's ${form.spectatorRows} spectator-car rows don't match the ` +
-        `championship's ${stored.length} spectator cars, by GUID and in order, so champctl ` +
+        `championship's ${stored.length} spectator cars, by GUID and in order, so GridMom ` +
         `can't tell which rows ACSM would read as drivers. Nothing was written.`,
       undefined,
       CHAMPIONSHIP_SUBMIT_PATH,
@@ -376,7 +376,7 @@ function checkClassRows(before: Championship, form: ChampionshipForm): void {
  * inlines those as base64, so it can't be the source — posted, it stored a
  * 12 KB description as 2 MB inline, and a description with a few large images
  * exceeds Go's 10 MB form limit outright (measured on 2.4.15). A page and an
- * export that disagree about whether there is one at all is a page champctl
+ * export that disagree about whether there is one at all is a page GridMom
  * doesn't understand.
  */
 function checkDescription(before: Championship, form: ChampionshipForm): void {
@@ -384,7 +384,7 @@ function checkDescription(before: Championship, form: ChampionshipForm): void {
   if (Boolean(stored) !== Boolean(form.description)) {
     throw new AcsmWriteError(
       `The championship ${stored ? "has a description the edit page doesn't show" : "edit page shows a description the export doesn't have"}, ` +
-        `so champctl can't tell what saving the form would leave behind. Nothing was written.`,
+        `so GridMom can't tell what saving the form would leave behind. Nothing was written.`,
       undefined,
       CHAMPIONSHIP_SUBMIT_PATH,
     )
@@ -417,7 +417,7 @@ function registrationDeadline(
   const whole = m && (m[3] === "Z" || m[6] === "00")
   if (!m || !whole || (m[3] !== "Z" && Number.isNaN(Number(m[5])))) {
     throw new AcsmWriteError(
-      `The championship's registration deadline is "${raw}", which champctl can't send back ` +
+      `The championship's registration deadline is "${raw}", which GridMom can't send back ` +
         `without moving it. Nothing was written.`,
       undefined,
       CHAMPIONSHIP_SUBMIT_PATH,
@@ -444,7 +444,7 @@ function sameChampionshipId(a: string | undefined, b: string): boolean {
 }
 
 /**
- * The save changed something champctl didn't ask it to.
+ * The save changed something GridMom didn't ask it to.
  *
  * Not recoverable from here: the championship is already written. The backup
  * is what to put back, with an import of the same id — read logged in, it has
@@ -463,8 +463,8 @@ export class ChampionshipDriftError extends AcsmWriteError {
       `The championship save for ${championshipId} changed more than ${what}: ` +
         `${drift.slice(0, 8).join("; ")}${drift.length > 8 ? `; and ${drift.length - 8} more` : ""}. ` +
         (backup
-          ? `The championship as it was before is in ${backup}. champctl has stopped writing it; restore it before anything else is saved.`
-          : `There is no backup of it from this run. champctl has stopped writing it; check the championship in ACSM.`),
+          ? `The championship as it was before is in ${backup}. GridMom has stopped writing it; restore it before anything else is saved.`
+          : `There is no backup of it from this run. GridMom has stopped writing it; check the championship in ACSM.`),
       undefined,
       CHAMPIONSHIP_SUBMIT_PATH,
     )
@@ -473,7 +473,7 @@ export class ChampionshipDriftError extends AcsmWriteError {
 }
 
 /**
- * A save reached ACSM and champctl couldn't read back what it did.
+ * A save reached ACSM and GridMom couldn't read back what it did.
  *
  * Treated like drift: a save that can't be checked is not one to repeat.
  */
@@ -484,8 +484,8 @@ export class ChampionshipUnverifiedError extends AcsmWriteError {
     readonly backup?: string,
   ) {
     super(
-      `champctl saved championship ${championshipId} and then couldn't read it back to check the ` +
-        `save (${cause instanceof Error ? cause.message : String(cause)}). champctl has stopped writing it ` +
+      `gridmom saved championship ${championshipId} and then couldn't read it back to check the ` +
+        `save (${cause instanceof Error ? cause.message : String(cause)}). GridMom has stopped writing it ` +
         `until someone looks${backup ? `; the championship as it was before is in ${backup}` : ""}.`,
       undefined,
       CHAMPIONSHIP_SUBMIT_PATH,

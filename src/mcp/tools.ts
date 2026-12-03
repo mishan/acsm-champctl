@@ -1,5 +1,5 @@
 /**
- * champctl's reading side as MCP tools: championships, standings, GridMom's
+ * GridMom's reading side as MCP tools: championships, standings, GridMom's
  * findings, liveries and stewarding. Nothing here can change a championship:
  * it holds the credential-free ACSM reader, and the stores it's given are
  * opened read-only (`openForReading`).
@@ -25,7 +25,7 @@ import type { PitTable } from "../pits/table.js"
 import type { LeagueProfile } from "../profile/types.js"
 import { type Content, type McpTool, NO_ARGS } from "./server.js"
 
-export interface ChampctlToolOptions {
+export interface GridmomToolOptions {
   reader: AcsmReader
   profile: LeagueProfile
   pits?: PitTable
@@ -47,7 +47,7 @@ const CHAMPIONSHIP_ARG = {
 
 const text = (t: string): Content[] => [{ type: "text", text: t }]
 
-export function championshipTools(o: ChampctlToolOptions): McpTool[] {
+export function championshipTools(o: GridmomToolOptions): McpTool[] {
   const read = async (args: Record<string, unknown>): Promise<[string, Championship]> => {
     const id = args["championship"]
     if (typeof id !== "string" || !id)
@@ -159,7 +159,7 @@ async function standingsOf(
   return { from: "worked out from the results", classes: computed }
 }
 
-export function storeTools(o: ChampctlToolOptions): McpTool[] {
+export function storeTools(o: GridmomToolOptions): McpTool[] {
   const stores = o.stores
   if (!stores) return []
   return [

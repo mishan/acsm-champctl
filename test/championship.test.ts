@@ -542,7 +542,7 @@ describe("track layouts", () => {
   })
 
   /**
-   * What every champctl event save wrote before `acsm/event-form.ts`: the
+   * What every GridMom event save wrote before `acsm/event-form.ts`: the
    * first option of a select listing every track on the server, so a Brands
    * Hatch round came back on a Black Cat County layout.
    */

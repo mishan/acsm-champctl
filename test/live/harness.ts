@@ -2,7 +2,7 @@
  * Gate for the live suite.
  *
  * These tests need a running ACSM and they create and delete championships, so
- * they are opt-in via CHAMPCTL_LIVE_URL and refuse anything that doesn't look
+ * they are opt-in via GRIDMOM_LIVE_URL and refuse anything that doesn't look
  * like a throwaway container. Without the env var they skip, which keeps
  * `npm test` green on a machine with no Docker.
  */
@@ -24,8 +24,8 @@ export interface LiveConfig {
 }
 
 export function liveConfig(): LiveConfig | undefined {
-  const rawBaseUrl = process.env["CHAMPCTL_LIVE_URL"]
-  const password = process.env["CHAMPCTL_LIVE_PASSWORD"]
+  const rawBaseUrl = process.env["GRIDMOM_LIVE_URL"]
+  const password = process.env["GRIDMOM_LIVE_PASSWORD"]
   if (!rawBaseUrl || !password) return undefined
 
   // Trimmed for the same reason the recon loader trims: a .env with CRLF
@@ -36,7 +36,7 @@ export function liveConfig(): LiveConfig | undefined {
   // left alone; only the user can say whether that whitespace is real, and
   // login() explains it if authentication fails.
   const baseUrl = rawBaseUrl.trim()
-  const username = (process.env["CHAMPCTL_LIVE_USERNAME"] ?? "admin").trim()
+  const username = (process.env["GRIDMOM_LIVE_USERNAME"] ?? "admin").trim()
 
   assertDisposable(baseUrl, "live tests")
 
@@ -46,7 +46,7 @@ export function liveConfig(): LiveConfig | undefined {
 /** `describe.skipIf(!live)` reads badly; this reads as what it means. */
 export const LIVE = liveConfig() !== undefined
 
-export const SKIP_REASON = "set CHAMPCTL_LIVE_URL and CHAMPCTL_LIVE_PASSWORD to run against docker/"
+export const SKIP_REASON = "set GRIDMOM_LIVE_URL and GRIDMOM_LIVE_PASSWORD to run against docker/"
 
 export async function liveSession(): Promise<AcsmSession> {
   const config = liveConfig()

@@ -2,7 +2,7 @@
  * The failed-login throttle.
  *
  * Worth testing carefully because it is the only thing standing between
- * champctl's login endpoint and a credential-testing oracle for a league's
+ * GridMom's login endpoint and a credential-testing oracle for a league's
  * admin panel, and because every property it has is a *timing* property — the
  * kind that stays green by accident when the clock is real. Every test here
  * drives an injected clock, so "fifteen minutes later" is a fact rather than a

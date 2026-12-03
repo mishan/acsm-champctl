@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * champctl-finalize — the weekly flow from a terminal (plan §5.2).
+ * gridmom finalize — the weekly flow from a terminal (plan §5.2).
  *
  * The phase 3 engine with a face on it. Everything dangerous lives in
  * `src/finalize/`; this reads arguments, prints a preview, and asks before
@@ -42,10 +42,10 @@ import {
 // while there is still only one class.
 export { UsageError }
 
-const USAGE = `champctl-finalize — set a race's format and push it
+const USAGE = `gridmom finalize — set a race's format and push it
 
 Usage:
-  champctl-finalize <championship-id> <round> [options]
+  gridmom finalize <championship-id> <round> [options]
 
   Round is 1-based, as a league counts them.
 
@@ -58,9 +58,9 @@ Format:
   --quali <date> <time> move quali, league-local, e.g. 2026-09-09 20:00
 
 Options:
-  --profile <id|path>   league profile (default: $CHAMPCTL_PROFILE, else batl)
+  --profile <id|path>   league profile (default: $GRIDMOM_PROFILE, else batl)
   --pits <path>         track pit table
-                        (default: $CHAMPCTL_PITS, else data/track-pits.json)
+                        (default: $GRIDMOM_PITS, else data/track-pits.json)
   --base-url <url>      override the profile's ACSM base URL
   --push                actually write. Without it this only previews.
   --yes                 skip the confirmation prompt (for scripts)
@@ -68,7 +68,7 @@ Options:
   --json                machine-readable plan
   -h, --help            this
 
-Credentials come from CHAMPCTL_USERNAME and CHAMPCTL_PASSWORD, and are needed
+Credentials come from GRIDMOM_USERNAME and GRIDMOM_PASSWORD, and are needed
 even for a preview: the preview reads the event *edit form*, which ACSM only
 serves to a logged-in session, and that form is what makes the preview honest
 about the fields it would post. For a credential-free look at a championship,
@@ -78,7 +78,7 @@ Exit codes:
   0  previewed cleanly, or pushed
   1  nothing to do — the event already matches
   2  gridmom blocked it, or the entry list changed under us
-  3  a usage mistake, or champctl itself failed
+  3  a usage mistake, or GridMom itself failed
 `
 
 interface Args {
@@ -223,7 +223,7 @@ export function parseArgs(argv: readonly string[]): Args {
         break
       default:
         // A leading "-" followed by a digit is a mistyped value, not a flag —
-        // champctl has no numeric options. Letting it fall through to the
+        // GridMom has no numeric options. Letting it fall through to the
         // positional checks produces "Round must be a whole number from 1"
         // rather than the less useful "Unknown option -1".
         if (a.startsWith("-") && !/^-\d/.test(a)) throw new UsageError(`Unknown option ${a}`)
@@ -444,11 +444,11 @@ async function runCommand(argv: readonly string[]): Promise<number> {
  * shell history and out of the process list.
  */
 async function login(session: AcsmSession, args: Args): Promise<void> {
-  const username = process.env["CHAMPCTL_USERNAME"]
-  const password = process.env["CHAMPCTL_PASSWORD"]
+  const username = process.env["GRIDMOM_USERNAME"]
+  const password = process.env["GRIDMOM_PASSWORD"]
   if (!username || !password) {
     throw new UsageError(
-      `champctl-finalize needs CHAMPCTL_USERNAME and CHAMPCTL_PASSWORD in the environment, even ` +
+      `gridmom finalize needs GRIDMOM_USERNAME and GRIDMOM_PASSWORD in the environment, even ` +
         `to ${args.push ? "push" : "preview"}: the preview reads the event edit form, which ACSM ` +
         `only serves to a logged-in session. They are read from the environment rather than from ` +
         `a flag so they stay out of shell history. For a credential-free check, use gridmom.`,
@@ -462,9 +462,9 @@ function replacer(key: string, value: unknown): unknown {
   return key === "form" ? undefined : value
 }
 
-/** Entry point for `bin/champctl-finalize.js` and `npm run finalize`. */
+/** Entry point for `gridmom finalize` and `npm run finalize`. */
 export async function run(argv: readonly string[]): Promise<void> {
-  await runCli({ name: "champctl-finalize", usage: USAGE, main }, argv)
+  await runCli({ name: "gridmom finalize", usage: USAGE, main }, argv)
 }
 
 if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {

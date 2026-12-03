@@ -9,7 +9,7 @@ import { HARNESS_TRACKS, writeSyntheticTracks } from "../scripts/harness/tracks.
 describe("synthetic track content", () => {
   let dir = ""
   beforeEach(async () => {
-    dir = await mkdtemp(join(tmpdir(), "champctl-tracks-"))
+    dir = await mkdtemp(join(tmpdir(), "gridmom-tracks-"))
   })
   afterEach(async () => {
     // Guarded because `dir` is only a real path once `mkdtemp` has returned.

@@ -70,7 +70,7 @@ describe("layouts off the event form", () => {
 
   it("reads the value, not the label", () => {
     // A build that labelled the option "Indy Circuit" would still have to
-    // submit the folder name, and the folder name is what champctl stores.
+    // submit the folder name, and the folder name is what GridMom stores.
     const html = `<select name="TrackLayout">
       <option value="ks_brands_hatch:indy">Indy Circuit</option>
     </select>`
@@ -81,7 +81,7 @@ describe("layouts off the event form", () => {
    * No select is not the same answer as a select with nothing in it.
    *
    * A manager where every track has one layout gives `{}`, and a screen should
-   * respond by not offering a choice. A page champctl cannot find the select
+   * respond by not offering a choice. A page GridMom cannot find the select
    * on gives no answer at all, and the same response there would hide the
    * layout field on a server that has layouts — leaving no way to set one.
    */

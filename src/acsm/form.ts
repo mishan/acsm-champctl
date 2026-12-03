@@ -145,11 +145,11 @@ function parseFormElement(
       } else if (!multiple) {
         // A single select with no explicit selection submits its first option.
         const first = $el.find("option").first()
-        // An option-less select is where champctl has to stop imitating a
+        // An option-less select is where GridMom has to stop imitating a
         // browser. ACSM renders one per entrant whose car has no skins to
         // choose from — every `any_car_model` slot, which is what an unclaimed
         // sign-up looks like (plan §4.4) — and it populates the options in
-        // JavaScript that champctl doesn't run. A browser submits nothing for
+        // JavaScript that GridMom doesn't run. A browser submits nothing for
         // an empty select, so the EntryList.Skin array arrives shorter than the
         // rest, and ACSM indexes these in parallel without a length check:
         // measured against 2.4.15, six names with two skins is an HTTP 500.
@@ -182,7 +182,7 @@ function parseFormElement(
     }
 
     // Checkboxes are not browser-standard here, and this is the single most
-    // destructive thing champctl got wrong. ACSM rewrites every one of them in
+    // destructive thing GridMom got wrong. ACSM rewrites every one of them in
     // a global submit handler before the browser serialises the form:
     //
     //   $("form").submit(function () {
@@ -336,15 +336,15 @@ export function shape(fields: readonly FormField[]): Record<string, number> {
  *    is the same fact from the other side.
  * 2. **Neither field is on the 2.4.x event form at all.** Measured on 2.4.5:
  *    zero rendered for six entrants, and neither name appears anywhere on the
- *    page. They live on the championship *edit* form, which champctl does not
+ *    page. They live on the championship *edit* form, which GridMom does not
  *    drive — and there they render 8 and 7 times for 6 entrants, so whatever
  *    the extra rows are, that form needs its own reading before anything
  *    writes it.
  *
- * So champctl still strips them, and on 2.4.x that strips nothing. Kept because
+ * So GridMom still strips them, and on 2.4.x that strips nothing. Kept because
  * 1.7.9 does render them on the event form, and absent means "false for
  * everyone" — the only reading that cannot quietly apply one entrant's setting
- * to another. Sending them faithfully is a change to make when champctl drives
+ * to another. Sending them faithfully is a change to make when GridMom drives
  * the form that actually has them.
  */
 export const UNPAIRED_ENTRY_LIST_CHECKBOXES = [

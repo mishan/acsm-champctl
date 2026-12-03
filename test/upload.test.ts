@@ -115,7 +115,7 @@ describe("upload tokens", () => {
     // one Node process can interleave two of them, and the test that used to
     // claim this awaited them one after the other and was a duplicate of "works
     // exactly once" above.
-    const dir = await mkdtemp(join(tmpdir(), "champctl-token-"))
+    const dir = await mkdtemp(join(tmpdir(), "gridmom-token-"))
     const path = join(dir, "liveries.db")
     const a = await SqliteTokenStore.open(path)
     const b = await SqliteTokenStore.open(path)
@@ -189,8 +189,8 @@ describe("uploadUrl", () => {
   })
 
   it("keeps a path prefix, for a league behind a reverse proxy", () => {
-    expect(uploadUrl("https://example.com/champctl", "abc")).toBe(
-      "https://example.com/champctl/u/abc",
+    expect(uploadUrl("https://example.com/gridmom", "abc")).toBe(
+      "https://example.com/gridmom/u/abc",
     )
   })
 
@@ -218,9 +218,9 @@ describe("tokenFromPath", () => {
 
   it("reads it under a mount prefix, which uploadUrl keeps and this used to 404", () => {
     const token = "AbC-123_xyz9876543210"
-    expect(tokenFromPath(`/champctl/u/${token}`)).toBe(token)
+    expect(tokenFromPath(`/gridmom/u/${token}`)).toBe(token)
     expect(
-      tokenFromPath(uploadUrl("https://host/champctl/", token).slice("https://host".length)),
+      tokenFromPath(uploadUrl("https://host/gridmom/", token).slice("https://host".length)),
     ).toBe(token)
   })
 
@@ -453,7 +453,7 @@ describe("the upload endpoint", () => {
     const res = await fetch(`${base}/u/${"z".repeat(43)}`)
     expect(res.status).toBe(410)
     const body = await res.text()
-    expect(body).toMatch(/champctl recognises/)
+    expect(body).toMatch(/GridMom recognises/)
     // And the message goes through the escaper on the way, so a driver name
     // with a quote or an angle bracket in it cannot become markup.
     expect(body).toContain("isn&#39;t")
@@ -480,11 +480,11 @@ describe("the upload endpoint", () => {
  * The same rule as the bot, for the same reason.
  *
  * This process is unauthenticated, internet-facing, and takes tens of megabytes
- * from a stranger. `champctl-serve` holds a login, which is exactly why this is
+ * from a stranger. `gridmom serve` holds a login, which is exactly why this is
  * not part of it — and "these are separate" is a promise kept by everyone
  * remembering it unless something checks.
  */
-describe("champctl-upload cannot write to ACSM", () => {
+describe("gridmom upload cannot write to ACSM", () => {
   const srcDir = resolve(dirname(fileURLToPath(import.meta.url)), "..", "src")
   const uploadDir = join(srcDir, "upload")
 
@@ -527,7 +527,7 @@ describe("champctl-upload cannot write to ACSM", () => {
   })
 })
 
-describe("the champctl-upload CLI", () => {
+describe("the gridmom upload CLI", () => {
   it("has no way to be given ACSM credentials", () => {
     expect(() => parseArgs(["--username", "admin"])).toThrow(UsageError)
     expect(() => parseArgs(["--push"])).toThrow(/takes no credentials/)
@@ -571,7 +571,7 @@ describe("downloading the carset", () => {
   ]
 
   beforeAll(async () => {
-    cacheDir = await mkdtemp(join(tmpdir(), "champctl-carset-cache-"))
+    cacheDir = await mkdtemp(join(tmpdir(), "gridmom-carset-cache-"))
     tokens = await SqliteTokenStore.open(":memory:")
     queue = await SqliteSubmissionQueue.open(":memory:")
     store = await SqliteLiveryStore.open(":memory:")
@@ -804,7 +804,7 @@ describe("the carset cache under load", () => {
   ]
 
   beforeAll(async () => {
-    cacheDir = await mkdtemp(join(tmpdir(), "champctl-carset-load-"))
+    cacheDir = await mkdtemp(join(tmpdir(), "gridmom-carset-load-"))
     tokens = await SqliteTokenStore.open(":memory:")
     queue = await SqliteSubmissionQueue.open(":memory:")
     store = await SqliteLiveryStore.open(":memory:")
@@ -885,7 +885,7 @@ describe("the carset cache under load", () => {
 describe("isSeasonCarset", () => {
   it("is the /season link and nothing else", () => {
     expect(isSeasonCarset("/c/AbC-123_xyz9876543210/season")).toBe(true)
-    expect(isSeasonCarset("/champctl/c/AbC-123_xyz9876543210/season")).toBe(true)
+    expect(isSeasonCarset("/gridmom/c/AbC-123_xyz9876543210/season")).toBe(true)
     expect(isSeasonCarset("/c/AbC-123_xyz9876543210/season/")).toBe(true)
     expect(carsetSlugFromPath("/c/AbC-123_xyz9876543210/season/")).toBe("AbC-123_xyz9876543210")
     expect(isSeasonCarset("/c/AbC-123_xyz9876543210")).toBe(false)
@@ -900,7 +900,7 @@ describe("carsetSlugFromPath", () => {
   })
 
   it("reads a slug under a mount prefix, which handleCarsetLink can mint", () => {
-    expect(carsetSlugFromPath("/champctl/c/AbC-123_xyz9876543210")).toBe("AbC-123_xyz9876543210")
+    expect(carsetSlugFromPath("/gridmom/c/AbC-123_xyz9876543210")).toBe("AbC-123_xyz9876543210")
   })
 
   it("ignores anything else", () => {

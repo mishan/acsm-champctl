@@ -39,7 +39,7 @@ const skin = () => zipSync({ "livery.dds": dds(), "ui_skin.json": bytes("{}") })
 
 const person = (over: Partial<Entrant>): Partial<Entrant> => ({ Model: CAR, Skin: "", ...over })
 
-describe("champctl-liveries arguments", () => {
+describe("gridmom liveries arguments", () => {
   it("takes a championship id and a pack", () => {
     expect(parseArgs(["abc", "--zip", "pack.zip"])).toMatchObject({
       championshipId: "abc",
@@ -190,7 +190,7 @@ describe("rendering a livery plan", () => {
 
   it("says nothing about racing when only the practice server has run", () => {
     // The output Misha saw: round 1 untouched, its looping practice live, and
-    // champctl announcing it had been raced.
+    // GridMom announcing it had been raced.
     const plan = planLiveries(
       champ(
         [person({ Name: "Misha" })],
@@ -239,7 +239,7 @@ describe("what an error means for the exit code", () => {
     // The part of the mapping that is invisible in the source and breaks
     // silently: all three of these *are* LiveryApplyErrors, so a branch order
     // that reaches the general case first turns every refusal into a 3 telling
-    // somebody to report a bug about a championship champctl simply won't write.
+    // somebody to report a bug about a championship GridMom simply won't write.
     expect(new MultiClassError(2)).toBeInstanceOf(LiveryApplyError)
     expect(new RosterChangedError("x")).toBeInstanceOf(LiveryApplyError)
     expect(new PracticeRestartError(1, new Error("x"))).toBeInstanceOf(LiveryApplyError)
@@ -271,11 +271,11 @@ describe("what an error means for the exit code", () => {
   })
 })
 
-describe("champctl-liveries --carset", () => {
+describe("gridmom liveries --carset", () => {
   const CHAMP = "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee"
 
   const scratch = async () => {
-    const dir = await mkdtemp(join(tmpdir(), "champctl-carset-"))
+    const dir = await mkdtemp(join(tmpdir(), "gridmom-carset-"))
     onTestFinished(() => rm(dir, { recursive: true, force: true }))
     return { dir, db: join(dir, "liveries.db"), out: join(dir, "carset.zip") }
   }
@@ -369,11 +369,11 @@ describe("champctl-liveries --carset", () => {
   })
 })
 
-describe("champctl-liveries --import", () => {
+describe("gridmom liveries --import", () => {
   const CHAMP = "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee"
 
   it("says what's wrong with a texture it imports anyway", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "champctl-import-"))
+    const dir = await mkdtemp(join(tmpdir(), "gridmom-import-"))
     const zip = join(dir, "skins.zip")
     const stock = join(dir, "originals")
     await mkdir(join(stock, CAR, "skins", "21New"), { recursive: true })
@@ -402,7 +402,7 @@ describe("champctl-liveries --import", () => {
   })
 
   it("adds collected skins to the carset of every championship racing the car, only with --push", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "champctl-import-"))
+    const dir = await mkdtemp(join(tmpdir(), "gridmom-import-"))
     onTestFinished(() => rm(dir, { recursive: true, force: true }))
     const db = join(dir, "liveries.db")
     const zip = join(dir, "skins.zip")
@@ -459,12 +459,12 @@ describe("champctl-liveries --import", () => {
   })
 })
 
-describe("champctl-liveries --claims", () => {
+describe("gridmom liveries --claims", () => {
   const CHAMP = "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee"
   const MISHA = "111111111111111111"
 
   const scratch = async () => {
-    const dir = await mkdtemp(join(tmpdir(), "champctl-claims-"))
+    const dir = await mkdtemp(join(tmpdir(), "gridmom-claims-"))
     onTestFinished(() => rm(dir, { recursive: true, force: true }))
     return { db: join(dir, "liveries.db") }
   }
@@ -560,7 +560,7 @@ describe("champctl-liveries --claims", () => {
   })
 })
 
-describe("champctl-liveries --watch", () => {
+describe("gridmom liveries --watch", () => {
   it("parses the flags", () => {
     expect(parseArgs(["abc", "--drain", "--push", "--watch"]).watch).toBe(true)
     expect(parseArgs(["abc", "--drain", "--push", "--watch", "--interval", "30"])).toMatchObject({
@@ -582,7 +582,7 @@ describe("champctl-liveries --watch", () => {
     // The regression this pins is the whole --zip path: the primary documented
     // command exited 3 on a guard about a flag the operator never typed.
     const CHAMP = "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee"
-    const dir = await mkdtemp(join(tmpdir(), "champctl-zip-"))
+    const dir = await mkdtemp(join(tmpdir(), "gridmom-zip-"))
     const packPath = join(dir, "pack.zip")
     await writeFile(packPath, zipSync({ [`${CAR}/Misha.zip`]: skin() }))
     const stub = await acsmStub(

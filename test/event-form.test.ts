@@ -39,13 +39,13 @@ describe("what a browser would submit as TrackLayout", () => {
   })
 
   /**
-   * The case that matters most, and the one where champctl deliberately parts
+   * The case that matters most, and the one where GridMom deliberately parts
    * company with a browser.
    *
    * A track with layouts and nothing marked current is an event whose stored
    * layout is not one this track has — never set, or already corrupted. The
    * page's JavaScript would leave its rebuilt dropdown showing the first
-   * layout, and a browser would post that. champctl has no dropdown and nobody
+   * layout, and a browser would post that. GridMom has no dropdown and nobody
    * watching it, so it says "none" rather than writing a guess into a race.
    */
   it("is empty when the track has layouts but none is current", () => {

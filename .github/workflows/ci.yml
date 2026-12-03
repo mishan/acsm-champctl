@@ -73,7 +73,7 @@ jobs:
         run: npm test
 
       # The live suite talks to a real ACSM and is opt-in via
-      # CHAMPCTL_LIVE_URL, which CI doesn't set. Running it here proves it
+      # GRIDMOM_LIVE_URL, which CI doesn't set. Running it here proves it
       # skips cleanly rather than erroring — otherwise nothing would notice
       # that gate breaking until someone tried to use the harness.
       - name: Live suite skips without a container
@@ -124,14 +124,14 @@ jobs:
 
       - name: Provision it
         env:
-          CHAMPCTL_LIVE_URL: http://127.0.0.1:8772
-          CHAMPCTL_LIVE_USERNAME: admin
-          CHAMPCTL_LIVE_PASSWORD: champctl-ci-not-a-secret
+          GRIDMOM_LIVE_URL: http://127.0.0.1:8772
+          GRIDMOM_LIVE_USERNAME: admin
+          GRIDMOM_LIVE_PASSWORD: gridmom-ci-not-a-secret
         run: npm run harness:provision
 
       # Once, with a machine-readable result.
       #
-      # The suite skips silently without CHAMPCTL_LIVE_URL, so a job that failed
+      # The suite skips silently without GRIDMOM_LIVE_URL, so a job that failed
       # to set it would pass having run nothing — vitest exits 0 for "no tests
       # matched". The count is what turns a green tick into a green tick that
       # means something.
@@ -146,9 +146,9 @@ jobs:
       # why.
       - name: Live suite
         env:
-          CHAMPCTL_LIVE_URL: http://127.0.0.1:8772
-          CHAMPCTL_LIVE_USERNAME: admin
-          CHAMPCTL_LIVE_PASSWORD: champctl-ci-not-a-secret
+          GRIDMOM_LIVE_URL: http://127.0.0.1:8772
+          GRIDMOM_LIVE_USERNAME: admin
+          GRIDMOM_LIVE_PASSWORD: gridmom-ci-not-a-secret
         run: npm run test:live -- --reporter=default --reporter=json --outputFile=live.json
 
       - name: Prove the suite actually ran
@@ -199,9 +199,9 @@ jobs:
 
       - name: Provision it
         env:
-          CHAMPCTL_LIVE_URL: http://127.0.0.1:8772
-          CHAMPCTL_LIVE_USERNAME: admin
-          CHAMPCTL_LIVE_PASSWORD: champctl-ci-not-a-secret
+          GRIDMOM_LIVE_URL: http://127.0.0.1:8772
+          GRIDMOM_LIVE_USERNAME: admin
+          GRIDMOM_LIVE_PASSWORD: gridmom-ci-not-a-secret
         run: npm run harness:provision
 
       # No "did it actually run" guard here, unlike the live job above. This
@@ -219,9 +219,9 @@ jobs:
       # is what covers a run against a 2.4.x harness locally.
       - name: Run the browser suite
         env:
-          CHAMPCTL_LIVE_URL: http://127.0.0.1:8772
-          CHAMPCTL_LIVE_USERNAME: admin
-          CHAMPCTL_LIVE_PASSWORD: champctl-ci-not-a-secret
+          GRIDMOM_LIVE_URL: http://127.0.0.1:8772
+          GRIDMOM_LIVE_USERNAME: admin
+          GRIDMOM_LIVE_PASSWORD: gridmom-ci-not-a-secret
         run: npm run test:e2e
 
       # Traces and screenshots, kept only when something went wrong — which is

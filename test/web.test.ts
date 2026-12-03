@@ -1,7 +1,7 @@
 /**
  * The web API, driven end to end over a scripted ACSM.
  *
- * Nothing here mocks champctl's own code. The server is built with the real
+ * Nothing here mocks GridMom's own code. The server is built with the real
  * session store, the real plan store, the real `AcsmSession` and the real
  * finalize engine; only `fetch` is a script. That is what lets a test say
  * "nothing was written" and mean it — `posts` is every POST that left the
@@ -148,7 +148,7 @@ const temps: string[] = []
 
 /** A folder of its own, removed once the test and its servers are done. */
 function tempDir(): string {
-  const dir = mkdtempSync(join(tmpdir(), "champctl-web-"))
+  const dir = mkdtempSync(join(tmpdir(), "gridmom-web-"))
   temps.push(dir)
   return dir
 }
@@ -197,7 +197,7 @@ function harness(options: HarnessOptions = {}): Harness {
       posts.push({ url, body: String(init.body) })
       if (options.postGate) await options.postGate
       // An import redirects to the championship it made, and that redirect is
-      // the only thing that tells champctl the id. A save redirects back to
+      // the only thing that tells GridMom the id. A save redirects back to
       // the championship it saved.
       if (url.endsWith(IMPORT_PATH)) {
         if (options.importOutcome === "no-redirect") {
@@ -471,7 +471,7 @@ describe("authentication", () => {
   it("stops forwarding guesses to ACSM after enough failures", async () => {
     // Without this the login endpoint is a credential-testing oracle for the
     // league's admin panel that also launders the source address: every
-    // attempt reaches ACSM from champctl's host.
+    // attempt reaches ACSM from GridMom's host.
     const h = harness({ badLogin: true, throttle: new LoginThrottle({ maxFailures: 3 }) })
     const attempt = () =>
       h.app.inject({
@@ -602,7 +602,7 @@ describe("authentication", () => {
 
   it("calls a malformed body a bad request, not a crash", async () => {
     // The content-type parser marks it 400; the error handler used to ignore
-    // that and report a SyntaxError as champctl having fallen over — logged as
+    // that and report a SyntaxError as GridMom having fallen over — logged as
     // an unhandled error for someone to go and investigate a typo in a curl
     // command.
     const h = harness()
@@ -1302,7 +1302,7 @@ describe("logging out", () => {
     const res = await h.app.inject({
       method: "POST",
       url: "/api/logout",
-      headers: { cookie: "champctl_session=long-gone" },
+      headers: { cookie: "gridmom_session=long-gone" },
     })
     expect(res.statusCode).toBe(204)
     expect(String(res.headers["set-cookie"])).toContain("Max-Age=0")
@@ -1781,7 +1781,7 @@ describe("previewing a new championship", () => {
 
   it("treats a name of only spaces as no name", async () => {
     // Otherwise the manager shows a blank label where it would have shown the
-    // track, which looks like champctl lost the track.
+    // track, which looks like GridMom lost the track.
     const h = harness()
     await h.login()
     const planId = await previewedWith(h, { tracks: [{ track: "spa", name: "   " }] })
@@ -1962,7 +1962,7 @@ describe("what content is installed", () => {
   })
 
   /**
-   * "No layouts here" and "champctl could not find the list" are different
+   * "No layouts here" and "GridMom could not find the list" are different
    * answers and the screen acts differently on each: the first hides the
    * field, the second offers free text. Returning an empty map for both is
    * what left a manager with layouts showing none, and no way to type one.
@@ -2036,7 +2036,7 @@ describe("what content is installed", () => {
   })
 
   it("needs a session, like every other read", async () => {
-    // Not secrecy — it is a list of folder names — but it is champctl's most
+    // Not secrecy — it is a list of folder names — but it is GridMom's most
     // expensive read, and it walks several pages of a league's manager.
     const h = harness()
     const res = await h.app.inject({ method: "GET", url: "/api/content" })
@@ -2147,8 +2147,8 @@ describe("creating the championship", () => {
     expect(second.json().error.code).not.toBe("no-such-plan")
   })
 
-  it("says what champctl refused rather than a generic gateway sentence", async () => {
-    // `AcsmWriteError` messages are champctl's own, about the request, and
+  it("says what GridMom refused rather than a generic gateway sentence", async () => {
+    // `AcsmWriteError` messages are GridMom's own, about the request, and
     // each names something to go and look at. The generic 502 sentence is
     // right for a transport failure and useless here.
     const h = harness({ importOutcome: "no-redirect" })
@@ -2185,8 +2185,8 @@ describe("serving the client", () => {
 
     const serving = async (): Promise<FastifyInstance> => {
       if (app) return app
-      root = await mkdtemp(join(tmpdir(), "champctl-client-"))
-      await writeFile(join(root, "index.html"), "<!doctype html><title>champctl</title>")
+      root = await mkdtemp(join(tmpdir(), "gridmom-client-"))
+      await writeFile(join(root, "index.html"), "<!doctype html><title>GridMom</title>")
       app = buildServer({
         profile: testProfile(),
         baseUrl: BASE_URL,
@@ -2458,7 +2458,7 @@ describe("adding the league's spectator cars", () => {
     expect(m.posts).toEqual([])
   })
 
-  it("stops champctl writing the championship when the save comes back wrong", async () => {
+  it("stops GridMom writing the championship when the save comes back wrong", async () => {
     const liveriesStore = await store()
     const m = manager({ dropsNewRows: true })
     const h = harness({ profile, acsm: m.answer, liveriesStore })

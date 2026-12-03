@@ -2,9 +2,9 @@
  * Holding the installed-content index.
  *
  * The reason this is cached at all is a number: `/cars` pages at fifty, so a
- * stock install is four requests plus `/tracks`, against champctl's own limiter
+ * stock install is four requests plus `/tracks`, against GridMom's own limiter
  * of five reads per twenty seconds. A screen that fetched it on every mount
- * would spend twenty seconds waiting for permission champctl gave itself. So
+ * would spend twenty seconds waiting for permission GridMom gave itself. So
  * what these check is not "does it memoise" but the two ways the memo could
  * still let that happen.
  */
@@ -38,7 +38,7 @@ describe("holding the content index", () => {
    * Two people opening the screen at once is the ordinary case, not the rare
    * one. Memoising only the *finished* answer leaves that as two full walks of
    * `/cars` — which is more requests than the limiter allows in its window, so
-   * the second person waits out champctl's own rate limiting rather than
+   * the second person waits out GridMom's own rate limiting rather than
    * anything to do with their answer.
    */
   it("makes one read for however many callers arrive while it is in flight", async () => {
@@ -101,7 +101,7 @@ describe("holding the content index", () => {
   })
 
   it("takes another process's fresh read from the store rather than reading again", async () => {
-    // champctl web and the bot share one store: one reading is enough for both.
+    // GridMom web and the bot share one store: one reading is enough for both.
     let clock = 0
     let stored: { at: number; value: InstalledContent } | undefined
     const store = {
@@ -229,7 +229,7 @@ describe("holding the content index", () => {
   describe("across a restart", () => {
     /**
      * The point of persisting it. Re-walking `/cars` on every boot is minutes
-     * against a league's manager, and the person who just restarted champctl
+     * against a league's manager, and the person who just restarted GridMom
      * is usually the person about to open the screen.
      */
     it("serves what the last run stored, without waiting for a read", async () => {
@@ -263,7 +263,7 @@ describe("holding the content index", () => {
 
     /**
      * A store that cannot be read is a slow start, not a failed one — and a
-     * manager that is down at boot is one champctl should still come up
+     * manager that is down at boot is one GridMom should still come up
      * against.
      */
     it("starts anyway when the store or the manager is unavailable", async () => {

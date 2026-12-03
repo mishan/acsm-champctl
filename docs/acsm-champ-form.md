@@ -1,10 +1,10 @@
 # The championship form, and custom liveries
 
 `/championship/{id}/edit`, posting to `/championships/new/submit`. The other
-form champctl writes, and the one a livery change belongs on, because it is the
+form GridMom writes, and the one a livery change belongs on, because it is the
 only write that reaches every round.
 
-`champctl-liveries` drives it. `src/acsm/championship-form.ts` is the parser and
+`gridmom liveries` drives it. `src/acsm/championship-form.ts` is the parser and
 `src/acsm/championship-save.ts` the writer; this document is why they do what they do.
 
 Everything below marked **source** is read off `JustaPenguin/assetto-server-manager`
@@ -24,7 +24,7 @@ Day of race week 1
   Set the lap count from the practice times
 ```
 
-The last line is `champctl-finalize`. The middle two are what this is for. The
+The last line is `gridmom finalize`. The middle two are what this is for. The
 livery script uploads a zip of skins to the server and restarts ACSM; the
 reassignment is a person clicking through the entry list.
 
@@ -45,7 +45,7 @@ Three things follow.
   `skins/MISHA_42/`. This is how a browser's `webkitdirectory` upload arrives,
   and it is the whole interface.
 - **`filepath.Dir` is not sanitised**, so a filename containing `..` writes
-  outside the skins directory. champctl must never send one, and a zip that
+  outside the skins directory. GridMom must never send one, and a zip that
   contains one is a zip to refuse rather than clean up.
 - **Upload adds, it never replaces.** Re-uploading a skin folder merges into
   whatever is there. Stale files from a previous submission survive. Deleting
@@ -89,7 +89,7 @@ func (e *Entrant) OverwriteProperties(other *Entrant) {
 
 So the class entrant is the base and **the event entrant wins on `Skin`**. A
 skin set on the class list alone is invisible to every round that has an entry
-list of its own, which is every round champctl has ever written.
+list of its own, which is every round GridMom has ever written.
 
 ACSM's own answer is the per-entrant `EntryList.OverwriteAllEvents` checkbox on
 the championship form. On save (`championship_manager.go`):
@@ -109,7 +109,7 @@ for _, class := range championship.Classes {
 }
 ```
 
-One POST, every round updated. That is the write champctl wants to make.
+One POST, every round updated. That is the write GridMom wants to make.
 
 ## 4. What has to be settled before it can
 
@@ -161,7 +161,7 @@ would invert everything above, but the form settles it: its hidden
 counts 30 nil, 2 empty (the clone-me template rows) and 2 real, as many as the
 form has spectator rows. The September capture agreed, 29 nil and 1 real.
 
-**What champctl does about it.** Not "assume the measurement holds". `planLiveries`
+**What GridMom does about it.** Not "assume the measurement holds". `planLiveries`
 recomputes the join from the export on every run and reports, per driver, the
 rounds whose own entry list would win. A preview with an unreachable round says
 so in the loudest line it prints. So the tool is correct in both worlds: where
@@ -237,7 +237,7 @@ $tmpl.remove();
 
 That block carries its own `ClassName`, its own `EntryList.NumEntrants` — zero,
 since the default class has no entrants — and an entrant row. A browser submits
-neither template; champctl runs no JavaScript and has to remove both by hand.
+neither template; GridMom runs no JavaScript and has to remove both by hand.
 
 **Missing the class one is what a livery drop looks like when it fails.**
 Measured on a real BATL championship of 29 entrants: 32 rows rendered,
@@ -262,7 +262,7 @@ the entrant template is not hidden at all.
 push on the updated build was refused: 32 rows for 30 entrants. The spectator
 car's clone-me row now has its own id, `#spectatorTemplate`, and
 `manager.js` removes it in `initSpectatorCarTemplate` exactly as it removes
-`#entrantTemplate`. champctl stripped only the two ids it knew, so the blank
+`#entrantTemplate`. GridMom stripped only the two ids it knew, so the blank
 spectator row stayed in, ahead of the real one. Posted, ACSM would have read
 that blank row as the spectator car and every driver as the one before them;
 the arithmetic refused it instead. `stripClonedTemplates` now removes all
@@ -276,7 +276,7 @@ the page renders an entrant row — and every one of those had to be learned by
 being wrong about it, in production, on race week.
 
 `findEntrantRow` looks the row up by the `EntryList.Name` rendered in it, which
-is the fact champctl actually has and which sits in the very row being edited.
+is the fact GridMom actually has and which sits in the very row being edited.
 It refuses a name that appears twice and never matches an empty one, so an
 unclaimed seat and the spectator car are safe. The arithmetic stays as the "do I
 understand this form at all" gate, because it is what caught this.
@@ -363,7 +363,7 @@ overwrites on collision, so one of them is deleted at practice-start.
 A writer should refuse a multi-class championship until somebody has measured
 this. BATL runs one class plus the spectator van.
 
-**champctl does.** `planLiveries` refuses on the class count from the export, so
+**GridMom does.** `planLiveries` refuses on the class count from the export, so
 the preview says no before anything is uploaded and without needing a password;
 the shared save (`src/acsm/championship-save.ts`) refuses again on the count the *form* renders, which is
 the payload actually being posted and the only description of it worth trusting.
@@ -393,16 +393,16 @@ id, which on 2.4.15 overwrites in place (rehearsed on the harness first).
 
 **Measured afterwards** by capturing what a real browser posts from the same
 page (Playwright against the harness holding a copy of that championship) and
-diffing it with champctl's payload:
+diffing it with GridMom's payload:
 
-| | browser | champctl was sending |
+| | browser | GridMom was sending |
 |---|---|---|
 | `EntryList.Spectator` | `true`, once, on the spectator row — a hidden input | nothing (stripped as unread, §4.2) |
 | `ChampionshipInfo` | the description, from `#ChampionshipInfoHolder` | empty — the textarea renders empty and the page's script fills it |
 | `BoPModel` etc. | one row per car | one more: the hidden `.class-bop` that `handleGlobalBoP` clones and removes |
 
 ACSM now reads `EntryList.Spectator` to tell the spectator car from the drivers;
-without it, row 0 is a driver. champctl sends all three as a browser does.
+without it, row 0 is a driver. GridMom sends all three as a browser does.
 
 **The description comes from the page, not the export.** ACSM stores images in
 it as `/content/server-manager/images/…` URLs; the holder carries that form, and
@@ -414,7 +414,7 @@ difference either — it inlines whatever is stored — so after a save the
 description is compared on the edit page.
 
 **The registration deadline's timezone is filled by the page's script too.**
-Posted blank, a 19:00 Los Angeles deadline came back as 19:00 UTC. champctl sends
+Posted blank, a 19:00 Los Angeles deadline came back as 19:00 UTC. GridMom sends
 the deadline from the export in the offset it was stored in, as the fixed-offset
 zone Go can load (`-07:00` is `Etc/GMT+7`), so it comes back byte for byte; a
 deadline in an offset that isn't a whole hour is refused rather than moved.
@@ -438,9 +438,9 @@ fields and the backup; a read-back that fails is a `ChampionshipUnverifiedError`
 Either one halts liveries for that championship in the queue database: every
 later drain, the watcher's included, refuses before it logs in, and writes no
 heartbeat, so the bot stops promising drivers their uploads apply themselves.
-Resume on the championship in champctl web, or `champctl-liveries <id>
+Resume on the championship in GridMom web, or `gridmom liveries <id>
 --clear-halt`, lifts it once the championship is restored. The halt covers every
-champctl save of the form, not only liveries: champctl web's "Add the missing
+GridMom save of the form, not only liveries: GridMom web's "Add the missing
 spectator cars" checks it, takes the drain's lease, and halts on drift the same
 way.
 
@@ -467,7 +467,7 @@ November (one) championships, and a third added by hand:
 
 - The form renders each spectator car as a leading row with its own hidden
   `EntryList.Spectator=true` and no `TransferTeamPoints`, before any class row.
-  After champctl strips the templates its payload matches a browser's key for
+  After GridMom strips the templates its payload matches a browser's key for
   key and value for value.
 - **ACSM takes the first N rows as spectator cars, N being the number of
   `EntryList.Spectator` values posted.** It checks neither the values nor where
@@ -484,7 +484,7 @@ November (one) championships, and a third added by hand:
   a three-car copy rotated the order twice before it settled. Nothing should
   take `SpectatorCars[0]` to be any particular car; match them by GUID.
 - "Add Spectator(s)" in ACSM's UI inserts the new row after the last spectator
-  row with an empty `InternalUUID`; ACSM assigns one. champctl web's "Add the
+  row with an empty `InternalUUID`; ACSM assigns one. GridMom web's "Add the
   missing spectator cars" inserts the same row, copied from the last spectator
   car's, for each of the profile's `entryList.spectatorCars` the championship
   lacks. The whole row: BATL's manager renders eight `EntryList.CarFlags.*`
@@ -496,7 +496,7 @@ November (one) championships, and a third added by hand:
   measured. The added car is in the practice server's `entry_list.ini` the next
   time a round's practice starts (measured).
 
-**What champctl does.** `championshipRows` takes the marker count as the number
+**What GridMom does.** `championshipRows` takes the marker count as the number
 of spectator rows, requires the rows to equal the classes plus that, each marker
 on its own leading row, `TransferTeamPoints` only on class rows, every marker
 `"true"`, and at most three spectator cars, the most measured. Before writing,

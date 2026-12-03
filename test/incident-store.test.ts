@@ -74,8 +74,8 @@ describe("incident drafts", () => {
     expect(store.openCount("100")).toBe(2)
   })
 
-  it("leave a database an older champctl, without them, can still open", async () => {
-    const dir = mkdtempSync(join(tmpdir(), "champctl-incidents-"))
+  it("leave a database an older GridMom, without them, can still open", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "gridmom-incidents-"))
     temps.push(dir)
     const path = join(dir, "db.sqlite")
     ;(await SqliteIncidentStore.open(path)).close()

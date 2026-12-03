@@ -228,7 +228,7 @@ function format(v: unknown): string {
  * person to open and save it loses the configuration. Blocking a push is
  * exactly right for a championship nobody can edit.
  *
- * champctl's own reads accept either spelling (`SESSION_KEY_ALIASES`), which is
+ * GridMom's own reads accept either spelling (`SESSION_KEY_ALIASES`), which is
  * why this went unnoticed — every internal check agreed with the fixture while
  * ACSM disagreed with both.
  */
@@ -267,7 +267,7 @@ export const nonCanonicalSessionKeys: Check = {
 /** What ACSM's `SessionType` constants actually are. */
 const CANONICAL_SESSION_KEYS = new Set(["PRACTICE", "QUALIFY", "RACE", "BOOK"])
 
-/** The canonical spelling for a key champctl recognises, if it recognises it. */
+/** The canonical spelling for a key GridMom recognises, if it recognises it. */
 function canonicalise(key: string): string | undefined {
   const k = key.trim().toLowerCase()
   for (const [canonical, aliases] of Object.entries(SESSION_KEY_ALIASES)) {

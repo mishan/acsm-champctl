@@ -138,7 +138,7 @@ export function readFormat(ev: ChampionshipEvent): RaceFormat {
  * `RaceExtraLap` as a yes/no, from whatever the export happens to carry.
  *
  * This was `=== true`, which is false for the `1` a real ACSM export sends —
- * so champctl read every championship that had the extra lap *on* as having it
+ * so GridMom read every championship that had the extra lap *on* as having it
  * off, and a finalize or a clone would then quietly turn it off for real. Only
  * a live import caught it; a synthetic fixture written with `false` agreed
  * with the bug.
@@ -394,7 +394,7 @@ export function applyFormat(ev: ChampionshipEvent, format: RaceFormat): Champion
  *
  * So matching the neighbours was actively making the championship worse when
  * the neighbours were already wrong. `format.session-keys` reports the ones
- * that are; this stops champctl adding more.
+ * that are; this stops GridMom adding more.
  */
 function newRaceKey(): string {
   return "RACE"

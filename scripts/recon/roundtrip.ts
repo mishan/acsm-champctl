@@ -62,7 +62,7 @@ async function main(): Promise<void> {
         ) as Championship,
         source: explicitFile,
       }
-    : await seedChampionship(session, DEFAULT_FIXTURE, "champctl round trip — safe to delete")
+    : await seedChampionship(session, DEFAULT_FIXTURE, "GridMom round trip — safe to delete")
 
   log(`Importing ${seedSource}`)
   const keys = sessionKeysUsed(source)

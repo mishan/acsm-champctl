@@ -2,13 +2,11 @@
 export function Version({ version }: { version: string }): React.JSX.Element {
   return (
     <footer className="version">
-      champctl{" "}
+      GridMom{" "}
       {version === "dev" ? (
         version
       ) : (
-        <a
-          href={`https://github.com/mishan/acsm-champctl/releases/tag/${encodeURIComponent(version)}`}
-        >
+        <a href={`https://github.com/mishan/gridmom/releases/tag/${encodeURIComponent(version)}`}>
           {version}
         </a>
       )}

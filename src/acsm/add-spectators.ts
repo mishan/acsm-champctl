@@ -54,14 +54,14 @@ export function addSpectatorCars(cars: readonly LeagueSpectatorCar[]): Champions
       // spectator section differently; that has not been measured.
       if (form.spectatorRows === 0) {
         throw new ChampionshipFormError(
-          `This championship has no spectator cars, and champctl only adds one beside another. ` +
+          `This championship has no spectator cars, and GridMom only adds one beside another. ` +
             `Add the first in ACSM.`,
         )
       }
       const total = form.spectatorRows + cars.length
       if (total > MAX_SPECTATOR_ROWS) {
         throw new ChampionshipFormError(
-          `Adding ${cars.length} would make ${total} spectator cars, and champctl has measured ` +
+          `Adding ${cars.length} would make ${total} spectator cars, and GridMom has measured ` +
             `at most ${MAX_SPECTATOR_ROWS}.`,
         )
       }
@@ -69,7 +69,7 @@ export function addSpectatorCars(cars: readonly LeagueSpectatorCar[]): Champions
       // The read-back tells spectator cars apart by GUID.
       if (new Set(present).size !== present.length) {
         throw new ChampionshipFormError(
-          `Two of this championship's spectator cars share a GUID, so champctl couldn't check ` +
+          `Two of this championship's spectator cars share a GUID, so GridMom couldn't check ` +
             `what adding one did. Give each its own in ACSM first.`,
         )
       }
@@ -88,7 +88,7 @@ export function addSpectatorCars(cars: readonly LeagueSpectatorCar[]): Champions
           const value = newRowValue(f.name, car, f.value)
           if (value === undefined) {
             throw new ChampionshipFormError(
-              `The spectator car's row on the form has ${f.name}, which champctl doesn't know how ` +
+              `The spectator car's row on the form has ${f.name}, which GridMom doesn't know how ` +
                 `to fill for a new one. Nothing was written.`,
             )
           }
@@ -111,7 +111,7 @@ export function addSpectatorCars(cars: readonly LeagueSpectatorCar[]): Champions
  * through whatever a build renders before it (EntrantAutoFill,
  * OverwriteAllEvents, BATL's car flags) to the previous row's last field, and
  * forward to its FixedSetup, which ends every row on every build measured.
- * Without one before the next non-row field, the row isn't one champctl knows.
+ * Without one before the next non-row field, the row isn't one GridMom knows.
  */
 function lastSpectatorRow(
   fields: readonly FormField[],
@@ -128,7 +128,7 @@ function lastSpectatorRow(
     const name = fields[end]!.name
     if (!isRowField(name) || after.has(name)) {
       throw new ChampionshipFormError(
-        `The spectator car's row on the form doesn't end in EntryList.FixedSetup, so champctl ` +
+        `The spectator car's row on the form doesn't end in EntryList.FixedSetup, so GridMom ` +
           `can't tell where it ends. Nothing was written.`,
       )
     }

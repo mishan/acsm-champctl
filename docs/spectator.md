@@ -1,6 +1,6 @@
-# Recording races: champctl-spectator
+# Recording races: gridmom spectator
 
-`champctl-spectator record` joins the game server as a car, parks out of the
+`gridmom spectator record` joins the game server as a car, parks out of the
 way, and records every other car for as long as the server runs. Each session
 becomes a journal; when it ends, an `.acreplay` is written beside it that
 Assetto Corsa plays like any replay. The same journals feed incident analysis:
@@ -30,10 +30,10 @@ The recorder joins as a car, so it needs an entry-list slot. Give it a
   driver taking it, and what lets the recorder take it: it joins with `--guid`
   and `--car`, and the server gives it the slot locked to that GUID.
 
-champctl's emitter keeps every spectator car and parks them past the entry
+GridMom's emitter keeps every spectator car and parks them past the entry
 slots in order, and gridmom checks each one's pit box and model.
 
-**champctl won't save that championship's form while it has two spectator
+**GridMom won't save that championship's form while it has two spectator
 cars.** Livery approvals and anything else written through ACSM's championship
 form are refused, saying so: how ACSM lays out the form's rows with more than
 one spectator car hasn't been measured, and a guess would give drivers each
@@ -52,14 +52,14 @@ an AC install, under the folder you pass as `--ac-root`.
 `content/` folder at `/content/`, so a recorder given `--ac-content <dir>` and
 `--race-control` fetches a track or car file the server checksums and
 `--ac-root` lacks, and the racing line of each track it joins, into that folder.
-It asks for at most 30 files an hour. The bot and `champctl-mcp` look for a
-racing line there first when `CHAMPCTL_AC_CONTENT` names it; the deployment's
-compose file sets all of this up. `champctl-spectator`'s own analysis commands
+It asks for at most 30 files an hour. The bot and `gridmom mcp` look for a
+racing line there first when `GRIDMOM_AC_CONTENT` names it; the deployment's
+compose file sets all of this up. `gridmom spectator`'s own analysis commands
 read `--ac-root` only, so point that at the folder to use a fetched line.
 
 What it can't fetch is `system/data/surfaces.ini`, and the `data.acd` of cars
 other than its own, which replays use for wheel positions. Whoever runs
-champctl copies those in, from an AC install that has the league's content (any
+GridMom copies those in, from an AC install that has the league's content (any
 driver's will do: Content Manager installs the same files the server
 checksums), or from the game server if its owner will copy them. The table
 below is the whole list, for a recorder without `--ac-content`.
@@ -99,7 +99,7 @@ if ($steam) {
 $ac = $candidates | Where-Object { $_ -and (Test-Path "$_\content\cars") } | Select-Object -First 1
 if (-not $ac) { $candidates; throw "None of those has content\cars; set `$ac to the AC folder by hand." }
 "Copying from $ac"
-$out = "$env:USERPROFILE\champctl-ac"
+$out = "$env:USERPROFILE\gridmom-ac"
 robocopy "$ac\system\data"    "$out\system\data"    surfaces.ini
 robocopy "$ac\content\cars"   "$out\content\cars"   data.acd suspensions.ini /S
 robocopy "$ac\content\tracks" "$out\content\tracks" surfaces.ini models*.ini fast_lane.ai /S
@@ -109,11 +109,11 @@ robocopy "$ac\content\tracks" "$out\content\tracks" surfaces.ini models*.ini fas
 `data.acd`. Track `.kn5` files are large and most servers don't checksum them,
 so they're left out; add `*.kn5` to the tracks line if the recorder reports the
 server asking for one. Then
-copy `$out` to the machine champctl runs on, for example with Windows' own
+copy `$out` to the machine GridMom runs on, for example with Windows' own
 `scp`:
 
 ```powershell
-scp -r "$env:USERPROFILE\champctl-ac" you@champctl-host:/srv/champctl/ac
+scp -r "$env:USERPROFILE\gridmom-ac" you@gridmom-host:/srv/gridmom/ac
 ```
 
 **Repeat it when the league adds a car or a track, or a mod updates.** A file
@@ -161,11 +161,11 @@ The server streams events to **UDP plugins** (Real Penalty and KissMyRank work
 this way). ACSM 2.4.8 and later can feed several plugins side by side. In **Server
 Options → UDP Plugins**, add one:
 
-- **Send Address**: the public address of the machine champctl runs on, and a
+- **Send Address**: the public address of the machine GridMom runs on, and a
   port, e.g. `203.0.113.7:12001`. The server sends events here.
 - **Listen Address**: e.g. `0.0.0.0:12000`. The server takes commands here.
 
-On the machine champctl runs on, let UDP 12001 in from the game server, and
+On the machine GridMom runs on, let UDP 12001 in from the game server, and
 pass the recorder:
 
 ```
@@ -185,15 +185,15 @@ contacts, nothing sensitive.
 
 ## 4. Running it
 
-On a champctl deployment it's the `recorder` service, set up in
+On a GridMom deployment it's the `recorder` service, set up in
 [`docs/deployment.md`](deployment.md#the-race-recorder). By hand:
 
 ```sh
-CHAMPCTL_SPECTATOR_PASSWORD=… champctl-spectator record \
+GRIDMOM_SPECTATOR_PASSWORD=… gridmom spectator record \
   --server <game server>:9600 \
-  --ac-root /srv/champctl/ac \
+  --ac-root /srv/gridmom/ac \
   --car <the spectator slot's model> --guid <the slot's GUID> \
-  --out /srv/champctl/recordings \
+  --out /srv/gridmom/recordings \
   --plugin-listen 0.0.0.0:12001 --plugin-server <game server>:12000
 ```
 
@@ -210,7 +210,7 @@ place of the two plugin flags.
   model, which a game client loads and the recorder doesn't.
 - Each session's journal is kept; a replay is written next to it when the
   session ends, its wheels placed from `--ac-root`'s car data.
-- With `CHAMPCTL_STORE` set to the bot's database, a recorder the server has
+- With `GRIDMOM_STORE` set to the bot's database, a recorder the server has
   answered for 30 minutes without letting a join hold (a kick, a refusal, a
   file it can't checksum) leaves an alert there, and the bot posts it to
   `discord.botLogChannelId`. A server that's down or never answers, as
@@ -227,14 +227,14 @@ place of the two plugin flags.
 ## 5. Using the recordings
 
 ```sh
-champctl-spectator replay <journal> [--out <file>] [--cars <ac-root>/content/cars] [--interval <ms>]
+gridmom spectator replay <journal> [--out <file>] [--cars <ac-root>/content/cars] [--interval <ms>]
                               [--from <m:ss>] [--to <m:ss>]
-champctl-spectator incidents <journal>
-champctl-spectator cuts <journal> --ac-root <dir> [--min-gain <s>]
-champctl-spectator video <journal> --ac-root <dir> --from <m:ss> --to <m:ss> [--focus <driver,driver>]
-champctl-spectator incident <journal> <n> --ac-root <dir> [--svg out.svg] [--prompt] [--rules rules.txt]
-champctl-spectator mcp --journals <dir> --ac-root <dir> [--rules rules.txt]
-champctl-spectator organize <dir> [--dry-run]
+gridmom spectator incidents <journal>
+gridmom spectator cuts <journal> --ac-root <dir> [--min-gain <s>]
+gridmom spectator video <journal> --ac-root <dir> --from <m:ss> --to <m:ss> [--focus <driver,driver>]
+gridmom spectator incident <journal> <n> --ac-root <dir> [--svg out.svg] [--prompt] [--rules rules.txt]
+gridmom spectator mcp --journals <dir> --ac-root <dir> [--rules rules.txt]
+gridmom spectator organize <dir> [--dry-run]
 ```
 
 - `replay` writes the replay `record` would have, at the game's own 18 frames a
@@ -269,13 +269,13 @@ champctl-spectator organize <dir> [--dry-run]
   "unclear". The thresholds are the profile's `incidentThresholds`. The
   decision stays with a steward.
 - `--prompt` prints the incident written up for any chat model, for a second
-  opinion. champctl itself calls no model.
+  opinion. GridMom itself calls no model.
 - `mcp` serves the journals to a steward's MCP client, over stdin and stdout.
-  `champctl-mcp` ([mcp.md](mcp.md)) serves the same tools with the rest of champctl.
+  `gridmom mcp` ([mcp.md](mcp.md)) serves the same tools with the rest of gridmom.
   For Claude Code:
 
   ```sh
-  claude mcp add champctl-spectator -- champctl-spectator mcp --journals <dir> --ac-root <dir>
+  claude mcp add gridmom spectator -- gridmom spectator mcp --journals <dir> --ac-root <dir>
   ```
 
   It reads journals from the machine it runs on, so a steward using it from

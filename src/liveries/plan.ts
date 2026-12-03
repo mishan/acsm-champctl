@@ -10,7 +10,7 @@
  * ACSM writes to `entry_list.ini` from `championship.AllEntrants()` — the class
  * entrants — and then lets the event's own entrant overwrite six properties on
  * top, `Skin` among them. Setting a skin on the class list is therefore the one
- * write that applies to every round at once. champctl never posts to an event
+ * write that applies to every round at once. GridMom never posts to an event
  * form here.
  *
  * **When it wouldn't reach.** That overwrite is keyed on `InternalUUID`, with a
@@ -151,7 +151,7 @@ export function planLiveries(
   const classCount = classes(championship).length
   if (classCount > 1) {
     throw new LiveryPlanError(
-      `This championship has ${classCount} classes, and champctl only assigns liveries in ` +
+      `This championship has ${classCount} classes, and GridMom only assigns liveries in ` +
         `single-class championships. Saving the championship form rebuilds every pit box by ` +
         `position, and ACSM restarts that numbering for each class — so two classes means two ` +
         `drivers holding the same pit box, and one of them disappears from the entry list when ` +
@@ -183,7 +183,7 @@ export function planLiveries(
     }
     if (matches.length > 1) {
       throw new LiveryPlanError(
-        `"${driverName}" appears ${matches.length} times in the entry list, so champctl ` +
+        `"${driverName}" appears ${matches.length} times in the entry list, so GridMom ` +
           `can't tell which one the livery is for. Fix the duplicate in ACSM first.`,
         "entrant",
       )

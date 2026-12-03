@@ -91,7 +91,7 @@ describe("planLiveries", () => {
     })
     expect(() => planLiveries(c, "champ-1", packOf(livery("Bob")))).toThrowError(LiveryPlanError)
     expect(() => planLiveries(c, "champ-1", packOf(livery("Bob")))).toThrowError(
-      /has 2 classes, and champctl only assigns liveries in single-class/,
+      /has 2 classes, and GridMom only assigns liveries in single-class/,
     )
   })
 

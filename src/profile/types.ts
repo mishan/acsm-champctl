@@ -110,7 +110,7 @@ export interface FormatPreset extends RaceFormat {
  * Here rather than in the environment because a channel id is league
  * configuration, not a secret — reviewable in git, and the same for everyone
  * running this league's bot. The token is the secret and stays in
- * `CHAMPCTL_DISCORD_TOKEN`; nothing in a profile should ever be worth hiding.
+ * `GRIDMOM_DISCORD_TOKEN`; nothing in a profile should ever be worth hiding.
  */
 export interface DiscordSettings {
   /**
@@ -149,12 +149,12 @@ export interface DiscordSettings {
    */
   trophyChannelId?: string
   /**
-   * Which parts of an announcement champctl says.
+   * Which parts of an announcement GridMom says.
    *
    * Configurable because ACSM has its own Discord integration and BATL already
    * has it switched on, so some of this is said twice by default. Which parts
-   * overlap depends on how that integration is configured, which champctl
-   * cannot see — so the league decides rather than champctl guessing.
+   * overlap depends on how that integration is configured, which GridMom
+   * cannot see — so the league decides rather than GridMom guessing.
    *
    * Absent means all of them.
    */
@@ -164,7 +164,7 @@ export interface DiscordSettings {
    *
    * Guild-scoped rather than global, because guild commands update immediately
    * and global ones propagate on Discord's schedule — which turns a renamed
-   * option into an hour of drivers seeing the old one. champctl is a
+   * option into an hour of drivers seeing the old one. GridMom is a
    * single-league tool; there is no second guild to serve.
    */
   guildId?: string
@@ -176,13 +176,13 @@ export interface DiscordSettings {
   livery?: LiveryUploadSettings
   /**
    * Voice channels to empty and fill when a round's qualifying starts — BATL's
-   * Pit Lane into Race Control. `champctl-bot serve` does it. Absent means it
+   * Pit Lane into Race Control. `gridmom bot serve` does it. Absent means it
    * leaves voice alone, and asks Discord for no voice events at all.
    */
   qualiVoiceMove?: QualiVoiceMove
   /**
    * Post a championship's standings to `announceChannelId` once a round's
-   * event has finished, every session of it. `champctl-bot serve` does it.
+   * event has finished, every session of it. `gridmom bot serve` does it.
    */
   postStandingsWhenRaced?: boolean
   /**
@@ -272,15 +272,15 @@ export interface LiveryUploadSettings {
    */
   autoApply?: boolean
   /**
-   * Public base URL of `champctl-upload`, if the league runs one.
+   * Public base URL of `gridmom upload`, if the league runs one.
    *
    * Enables `/livery upload-url`, which is the only route open to a driver
    * whose zip is over their Discord tier's ceiling — that rejection happens on
    * their client, before the bot exists, so without this they cannot tell
-   * champctl anything at all.
+   * GridMom anything at all.
    *
    * Must be `https`. The token travels in the URL, so plain HTTP puts a bearer
-   * credential in every proxy log between the driver and the server; champctl
+   * credential in every proxy log between the driver and the server; GridMom
    * refuses to mint rather than downgrading quietly. `http://localhost` is
    * allowed for development.
    */
@@ -352,7 +352,7 @@ export interface LeagueProfile {
    * Absent means new championships can only be cloned from a past one.
    */
   newChampionshipTemplate?: string
-  /** Where `champctl-bot` posts. Absent means the league has no bot. */
+  /** Where `gridmom bot` posts. Absent means the league has no bot. */
   discord?: DiscordSettings
   /** Absent means nothing proposes a lap count. */
   lapCount?: LapCountSettings
@@ -362,7 +362,7 @@ export interface LeagueProfile {
    * League furniture: cars that are always there and never worth a finding.
    *
    * BATL's Ford Transit, which runs in every race for the stream. Naming a
-   * model here means "this is ours, stop telling me about it", and champctl
+   * model here means "this is ours, stop telling me about it", and GridMom
    * takes that literally — `entry.model-not-available` and
    * `grid.race-setup-cars` both forgive it, whatever `SpectatorCarEnabled`
    * says. That is a deliberate widening: the second check only forgave

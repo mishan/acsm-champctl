@@ -2,7 +2,7 @@
  * Fails when the live suite skipped instead of running.
  *
  * `vitest run` exits 0 when no test matched, and the live suite skips itself
- * without CHAMPCTL_LIVE_URL — so a CI job that forgot to set it would go green
+ * without GRIDMOM_LIVE_URL — so a CI job that forgot to set it would go green
  * having proved nothing at all. That is the failure this guards.
  *
  * Reads the JSON reporter's output rather than the human summary. vitest writes
@@ -43,7 +43,7 @@ if (failed > 0) {
 if (total === 0 || passed === 0) {
   process.stderr.write(
     "The live suite ran zero tests, which means it skipped rather than passed.\n" +
-      "It skips without CHAMPCTL_LIVE_URL and CHAMPCTL_LIVE_PASSWORD — check the job's env.\n",
+      "It skips without GRIDMOM_LIVE_URL and GRIDMOM_LIVE_PASSWORD — check the job's env.\n",
   )
   process.exit(1)
 }

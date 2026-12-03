@@ -1,5 +1,5 @@
 /**
- * Every ACSM URL champctl knows, in one place.
+ * Every ACSM URL GridMom knows, in one place.
  *
  * These used to live in `write.ts`, except for the championships listing in
  * `listing.ts` and a second copy of `exportPath` in `client.ts` — three homes
@@ -90,13 +90,13 @@ export function eventSubmitPath(championshipId: string): string {
  * entrants and then lets the event's own entrant overwrite `Skin`, `PitBox`,
  * `Ballast`, `Restrictor`, `FixedSetup` and `SpectatorMode` on top — so a skin
  * set here is invisible to any round that has its own entry list, which is
- * every round champctl has ever written.
+ * every round GridMom has ever written.
  *
  * `EntryList.OverwriteAllEvents` is what closes that gap: on save, ACSM walks
  * every class entrant with the box ticked and copies those properties down onto
  * each event. Its own comment calls it "useful for globally changing skins".
  *
- * champctl does not drive this form yet. `npm run recon:champ-form` is the
+ * GridMom does not drive this form yet. `npm run recon:champ-form` is the
  * reading it needs first — see docs/acsm-champ-form.md.
  */
 export function championshipEditPath(championshipId: string): string {

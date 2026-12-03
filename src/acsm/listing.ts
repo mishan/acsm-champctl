@@ -220,7 +220,7 @@ export async function walkChampionships(
     throw new Error(
       `Gave up walking the championships listing after ${MAX_PAGES} pages with ` +
         `${unvisited.length} still to visit, so this list is incomplete and must not be used. ` +
-        `Either this server has more championships than champctl expects, or the listing links ` +
+        `Either this server has more championships than GridMom expects, or the listing links ` +
         `back on itself in a shape walkChampionshipIds treats as new pages. First unvisited: ` +
         `${unvisited[0]}`,
     )

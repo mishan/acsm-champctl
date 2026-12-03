@@ -28,17 +28,17 @@ export interface ReconEnv {
 }
 
 export function readEnv(): ReconEnv {
-  const rawBaseUrl = process.env["CHAMPCTL_LIVE_URL"]
-  const rawUsername = process.env["CHAMPCTL_LIVE_USERNAME"] ?? "admin"
-  const password = process.env["CHAMPCTL_LIVE_PASSWORD"]
+  const rawBaseUrl = process.env["GRIDMOM_LIVE_URL"]
+  const rawUsername = process.env["GRIDMOM_LIVE_USERNAME"] ?? "admin"
+  const password = process.env["GRIDMOM_LIVE_PASSWORD"]
 
   if (!rawBaseUrl) {
     throw new Error(
-      "CHAMPCTL_LIVE_URL is not set. Start the harness with `npm run harness:up`, then `set -a && . docker/.env && set +a`.",
+      "GRIDMOM_LIVE_URL is not set. Start the harness with `npm run harness:up`, then `set -a && . docker/.env && set +a`.",
     )
   }
   if (!password) {
-    throw new Error("CHAMPCTL_LIVE_PASSWORD is not set. See docker/.env.example.")
+    throw new Error("GRIDMOM_LIVE_PASSWORD is not set. See docker/.env.example.")
   }
 
   // A .env with CRLF endings leaves a carriage return on every value when
@@ -52,7 +52,7 @@ export function readEnv(): ReconEnv {
 
   if (/[\r\n]/.test(password)) {
     process.stderr.write(
-      "champctl: CHAMPCTL_LIVE_PASSWORD contains a line break. If docker/.env has Windows\n" +
+      "gridmom: GRIDMOM_LIVE_PASSWORD contains a line break. If docker/.env has Windows\n" +
         "          line endings, sourcing it leaves a carriage return on the value and the\n" +
         "          login will fail. Fix with: sed -i 's/\\r$//' docker/.env\n\n",
     )

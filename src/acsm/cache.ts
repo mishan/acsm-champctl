@@ -24,7 +24,7 @@
  * caches pages, and the pages are full of them.
  *
  * `.gitignore` keeps `.cache/` out of the repo, which says nothing about the
- * other accounts on a league VPS, so a directory champctl creates is 0700 and
+ * other accounts on a league VPS, so a directory GridMom creates is 0700 and
  * the database 0600. Expired rows are deleted on write rather than left to
  * accumulate: a TTL that only decides what may be *read* leaves every page
  * ever fetched sitting there, which is a different thing from a cache.
@@ -67,7 +67,7 @@ CREATE TABLE IF NOT EXISTS kept (
 `
 
 /**
- * Where every champctl process keeps its response cache, relative to where it
+ * Where every GridMom process keeps its response cache, relative to where it
  * runs. One file, so serve, the bot and gridmom share their reads — and so a
  * write from any of them can empty it for all of them.
  */
@@ -116,19 +116,19 @@ export class SqliteCache implements ResponseCache {
 
   static async open(options: SqliteCacheOptions): Promise<SqliteCache> {
     const { path } = options
-    // 0700 on a directory champctl creates. An existing one is the operator's
+    // 0700 on a directory GridMom creates. An existing one is the operator's
     // to set, and quietly rewriting its mode would be worse than leaving it —
     // the same rule the archive store follows.
     if (path !== ":memory:") await mkdir(dirname(path), { recursive: true, mode: 0o700 })
 
     const db = new DatabaseSync(path)
     // WAL so a reader isn't blocked by a writer committing, and a busy timeout
-    // so two champctl runs queue rather than one failing outright. A cache is
+    // so two GridMom runs queue rather than one failing outright. A cache is
     // the last thing that should turn contention into an error.
     db.exec("PRAGMA journal_mode = WAL")
     db.exec("PRAGMA busy_timeout = 5000")
     // A WAL keeps its largest size until the last connection closes, which for
-    // champctl-serve is never; this trims it on the next write instead.
+    // gridmom serve is never; this trims it on the next write instead.
     db.exec("PRAGMA journal_size_limit = 1048576")
     // SQLite keeps a deleted page for reuse rather than giving it back, and a
     // cache deletes everything it writes: production's file reached 278 MB

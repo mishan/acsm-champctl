@@ -83,7 +83,7 @@ describe("importing a folder of skins", () => {
   }
 
   it("finds <car>/skins/<folder> under an install's content/cars", async () => {
-    root = await mkdtemp(join(tmpdir(), "champctl-library-"))
+    root = await mkdtemp(join(tmpdir(), "gridmom-library-"))
     for (const [name, body] of Object.entries(skin)) {
       await put(`content/cars/${CAR}/skins/Buckmark/${name}`, body)
     }
@@ -101,7 +101,7 @@ describe("importing a folder of skins", () => {
   })
 
   it("takes the stock list from the cars' original downloads", async () => {
-    root = await mkdtemp(join(tmpdir(), "champctl-library-"))
+    root = await mkdtemp(join(tmpdir(), "gridmom-library-"))
     await mkdir(join(root, `${CAR}/skins/21New`), { recursive: true })
     await mkdir(join(root, `${CAR}/skins/39New`), { recursive: true })
     await put(`${CAR}/data.acd`, bytes("car"))
@@ -141,7 +141,7 @@ describe("importing awkward sources", () => {
   it("carries on past a folder it can't read, and says it skipped it", async () => {
     // A name that isn't UTF-8, as years of a Windows install accumulate:
     // Node can list it but not open it.
-    root = await mkdtemp(join(tmpdir(), "champctl-library-"))
+    root = await mkdtemp(join(tmpdir(), "gridmom-library-"))
     const skins = join(root, CAR, "skins")
     await mkdir(join(skins, "Good"), { recursive: true })
     await writeFile(join(skins, "Good", "livery.dds"), dds())
@@ -162,7 +162,7 @@ describe("importing awkward sources", () => {
   })
 
   it("drops the resource forks a Mac leaves beside files on a shared disk", async () => {
-    root = await mkdtemp(join(tmpdir(), "champctl-library-"))
+    root = await mkdtemp(join(tmpdir(), "gridmom-library-"))
     const folder = join(root, CAR, "skins", "Mac")
     await mkdir(folder, { recursive: true })
     await writeFile(join(folder, "livery.dds"), dds())
@@ -172,7 +172,7 @@ describe("importing awkward sources", () => {
   })
 
   it("refuses a file over the limit", async () => {
-    root = await mkdtemp(join(tmpdir(), "champctl-library-"))
+    root = await mkdtemp(join(tmpdir(), "gridmom-library-"))
     const folder = join(root, CAR, "skins", "Big")
     await mkdir(folder, { recursive: true })
     await writeFile(join(folder, "livery.dds"), new Uint8Array(2048))

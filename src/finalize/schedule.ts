@@ -200,7 +200,7 @@ export function qualiStartFrom(date: string, time: string, zone: string): DateTi
  * is only correct today.
  *
  * `recurrence` is echoed from whatever the form already had. Scheduled events
- * can repeat, champctl does not model that yet, and blanking it here would
+ * can repeat, GridMom does not model that yet, and blanking it here would
  * quietly cancel a repeat someone set up in ACSM.
  *
  * **The ambiguity check belongs here too, not only on the input.**

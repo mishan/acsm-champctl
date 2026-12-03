@@ -1,4 +1,4 @@
-# champctl, every program in one image. deploy/compose.yml decides which one a
+# GridMom, every program in one image. deploy/compose.yml decides which one a
 # container runs; docs/deployment.md is the operator's side of this file.
 #
 # Not to be confused with docker/, which is a throwaway ACSM for tests.
@@ -24,7 +24,7 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --omit=dev --ignore-scripts && npm cache clean --force
 
-# champctl-spectator video hands its frames to ffmpeg. A static build, one file:
+# gridmom spectator video hands its frames to ffmpeg. A static build, one file:
 # Debian's package brings display and device libraries along and more than
 # doubled the image. Pinned by digest, being a third party's. It includes
 # libx264, so it's GPL: an image pushed to a registry carries that obligation.
@@ -38,16 +38,16 @@ RUN for f in bin/*.js; do ln -s "/app/$f" "/usr/local/bin/$(basename "$f" .js)";
 
 # The release deploy/upgrade.sh checked out. Late, so a new one rebuilds
 # nothing above it.
-ARG CHAMPCTL_VERSION=dev
-ENV CHAMPCTL_VERSION=$CHAMPCTL_VERSION
+ARG GRIDMOM_VERSION=dev
+ENV GRIDMOM_VERSION=$GRIDMOM_VERSION
 
 # Every default path — the response cache, the archive, the livery queue — is
 # relative to the working directory, so running from the data volume puts all
 # of it there without a flag. Created here and owned by `node` so a fresh named
 # volume inherits that ownership: the databases are written 0600 by whoever
 # runs, and root-owned files would lock out the next container.
-RUN mkdir -p /var/lib/champctl && chown node:node /var/lib/champctl
-WORKDIR /var/lib/champctl
+RUN mkdir -p /var/lib/gridmom && chown node:node /var/lib/gridmom
+WORKDIR /var/lib/gridmom
 USER node
 
-CMD ["champctl-serve", "--host", "0.0.0.0", "--trust-proxy"]
+CMD ["gridmom", "serve", "--host", "0.0.0.0", "--trust-proxy"]

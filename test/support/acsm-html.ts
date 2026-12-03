@@ -83,7 +83,7 @@ export function fakeEventForm(options: FakeEventFormOptions): string {
           // does for every `any_car_model` slot: the options are filled in by
           // JavaScript from the car's skin list, and the sentinel model has
           // none. Rendering a tidy `<option value="">` here instead would have
-          // hidden the bug that made champctl POST a short EntryList.Skin
+          // hidden the bug that made GridMom POST a short EntryList.Skin
           // array and take a 500 from ACSM.
           e.skin === "" ? "" : `<option value="${e.skin}" selected="selected">${e.skin}</option>`
         }</select>
@@ -199,7 +199,7 @@ export function fakeLoginPage(): string {
 }
 
 /**
- * The import page. Two shapes in the wild, and champctl has to tell them apart:
+ * The import page. Two shapes in the wild, and GridMom has to tell them apart:
  * 1.7.9 renders a textarea and reads `r.FormValue("import")`; 2.4.5 renders a
  * file input and takes a multipart upload.
  *
@@ -262,7 +262,7 @@ export interface EventFormOptions {
    * Whether the page carries a `TrackLayout` select at all.
    *
    * Off for a build that renders the form differently — the case that has to
-   * read as "champctl has no layout index" rather than "no track here has a
+   * read as "GridMom has no layout index" rather than "no track here has a
    * layout".
    */
   layoutSelect?: boolean

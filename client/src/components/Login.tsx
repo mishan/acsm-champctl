@@ -14,7 +14,7 @@ interface LoginProps {
  * Worth being plain about on screen, which is why the manager's URL is printed
  * under the form: these are the person's real ACSM credentials going to a
  * different host, and someone should be able to check they are handing them to
- * the manager they meant. champctl keeps the resulting cookie server-side for
+ * the manager they meant. GridMom keeps the resulting cookie server-side for
  * an hour and stores nothing on disk; the browser only ever holds an opaque
  * handle.
  *
@@ -44,7 +44,7 @@ export function Login({ config, onLoggedIn }: LoginProps): React.JSX.Element {
   return (
     <div className="login">
       <form className="card" onSubmit={(e) => void submit(e)}>
-        <h1>champctl</h1>
+        <h1>GridMom</h1>
         <p className="muted">{config.league.name}</p>
 
         {error && <Message kind="error" title="Couldn't sign in" body={error} />}
@@ -78,7 +78,7 @@ export function Login({ config, onLoggedIn }: LoginProps): React.JSX.Element {
         </button>
 
         <p className="fineprint">
-          These go to <code>{config.baseUrl}</code>. champctl holds the session for an hour and
+          These go to <code>{config.baseUrl}</code>. GridMom holds the session for an hour and
           writes nothing to disk.
         </p>
       </form>

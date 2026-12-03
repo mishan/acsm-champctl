@@ -4,7 +4,7 @@ import { venueLabel } from "../format"
 /**
  * A round's track by the name people know it by, with the folder name beside
  * it. The folder name stays because it is what Server Manager and the pit
- * table use, and what someone checking champctl's work is looking for; on its
+ * table use, and what someone checking GridMom's work is looking for; on its
  * own it read `ks_nurburgring/layout_gp_a` where a person looks for
  * "Nürburgring".
  *

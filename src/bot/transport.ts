@@ -7,7 +7,7 @@
  * same way `acsm/client.ts` is the only place that knows about HTTP.
  *
  * There is nothing here for reading *from* Discord. The bot holds no ACSM
- * credentials and never will (plan §7), so the only thing this side of champctl
+ * credentials and never will (plan §7), so the only thing this side of GridMom
  * can do to a league is say something in a channel.
  */
 
@@ -41,7 +41,7 @@ export interface Button {
   style: "primary" | "danger"
 }
 
-/** A button pressed, as champctl sees it, like `SlashCommand`. */
+/** A button pressed, as GridMom sees it, like `SlashCommand`. */
 export interface ButtonPress {
   customId: string
   userId: string
@@ -102,7 +102,7 @@ export interface IncomingAttachment {
 }
 
 /**
- * A slash command as champctl sees it: ids, strings and a thunk.
+ * A slash command as GridMom sees it: ids, strings and a thunk.
  *
  * Deliberately not a `discord.js` type. That library stays in `discord.ts`, the
  * way `acsm/client.ts` is the only place that knows about HTTP — which is what

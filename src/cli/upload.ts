@@ -1,11 +1,11 @@
 /**
- * `champctl-upload` — serves the one-time upload links
+ * `gridmom upload` — serves the one-time upload links
  * (docs/discord-livery-upload.md §3).
  *
  * Deliberately thin, and deliberately unable to do anything else. It reads no
  * credentials from the environment and has no flag that would take any, because
- * the whole reason this is not part of `champctl-serve` is that
- * `champctl-serve` has a login and this faces the internet.
+ * the whole reason this is not part of `gridmom serve` is that
+ * `gridmom serve` has a login and this faces the internet.
  */
 
 import { pathToFileURL } from "node:url"
@@ -17,10 +17,10 @@ import { SqliteLiveryStore } from "../liveries/store.js"
 import { SqliteTokenStore } from "../liveries/upload-token.js"
 import { createUploadServer } from "../upload/server.js"
 
-const USAGE = `champctl-upload — takes livery uploads from one-time links.
+const USAGE = `gridmom upload — takes livery uploads from one-time links.
 
 Usage:
-  champctl-upload [options]
+  gridmom upload [options]
 
 Serves two things: the one-time links drivers upload through, and the carset
 everyone downloads. The carset has to be a link rather than a Discord
@@ -30,20 +30,20 @@ any single upload.
 Options:
   --port <n>       port to listen on (default: 8477)
   --host <addr>    address to bind (default: 127.0.0.1)
-  --store <path>   queue database, shared with champctl-liveries
-                   (default: $CHAMPCTL_STORE, else data/liveries/liveries.db)
+  --store <path>   queue database, shared with gridmom liveries
+                   (default: $GRIDMOM_STORE, else data/liveries/liveries.db)
   --cache-dir <p>  where built carsets are kept (default: under the temp dir)
   --auto-apply     say uploads will be applied on a timer rather than by an
                    admin. Changes what drivers are told, nothing else.
   -h, --help       this
 
 Bind to localhost and put a TLS terminator in front of it. The token travels in
-the URL, so the link champctl hands out has to be https — champctl-bot refuses
+the URL, so the link GridMom hands out has to be https — gridmom bot refuses
 to mint one that isn't.
 
 This process holds no ACSM credentials and no Discord token, and there is no
 option to give it either. It validates uploads and writes them to the queue;
-\`champctl-liveries --drain\` is what talks to the game server.
+\`gridmom liveries --drain\` is what talks to the game server.
 `
 
 export class UsageError extends Error {}
@@ -98,8 +98,8 @@ export function parseArgs(argv: readonly string[]): Args {
         // somebody assuming this process can write to ACSM, and the error is
         // the place to say that it cannot.
         throw new UsageError(
-          `Unknown option ${JSON.stringify(arg)}. champctl-upload takes no credentials — it ` +
-            `queues uploads and champctl-liveries --drain applies them.`,
+          `Unknown option ${JSON.stringify(arg)}. gridmom upload takes no credentials — it ` +
+            `queues uploads and gridmom liveries --drain applies them.`,
         )
     }
   }
@@ -129,8 +129,8 @@ export async function main(argv: readonly string[]): Promise<number> {
 
   await new Promise<void>((ready) => server.listen(args.port, args.host, ready))
   process.stderr.write(
-    `champctl-upload listening on ${args.host}:${args.port}, queue ${store}\n` +
-      `No ACSM credentials in this process. Run champctl-liveries --drain to apply.\n`,
+    `gridmom upload listening on ${args.host}:${args.port}, queue ${store}\n` +
+      `No ACSM credentials in this process. Run gridmom liveries --drain to apply.\n`,
   )
 
   // Held open until something stops it. Closing the databases on the way out
@@ -160,7 +160,7 @@ export async function run(argv: readonly string[]): Promise<void> {
       process.exitCode = 3
       return
     }
-    process.stderr.write(`champctl-upload couldn't run: ${e instanceof Error ? e.message : e}\n`)
+    process.stderr.write(`gridmom upload couldn't run: ${e instanceof Error ? e.message : e}\n`)
     process.exitCode = 3
   }
 }

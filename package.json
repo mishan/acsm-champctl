@@ -1,5 +1,5 @@
 {
-  "name": "acsm-champctl",
+  "name": "gridmom",
   "version": "0.1.0",
   "private": true,
   "description": "Championship creation, validation and stats for Assetto Corsa Server Manager",
@@ -9,16 +9,7 @@
     "node": ">=22.13.0"
   },
   "bin": {
-    "gridmom": "./bin/gridmom.js",
-    "champctl-archive": "./bin/champctl-archive.js",
-    "champctl-finalize": "./bin/champctl-finalize.js",
-    "champctl-championship": "./bin/champctl-championship.js",
-    "champctl-liveries": "./bin/champctl-liveries.js",
-    "champctl-serve": "./bin/champctl-serve.js",
-    "champctl-upload": "./bin/champctl-upload.js",
-    "champctl-bot": "./bin/champctl-bot.js",
-    "champctl-spectator": "./bin/champctl-spectator.js",
-    "champctl-mcp": "./bin/champctl-mcp.js"
+    "gridmom": "./bin/gridmom.js"
   },
   "//files": "dist/ is in .gitignore, and without an explicit list npm packs by gitignore rules — so the tarball shipped bin/ scripts importing a directory that wasn't in it. README and LICENSE come along whatever this says.",
   "files": [
