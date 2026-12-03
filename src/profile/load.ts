@@ -1,4 +1,4 @@
-import { MAX_LAPS, MAX_MINUTES, MAX_REVERSED } from "../finalize/format.js"
+import { MAX_LAPS, MAX_MINUTES, MAX_REVERSED, type RaceLength } from "../finalize/format.js"
 import { readFile } from "node:fs/promises"
 import { fileURLToPath } from "node:url"
 import { dirname, isAbsolute, resolve } from "node:path"
@@ -112,6 +112,12 @@ const KNOWN: Record<string, Readonly<Record<string, true>>> = {
     extraLap: true,
     note: true,
   } satisfies Keys<FormatPreset>,
+  // Either kind's number, as each length takes one: the preset's own check
+  // says which one goes with which kind.
+  "formats[].length": { kind: true, laps: true, minutes: true } satisfies Record<
+    keyof Extract<RaceLength, { kind: "laps" }> | keyof Extract<RaceLength, { kind: "minutes" }>,
+    true
+  >,
   discord: {
     adminChannelId: true,
     botLogChannelId: true,
@@ -171,10 +177,7 @@ function unknownKeys(profile: Record<string, unknown>): string[] {
       for (const key of Object.keys(value)) {
         if (Object.hasOwn(known, key)) continue
         const named = path ? `${path}.${key}` : key
-        const near = nearest(key, Object.keys(known))
-        found.push(
-          `\`${named}\` isn't a setting GridMom knows${near ? `; did you mean \`${near}\`?` : ""}`,
-        )
+        found.push(`\`${named}\` isn't a setting GridMom knows${suggest(key, Object.keys(known))}`)
       }
     }
   }
@@ -198,6 +201,12 @@ function at(root: unknown, where: string): [string, unknown][] {
     })
   }
   return here
+}
+
+/** "; did you mean `x`?" for the known key a typo most likely meant, or nothing. */
+function suggest(key: string, known: readonly string[]): string {
+  const near = nearest(key, known)
+  return near ? `; did you mean \`${near}\`?` : ""
 }
 
 /** The known key a typo most likely meant: the same but for case, or two edits away at most. */
@@ -331,8 +340,9 @@ export function validateProfile(v: unknown, source = "<inline>"): LeagueProfile 
         if (typeof car !== "object" || car === null) bad(`${at}\` must be an object`)
         const c = car as Record<string, unknown>
         for (const key of Object.keys(c)) {
-          if (!["name", "model", "guid", "skin"].includes(key))
-            bad(`${at}.${key}\` isn't a setting GridMom knows`)
+          const known = ["name", "model", "guid", "skin"]
+          if (!known.includes(key))
+            bad(`${at}.${key}\` isn't a setting GridMom knows${suggest(key, known)}`)
         }
         for (const key of ["name", "model"] as const) {
           // Compared exactly against ACSM's, so a stray space would warn forever.
@@ -358,6 +368,16 @@ export function validateProfile(v: unknown, source = "<inline>"): LeagueProfile 
     ) {
       bad("`baseline` must be an object")
     }
+    // ACSM's own fields, taken as given, but in a block: a list here reads as
+    // nothing set, and the baseline would compare against none of it.
+    for (const key of ["raceSetup", "championship"] as const) {
+      const block = (p["baseline"] as Record<string, unknown> | undefined)?.[key]
+      if (
+        block !== undefined &&
+        (typeof block !== "object" || block === null || Array.isArray(block))
+      )
+        bad(`\`baseline.${key}\` must be an object of Server Manager's settings`)
+    }
   })
 
   section(() => {
@@ -366,8 +386,9 @@ export function validateProfile(v: unknown, source = "<inline>"): LeagueProfile 
       if (typeof thresholds !== "object" || thresholds === null || Array.isArray(thresholds))
         bad("`incidentThresholds` must be an object")
       for (const [key, value] of Object.entries(thresholds as Record<string, unknown>)) {
-        if (!["overlapM", "moveM", "holdM", "lookbackS"].includes(key)) {
-          bad(`\`incidentThresholds.${key}\` isn't a threshold GridMom knows`)
+        const known = ["overlapM", "moveM", "holdM", "lookbackS"]
+        if (!known.includes(key)) {
+          bad(`\`incidentThresholds.${key}\` isn't a threshold GridMom knows${suggest(key, known)}`)
         }
         if (typeof value !== "number" || !(value > 0))
           bad(`\`incidentThresholds.${key}\` must be a positive number`)
@@ -406,8 +427,9 @@ export function validateProfile(v: unknown, source = "<inline>"): LeagueProfile 
       }
       const lc = lapCount as Record<string, unknown>
       for (const key of Object.keys(lc)) {
-        if (!["raceMinutes", "proposeAt", "approverRoleId"].includes(key)) {
-          bad(`\`lapCount.${key}\` isn't a setting GridMom knows`)
+        const known = ["raceMinutes", "proposeAt", "approverRoleId"]
+        if (!known.includes(key)) {
+          bad(`\`lapCount.${key}\` isn't a setting GridMom knows${suggest(key, known)}`)
         }
       }
       const minutes = lc["raceMinutes"]
@@ -438,7 +460,9 @@ export function validateProfile(v: unknown, source = "<inline>"): LeagueProfile 
       }
       for (const [key, value] of Object.entries(theme as Record<string, unknown>)) {
         if (!(THEME_COLORS as readonly string[]).includes(key)) {
-          bad(`\`theme.${key}\` isn't a color GridMom knows. Known: ${THEME_COLORS.join(", ")}`)
+          bad(
+            `\`theme.${key}\` isn't a color GridMom knows${suggest(key, THEME_COLORS)}. Known: ${THEME_COLORS.join(", ")}`,
+          )
         }
         if (typeof value !== "string" || !/^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(value)) {
           bad(`\`theme.${key}\` must be a hex color, like "#4c8dff"`)
@@ -485,7 +509,7 @@ export function validateProfile(v: unknown, source = "<inline>"): LeagueProfile 
         for (const [k, v] of Object.entries(announce as Record<string, unknown>)) {
           if (!ANNOUNCE_PARTS.includes(k)) {
             bad(
-              `\`discord.announce.${k}\` is not a thing. Known parts: ${ANNOUNCE_PARTS.join(", ")}`,
+              `\`discord.announce.${k}\` is not a thing${suggest(k, ANNOUNCE_PARTS)}. Known parts: ${ANNOUNCE_PARTS.join(", ")}`,
             )
           }
           if (typeof v !== "boolean") bad(`\`discord.announce.${k}\` must be true or false`)

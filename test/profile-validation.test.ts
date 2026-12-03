@@ -274,4 +274,40 @@ describe("a league profile", () => {
     // problemsOf throws anything that isn't a ProfileError, failing the test.
     expect(() => problemsOf(withAt(full(), part, value))).not.toThrow()
   })
+
+  it.each([
+    [
+      "lapCount.RaceMinutes",
+      "`lapCount.RaceMinutes` isn't a setting GridMom knows; did you mean `raceMinutes`?",
+    ],
+    [
+      "incidentThresholds.overlapm",
+      "`incidentThresholds.overlapm` isn't a threshold GridMom knows; did you mean `overlapM`?",
+    ],
+    ["theme.acent", "`theme.acent` isn't a color GridMom knows; did you mean `accent`?"],
+    ["discord.announce.quail", "`discord.announce.quail` is not a thing; did you mean `quali`?"],
+    [
+      "entryList.spectatorCars[0].Guid",
+      "`entryList.spectatorCars[0].Guid` isn't a setting GridMom knows; did you mean `guid`?",
+    ],
+  ])("suggests the setting a typo in %s meant, in a block that names its own", (path, said) => {
+    const problems = problemsOf(withAt(full(), path, path.startsWith("theme") ? "#fff" : 1))
+    expect(problems).toEqual([expect.stringContaining(said)])
+  })
+
+  it.each([
+    ["baseline.raceSetup", []],
+    ["baseline.championship", "x"],
+  ])("refuses %s as %j, though it takes Server Manager's settings as given", (path, value) => {
+    expect(problemsOf(withAt(full(), path, value))).toEqual([
+      `\`${path}\` must be an object of Server Manager's settings`,
+    ])
+  })
+
+  it("refuses a setting a format's length doesn't take, and takes either kind", () => {
+    expect(problemsOf(withAt(full(), "formats[0].length.typo", 30))).toEqual([
+      "`formats[0].length.typo` isn't a setting GridMom knows",
+    ])
+    expect(problemsOf(withAt(full(), "formats[0].length", { kind: "laps", laps: 20 }))).toEqual([])
+  })
 })
