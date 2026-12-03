@@ -22,7 +22,7 @@ const [
 
 const identity = (n: number) => ({
   guid: `7656119800000000${n}`,
-  name: `champctl spike ${n}`,
+  name: `gridmom spike ${n}`,
   team: "",
   nation: "",
   car,

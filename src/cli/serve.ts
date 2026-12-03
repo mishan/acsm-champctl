@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 /**
- * champctl-serve — the web UI's process (plan §5.2, phase 3).
+ * gridmom serve — the web UI's process (plan §5.2, phase 3).
  *
  * Everything dangerous is behind a login the *user* performs; this process
  * holds no ACSM credentials of its own and never reads
- * `CHAMPCTL_USERNAME`/`CHAMPCTL_PASSWORD`. That is deliberate and worth stating
+ * `GRIDMOM_USERNAME`/`GRIDMOM_PASSWORD`. That is deliberate and worth stating
  * out loud, because the other write CLI does read them: a long-running service
  * with an admin password in its environment is one exposed endpoint away from
  * being an admin password anyone can spend, and "the user's own credentials,
@@ -33,21 +33,21 @@ import { defaultProfile, loadPits, runCli, UsageError } from "./args.js"
 
 export { UsageError }
 
-const USAGE = `champctl-serve — the champctl web UI
+const USAGE = `gridmom serve — the GridMom web UI
 
 Usage:
-  champctl-serve [options]
+  gridmom serve [options]
 
 Options:
   --port <n>            port to listen on (default: 3000, or $PORT)
   --host <addr>         address to bind (default: 127.0.0.1)
-  --profile <id|path>   league profile (default: $CHAMPCTL_PROFILE, else batl)
+  --profile <id|path>   league profile (default: $GRIDMOM_PROFILE, else batl)
   --pits <path>         track pit table
-                        (default: $CHAMPCTL_PITS, else data/track-pits.json)
+                        (default: $GRIDMOM_PITS, else data/track-pits.json)
   --base-url <url>      override the profile's ACSM base URL
   --client <dir>        built client to serve (default: dist/client)
   --recordings <dir>    the race recorder's output, published for download at
-                        /replays (default: $CHAMPCTL_RECORDINGS, else none)
+                        /replays (default: $GRIDMOM_RECORDINGS, else none)
   --no-cache            bypass the on-disk response cache
   --trust-proxy         read X-Forwarded-For for the client address. Set this
                         only behind a proxy you control: it is the key the
@@ -55,13 +55,13 @@ Options:
   --insecure-cookies    send the session cookie without Secure, so a browser
                         will keep it over plain HTTP. Development only — the
                         session stands in for an ACSM admin login.
-  --unthrottled-reads   drop the polite delay champctl puts between its reads.
+  --unthrottled-reads   drop the polite delay GridMom puts between its reads.
                         Only against a manager you can throw away: the delay
-                        exists so champctl is a good citizen on a league's
+                        exists so GridMom is a good citizen on a league's
                         production Server Manager.
   -h, --help            this
 
-champctl-serve holds no ACSM credentials. Each person logs in through the UI
+gridmom serve holds no ACSM credentials. Each person logs in through the UI
 with their own, the cookie jar stays server-side for an hour, and nothing is
 written to disk.
 
@@ -88,7 +88,7 @@ interface Args {
 export function parseArgs(argv: readonly string[]): Args {
   // `port` is filled in after the loop, from $PORT, and only if nothing asked
   // for `--help`. Reading the environment up here made `PORT=nonsense
-  // champctl-serve --help` exit non-zero with a complaint about the
+  // gridmom serve --help` exit non-zero with a complaint about the
   // environment instead of printing the help that would explain it — the one
   // command that has to work when everything else is misconfigured.
   let explicitPort: number | undefined
@@ -109,7 +109,7 @@ export function parseArgs(argv: readonly string[]): Args {
     /**
      * The next argument, refusing one that looks like another option.
      *
-     * `champctl-serve --host --port 3000` would otherwise set the host to
+     * `gridmom serve --host --port 3000` would otherwise set the host to
      * "--port" and then fail on "3000" with "Unknown option 3000" — a message
      * about the wrong argument entirely, for a mistake made two arguments
      * earlier. The other CLIs already refuse this; serve was the one that
@@ -170,13 +170,13 @@ export function parseArgs(argv: readonly string[]): Args {
         break
       default:
         // A leading dash makes it an option someone got wrong; anything else
-        // is a stray word. champctl-serve takes no positional arguments, so
-        // calling `champctl-serve batl` an "unknown option" sends the reader
+        // is a stray word. gridmom serve takes no positional arguments, so
+        // calling `gridmom serve batl` an "unknown option" sends the reader
         // looking for a flag they never typed.
         throw new UsageError(
           a.startsWith("-")
             ? `Unknown option ${a}`
-            : `champctl-serve takes no arguments, only options, so it doesn't know what to do ` +
+            : `gridmom serve takes no arguments, only options, so it doesn't know what to do ` +
                 `with ${JSON.stringify(a)}. A league profile is \`--profile ${a}\`.`,
         )
     }
@@ -222,7 +222,7 @@ function envPort(): number {
  * what a path someone typed means.
  *
  * The default is relative to *this module*, not to the working directory.
- * champctl-serve installed globally is normally run from somewhere else
+ * gridmom serve installed globally is normally run from somewhere else
  * entirely, and its UI ships beside the compiled code under the installed
  * `dist/` — resolving `dist/client` against the caller's cwd looks right from
  * a checkout and silently starts API-only everywhere else, which surfaces as a
@@ -289,7 +289,7 @@ async function main(argv: readonly string[]): Promise<number> {
   // used to close it. A pit table that won't load, a port already in use, or a
   // failure during drain all left the database open behind a process that was
   // on its way out — and the next start then inherits whatever that left.
-  const recordings = args.recordings ?? process.env["CHAMPCTL_RECORDINGS"]
+  const recordings = args.recordings ?? process.env["GRIDMOM_RECORDINGS"]
   let app: Awaited<ReturnType<typeof buildServer>> | undefined
   try {
     app = buildServer({
@@ -306,14 +306,14 @@ async function main(argv: readonly string[]): Promise<number> {
       ...(recordings ? { recordings } : {}),
       secureCookies: !args.insecureCookies,
       trustProxy: args.trustProxy,
-      ...(process.env.CHAMPCTL_VERSION ? { version: process.env.CHAMPCTL_VERSION } : {}),
+      ...(process.env.GRIDMOM_VERSION ? { version: process.env.GRIDMOM_VERSION } : {}),
       logger: true,
     })
 
     if (args.unthrottledReads) {
       app.log.warn(
         "Reading Server Manager without the usual delay between requests. That delay is how " +
-          "champctl stays a good citizen on a league's production manager; only leave this on " +
+          "GridMom stays a good citizen on a league's production manager; only leave this on " +
           "against one you can throw away.",
       )
     }
@@ -362,9 +362,9 @@ function shutdownSignal(): Promise<void> {
   })
 }
 
-/** Entry point for `bin/champctl-serve.js` and `npm run serve`. */
+/** Entry point for `gridmom serve` and `npm run serve`. */
 export async function run(argv: readonly string[]): Promise<void> {
-  await runCli({ name: "champctl-serve", usage: USAGE, main }, argv)
+  await runCli({ name: "gridmom serve", usage: USAGE, main }, argv)
 }
 
 if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {

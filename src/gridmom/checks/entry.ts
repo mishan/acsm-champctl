@@ -361,9 +361,9 @@ export const raceSetupCarsMismatch: Check = {
  * this event" is true, technically, and reads like one person's problem.
  *
  * The message says what to do, because the answer is not obvious and is not
- * something champctl can do: ACSM propagates the class list to events from the
+ * something GridMom can do: ACSM propagates the class list to events from the
  * championship entry list page, and `postForm` deliberately strips
- * `EntryList.OverwriteAllEvents` so a champctl save never does it (docs §4).
+ * `EntryList.OverwriteAllEvents` so a GridMom save never does it (docs §4).
  */
 export const eventListDiffersFromClass: Check = {
   id: "entry.event-differs-from-class",
@@ -404,7 +404,7 @@ export const eventListDiffersFromClass: Check = {
           "entry.event-differs-from-class",
           `Nobody is in ${label}'s entry list, though ${missing.length} ${pluralize(missing.length, "driver")} ${pluralize(missing.length, "is", "are")} in the championship. ` +
             `Open the championship's entry list in Server Manager and save it over every event — ` +
-            `champctl won't do it, because that same save replaces each event's whole list.`,
+            `gridmom won't do it, because that same save replaces each event's whole list.`,
           { round: i + 1, event: label, path: `Events[${i}].EntryList` },
           { missing, extra, empty },
         )
@@ -426,7 +426,7 @@ export const eventListDiffersFromClass: Check = {
         "WARN",
         "entry.event-differs-from-class",
         `${cap(label)} doesn't match the championship entry list: ${parts.join("; ")}. ` +
-          `Whoever is missing can't be given a slot by champctl — fix it on the championship's ` +
+          `Whoever is missing can't be given a slot by GridMom — fix it on the championship's ` +
           `entry list in Server Manager.`,
         { round: i + 1, event: label, path: `Events[${i}].EntryList` },
         { missing, extra, empty },
@@ -621,7 +621,7 @@ export const signUpsExceedSlots: Check = {
  *
  * **`EntryListType` is championship-level.** This read it off each event's
  * `RaceSetup` and therefore never fired: no real export has it there, so
- * `locked` was `undefined === 1` on every championship champctl has ever
+ * `locked` was `undefined === 1` on every championship GridMom has ever
  * checked. See the note on `Championship.EntryListType`. A check that cannot
  * run is worse than no check, because the report looks complete.
  */
@@ -700,7 +700,7 @@ export const unclaimedSlotNotSentinel: Check = {
  *
  * WARN rather than ERROR because the race still runs — the van is in
  * `RaceSetup.Cars` and somebody can drive it — but nothing then says *which*
- * car is the stream car, so neither champctl nor anyone reading the entry list
+ * car is the stream car, so neither GridMom nor anyone reading the entry list
  * can tell it from a competitor.
  */
 export const spectatorCarWithoutModel: Check = {
@@ -739,7 +739,7 @@ export const spectatorCarWithoutModel: Check = {
  * Each of the league's spectator cars has to be in the championship, by GUID,
  * in the league's car: a stream car or race recorder that isn't there can't
  * join. A WARN rather than an ERROR, because the race runs without it and an
- * ERROR would block other edits in champctl web.
+ * ERROR would block other edits in GridMom web.
  */
 export const leagueSpectatorCarMissing: Check = {
   id: "entry.spectator-missing",

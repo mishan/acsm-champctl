@@ -1,6 +1,6 @@
 /**
- * The installed cars and tracks, as every part of champctl reads them: one
- * held list, kept in the response cache's database that champctl web and the
+ * The installed cars and tracks, as every part of GridMom reads them: one
+ * held list, kept in the response cache's database that GridMom web and the
  * bot share, so one of them reading it a week is enough for both.
  */
 
@@ -34,7 +34,7 @@ export function installedContent(o: InstalledContentOptions): ContentCache {
    * Both halves matter, and the second one is a number somebody has to sit
    * through. Sharing the interactive limiter meant a walk took every slot in
    * the window and the `/api/championships` request from the same screen
-   * queued behind it — the championship list hung while champctl was being
+   * queued behind it — the championship list hung while GridMom was being
    * polite about a dropdown. But keeping the interactive *rate* was just as
    * bad: five requests per twenty seconds is a quarter of a request a second,
    * and BATL's 504 cars are eleven pages of fifty, so reading them took over a
@@ -43,7 +43,7 @@ export function installedContent(o: InstalledContentOptions): ContentCache {
    * That rate is not protecting anything here. ACSM limits `/login` and
    * nothing else — measured on 2.4.15, eight rapid `GET /championships` and
    * eight `GET /healthcheck.json` all answered 200 while the sixth login in a
-   * second got a 429. champctl's read limiter is self-imposed politeness for a
+   * second got a 429. GridMom's read limiter is self-imposed politeness for a
    * person clicking around a manager all evening, and this is one bulk read of
    * static pages that happens at boot and at most weekly after.
    *
@@ -75,7 +75,7 @@ export function installedContent(o: InstalledContentOptions): ContentCache {
     },
     // Kept across restarts, in the response cache's own database. Re-walking
     // `/cars` on every boot is minutes against a league's manager, and the
-    // person who just restarted champctl is usually the person about to open
+    // person who just restarted GridMom is usually the person about to open
     // the screen. `--no-cache` opts out of this too, which is what that flag
     // means.
     ...(o.cache ? { store: contentStore(o.cache, o.baseUrl) } : {}),
@@ -127,7 +127,7 @@ export async function refreshContent(cache: ContentCache): Promise<string> {
   const { before, after } = read
   return (
     (before && changes(before, after)) ??
-    `Nothing changed: Server Manager has the ${after.cars.length} cars and ${after.tracks.length} tracks champctl had.`
+    `Nothing changed: Server Manager has the ${after.cars.length} cars and ${after.tracks.length} tracks GridMom had.`
   )
 }
 

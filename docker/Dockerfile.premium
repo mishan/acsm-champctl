@@ -166,8 +166,8 @@ RUN set -eux; \
              /home/assetto/depotdownloader; \
     rm -rf /tmp/acsm
 
-COPY entrypoint.sh /usr/local/bin/champctl-entrypoint
-RUN chmod +x /usr/local/bin/champctl-entrypoint \
+COPY entrypoint.sh /usr/local/bin/gridmom-entrypoint
+RUN chmod +x /usr/local/bin/gridmom-entrypoint \
  && chown -R assetto:assetto /home/assetto
 
 USER assetto
@@ -175,5 +175,5 @@ EXPOSE 8772 9600 9600/udp 8081
 
 # The entrypoint renders config.yml from the committed template plus whatever
 # is in docker/.env, so credentials never end up in a tracked file.
-ENTRYPOINT ["/usr/local/bin/champctl-entrypoint"]
+ENTRYPOINT ["/usr/local/bin/gridmom-entrypoint"]
 CMD ["./server-manager"]

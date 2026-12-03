@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 /**
- * champctl-bot — what champctl says in Discord (plan §7).
+ * gridmom bot — what GridMom says in Discord (plan §7).
  *
  * Four commands: the nightly gridmom report, the week's round announcement,
  * the championship standings, and `serve`, which answers `/livery`. The bot holds **no ACSM credentials,
  * ever** — it reads through Public Access and posts a message, and anything
- * that would change a championship is a link into `champctl-serve` that a
+ * that would change a championship is a link into `gridmom serve` that a
  * person clicks under their own login.
  *
  * Exit code is the contract for cron, and it matches gridmom's and the
@@ -79,24 +79,24 @@ import { loadProfile } from "../profile/load.js"
 import type { LeagueProfile } from "../profile/types.js"
 import { defaultProfile, loadPits, reportUsageError, runCli, UsageError } from "./args.js"
 
-const USAGE = `champctl-bot — champctl's voice in Discord
+const USAGE = `gridmom bot — GridMom's voice in Discord
 
 Usage:
-  champctl-bot report                       check every championship, post what's wrong
-  champctl-bot announce <champ-id> [round]  post the next round's details
-  champctl-bot standings <champ-id>         post the championship standings
-  champctl-bot trophies                     post the podium of each championship
+  gridmom bot report                       check every championship, post what's wrong
+  gridmom bot announce <champ-id> [round]  post the next round's details
+  gridmom bot standings <champ-id>         post the championship standings
+  gridmom bot trophies                     post the podium of each championship
                                             that finished this week, once
-  champctl-bot trophy <champ-id>            post one championship's podium now
-  champctl-bot serve                        answer /livery until stopped, and
+  gridmom bot trophy <champ-id>            post one championship's podium now
+  gridmom bot serve                        answer /livery until stopped, and
                                             move Pit Lane to Race Control when
                                             qualifying starts
 
 Options:
-  --profile <id|path>   league profile (default: $CHAMPCTL_PROFILE, else batl)
+  --profile <id|path>   league profile (default: $GRIDMOM_PROFILE, else batl)
   --channel <id>        override the channel this command posts to
   --pits <path>         track pit table JSON
-                        (default: $CHAMPCTL_PITS, else data/track-pits.json)
+                        (default: $GRIDMOM_PITS, else data/track-pits.json)
   --min <severity>      ERROR | WARN | INFO     (default: WARN)   [report]
   --suppress <codes>    comma-separated finding codes or prefixes  [report]
   --all                 include championships already fully raced   [report]
@@ -107,8 +107,8 @@ Options:
   --out <dir>           with --dry-run, save the podium images here  [trophy, trophies]
   --days <n>            how recently a championship must have finished
                         (default: 7)                                  [trophies]
-  --store <path>        queue, claims and tokens, shared with champctl-liveries
-                        (default: $CHAMPCTL_STORE, else data/liveries/liveries.db)
+  --store <path>        queue, claims and tokens, shared with gridmom liveries
+                        (default: $GRIDMOM_STORE, else data/liveries/liveries.db)
   --register-only       publish the slash commands and exit, without serving
   --base-url <url>      override the profile's ACSM base URL
   --no-cache            bypass the on-disk response cache
@@ -131,10 +131,10 @@ each championship's podium once however often it runs. trophy <champ-id> posts
 whether or not it has before.
 
 announce and standings are one-shot: they post once and exit, so cron decides
-when a round gets announced and champctl keeps no record of having done it.
+when a round gets announced and GridMom keeps no record of having done it.
 
 The serve command takes drivers' liveries and writes them to the local queue.
-It cannot put them on the game server: that is champctl-liveries --drain, the
+It cannot put them on the game server: that is gridmom liveries --drain, the
 process holding the credentials. Uploads apply by themselves only while
 --drain --watch is running, and the bot checks that rather than assuming it.
 
@@ -145,16 +145,16 @@ With discord.postStandingsWhenRaced, serve posts a championship's standings to
 discord.announceChannelId once a round's event has finished, every session of
 it, and after the last round the podium to discord.trophyChannelId.
 
-The bot token comes from CHAMPCTL_DISCORD_TOKEN and is never a flag — a flag
+The bot token comes from GRIDMOM_DISCORD_TOKEN and is never a flag — a flag
 lands in shell history and in every ps listing on the box. There is deliberately
 no way to give this command ACSM credentials.
 `
 
 /** Identifies bot traffic in ACSM's logs, distinctly from gridmom's and the archive's. */
-export const BOT_USER_AGENT = "acsm-champctl/0.1 (bot)"
+export const BOT_USER_AGENT = "gridmom/0.1 (bot)"
 
 /** The token's only home. Read here so nothing else has to know the name. */
-export const TOKEN_ENV = "CHAMPCTL_DISCORD_TOKEN"
+export const TOKEN_ENV = "GRIDMOM_DISCORD_TOKEN"
 
 /** Where standings are allowed to come from. See `src/bot/standings.ts`. */
 export type StandingsSourceOption = "endpoint" | "export" | "auto"
@@ -780,7 +780,7 @@ export async function runStandings(
 
   const messages = standingsMessage(subject, resolved)
   // Said in its own words rather than as "Posted 0 messages", which is what a
-  // shape champctl had misread used to look like from cron. Nobody having
+  // shape GridMom had misread used to look like from cron. Nobody having
   // scored yet is a real state — week one, every season — and it should not
   // read the same as a bug.
   if (messages.length === 0) {
@@ -793,7 +793,7 @@ export async function runStandings(
     `${args.dryRun ? "Would post" : "Posted"} ${messages.length} ${messages.length === 1 ? "message" : "messages"} from the ${resolved.source}.\n`,
   )
   // 1 when the post went out but something about it needs a person: the two
-  // sources disagreed, or ACSM answered in a shape champctl can't read. Said
+  // sources disagreed, or ACSM answered in a shape GridMom can't read. Said
   // only on stderr, it exited 0, and from cron nobody sees stderr — so the
   // cross-check that keeps the fallback honest was reporting to no one.
   return resolved.warned ? 1 : 0
@@ -804,7 +804,7 @@ export async function runStandings(
  *
  * Under `auto` the endpoint wins and the export is computed anyway, purely so
  * the two can be compared — see `compareStandings` for why that is worth a
- * request champctl already has cached. The disagreement goes to stderr, never
+ * request GridMom already has cached. The disagreement goes to stderr, never
  * to the channel, and into `warned`, which is the exit code.
  */
 export async function resolveStandings(
@@ -825,7 +825,7 @@ export async function resolveStandings(
 
   if (computed && args.source === "export") {
     if (isUnscorable(computed)) {
-      process.stderr.write(`champctl can't work these standings out: ${computed.reason}\n`)
+      process.stderr.write(`gridmom can't work these standings out: ${computed.reason}\n`)
       return undefined
     }
     return { source: "export", classes: computed, warned: false }
@@ -838,11 +838,11 @@ export async function resolveStandings(
     if (parsed) fromAcsm = { source: "endpoint", classes: parsed }
     else {
       warned = true
-      // The endpoint answered with something champctl doesn't recognise. Worth
+      // The endpoint answered with something GridMom doesn't recognise. Worth
       // saying loudly: its shape has never been measured, and this is the only
       // moment anyone would find out it changed.
       process.stderr.write(
-        `${baseUrl} answered standings.json in a shape champctl doesn't recognise. ` +
+        `${baseUrl} answered standings.json in a shape GridMom doesn't recognise. ` +
           `Run npm run recon:standings against it and send the output.\n`,
       )
     }
@@ -863,7 +863,7 @@ export async function resolveStandings(
       if (parsed === "unrecognised") {
         warned = true
         process.stderr.write(
-          `The standings on ${baseUrl}'s championship page aren't laid out the way champctl ` +
+          `The standings on ${baseUrl}'s championship page aren't laid out the way GridMom ` +
             `expects, so they weren't used.\n`,
         )
       } else if (parsed !== "absent") {
@@ -904,7 +904,7 @@ export async function resolveStandings(
   if (!computed) return undefined
 
   if (isUnscorable(computed)) {
-    process.stderr.write(`champctl can't work these standings out either: ${computed.reason}\n`)
+    process.stderr.write(`gridmom can't work these standings out either: ${computed.reason}\n`)
     return undefined
   }
   return { source: "export", classes: computed, warned }
@@ -974,12 +974,12 @@ async function serve(args: Args): Promise<number> {
   // The recordings to report from and the AC files to measure them with:
   // checked before connecting, like the guild, so a misconfigured bot fails
   // here rather than on the first report.
-  const recordings = process.env["CHAMPCTL_RECORDINGS"]
-  const acRoot = process.env["CHAMPCTL_AC_ROOT"]
+  const recordings = process.env["GRIDMOM_RECORDINGS"]
+  const acRoot = process.env["GRIDMOM_AC_ROOT"]
   if (incidentSettings && (!recordings || !acRoot)) {
     throw new UsageError(
-      "discord.incidents needs CHAMPCTL_RECORDINGS, where the race recorder writes, and " +
-        "CHAMPCTL_AC_ROOT, the copied car and track files.",
+      "discord.incidents needs GRIDMOM_RECORDINGS, where the race recorder writes, and " +
+        "GRIDMOM_AC_ROOT, the copied car and track files.",
     )
   }
   const incidentStore = incidentSettings ? await SqliteIncidentStore.open(storePath) : undefined
@@ -1048,13 +1048,13 @@ async function serve(args: Args): Promise<number> {
       userAgent: BOT_USER_AGENT,
       fetch: access.fetch(globalThis.fetch.bind(globalThis)),
     })
-    // The same held list champctl web reads, through the cache file both keep.
+    // The same held list GridMom web reads, through the cache file both keep.
     const installed = installedContent({
       baseUrl,
       userAgent: BOT_USER_AGENT,
       ...(contentCache ? { cache: contentCache } : {}),
       log: (line) => process.stderr.write(`${new Date().toISOString()} ${line}\n`),
-      // champctl web's daily read, or the bot's own, found to have changed something.
+      // GridMom web's daily read, or the bot's own, found to have changed something.
       onChange: (said) => {
         process.stderr.write(`${new Date().toISOString()} ${said}\n`)
         const channelId = profile.discord?.botLogChannelId
@@ -1073,7 +1073,7 @@ async function serve(args: Args): Promise<number> {
       },
     })
     void installed.warm()
-    // Every minute, for a newer copy champctl web read, so its changes are
+    // Every minute, for a newer copy GridMom web read, so its changes are
     // posted then rather than whenever someone next nominates. A change made
     // while the bot was down is taken at its start without a post.
     setInterval(() => installed.peek(), 60_000).unref()
@@ -1103,11 +1103,11 @@ async function serve(args: Args): Promise<number> {
         ? new IncidentRouter({
             recordings,
             acRoot,
-            ...(process.env["CHAMPCTL_AC_CONTENT"]
-              ? { acContent: process.env["CHAMPCTL_AC_CONTENT"] }
+            ...(process.env["GRIDMOM_AC_CONTENT"]
+              ? { acContent: process.env["GRIDMOM_AC_CONTENT"] }
               : {}),
-            ...(process.env["CHAMPCTL_REPLAY_URL"]
-              ? { replayUrl: process.env["CHAMPCTL_REPLAY_URL"] }
+            ...(process.env["GRIDMOM_REPLAY_URL"]
+              ? { replayUrl: process.env["GRIDMOM_REPLAY_URL"] }
               : {}),
             current: () =>
               currentChampionship({
@@ -1296,7 +1296,7 @@ async function serve(args: Args): Promise<number> {
       },
     )
     process.stderr.write(
-      `Answering /livery. Uploads go to ${storePath}; champctl-liveries --drain applies them.\n`,
+      `Answering /livery. Uploads go to ${storePath}; gridmom liveries --drain applies them.\n`,
     )
 
     if (voice) {
@@ -1422,7 +1422,7 @@ async function serve(args: Args): Promise<number> {
           if (outcome?.kind === "failed") {
             await tellAdmins(
               `${name} is over, but I couldn't post its podium: ${outcome.error}. ` +
-                `\`champctl-bot trophy ${id}\` posts it.`,
+                `\`gridmom bot trophy ${id}\` posts it.`,
             )
           }
           // Asked after every round still to come, so a skin fixed in time stops being mentioned.
@@ -1522,9 +1522,9 @@ async function connect(options: { voice?: boolean } = {}): Promise<DiscordTransp
   return GatewayTransport.login({ token, ...options })
 }
 
-/** Entry point used by both `bin/champctl-bot.js` and `npm run bot`. */
+/** Entry point used by both `gridmom bot` and `npm run bot`. */
 export async function run(argv: readonly string[]): Promise<void> {
-  await runCli({ name: "champctl-bot", usage: USAGE, main }, argv)
+  await runCli({ name: "gridmom bot", usage: USAGE, main }, argv)
 }
 
 // Run when executed directly, not when imported by a test.

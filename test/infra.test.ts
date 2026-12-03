@@ -101,10 +101,10 @@ describe("HTTP reader", () => {
   /**
    * The shape 2.4.15 actually answers with, measured against the harness.
    *
-   * Lowercase keys, and champctl reads `ID`/`Name` everywhere because that is
+   * Lowercase keys, and GridMom reads `ID`/`Name` everywhere because that is
    * what the export and the scrape fallback use. The array was cast straight
    * through, so nothing failed: the clone list in the web UI came back empty,
-   * `gridmom list` printed `?` for every row, and `champctl-archive` said
+   * `gridmom list` printed `?` for every row, and `gridmom archive` said
    * "Championship list entry had no ID field" about every championship on the
    * server. A build that has this endpoint is a build where the archive
    * silently records nothing.
@@ -355,10 +355,10 @@ describe("HTTP reader", () => {
 describe("turning a thrown thing into a sentence", () => {
   it("calls an abort a timeout, which is what it was", () => {
     // `AbortError` is what a fetch timeout throws, and its own message —
-    // "The operation was aborted" — reads like something champctl chose to do
+    // "The operation was aborted" — reads like something GridMom chose to do
     // rather than something that happened to it. The message ends up in
     // "Request to /championships failed: ...", where the difference is whether
-    // a league admin goes looking at their own network or at champctl.
+    // a league admin goes looking at their own network or at gridmom.
     const e = new Error("The operation was aborted")
     e.name = "AbortError"
     expect(asMessage(e)).toBe("timed out")
@@ -579,7 +579,7 @@ describe("profile validation", () => {
 
   it.each([
     [{ accent: "#f7a8c8", surface2: "#222" }, null],
-    [{ accnet: "#f7a8c8" }, /isn't a color champctl knows/],
+    [{ accnet: "#f7a8c8" }, /isn't a color GridMom knows/],
     [{ accent: "pink" }, /must be a hex color/],
     [{ accent: "#f7a8c8; display: none" }, /must be a hex color/],
     [["#f7a8c8"], /must be an object/],

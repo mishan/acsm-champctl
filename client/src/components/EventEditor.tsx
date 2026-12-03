@@ -26,8 +26,8 @@ import { Venue } from "./Venue"
  *
  * The weekly flow (plan §5.2): set the format the racers voted for, see exactly
  * what changes, push it. *Finalizing* is the verb for that job and stays the
- * verb — `champctl-finalize` does it from a terminal — but the noun on screen
- * is the event, so that someone checking champctl's work against Server
+ * verb — `gridmom finalize` does it from a terminal — but the noun on screen
+ * is the event, so that someone checking GridMom's work against Server
  * Manager is looking for the same word in both.
  *
  * The target is under a minute, on a phone, from a Discord poll result, which
@@ -118,7 +118,7 @@ export function EventEditor({
    * Its own request, and its own failure. A screen that could not read the
    * content index can still change a lap count, so this never blocks the
    * round: the pickers say they have nothing to offer and everything else
-   * works. `null` layouts means champctl has no layout index at all, which is
+   * works. `null` layouts means GridMom has no layout index at all, which is
    * not the same as a track having no layouts — see `NewChampionship`.
    */
   const [installed, setInstalled] = useState<{
@@ -185,7 +185,7 @@ export function EventEditor({
         const content = await api.content()
         if (live) setInstalled({ tracks: content.tracks, layouts: content.layouts })
       } catch {
-        // Quiet, and empty rather than left loading: `Picker` says "champctl
+        // Quiet, and empty rather than left loading: `Picker` says "GridMom
         // couldn't read what's installed" in the field itself, which is where
         // somebody wondering about an empty list is already looking.
         if (live) setInstalled({ tracks: [], layouts: null })
@@ -384,7 +384,7 @@ export function EventEditor({
       <p className="muted">
         {/*
           "Event" because that is what ACSM calls this object, and someone
-          checking champctl's work against the manager should be looking for
+          checking GridMom's work against the manager should be looking for
           the same word in both. The round number stays because it is how a
           league counts — round 3 of the championship — and the two are the
           same thing seen from either end.
@@ -444,7 +444,7 @@ export function EventEditor({
           items={installed?.tracks ?? []}
           loading={installed === null}
           placeholder="Search installed tracks"
-          emptyHint="champctl couldn't read the tracks installed on this manager."
+          emptyHint="GridMom couldn't read the tracks installed on this manager."
           onChange={(track) =>
             // The layout belongs to the old track, so it goes with it. Keeping
             // it would ask the server to put `indy` on Monza, which it refuses
@@ -611,7 +611,7 @@ export function EventEditor({
         </h2>
 
         {error && (
-          <Message kind="error" title="champctl refused this" body={error}>
+          <Message kind="error" title="GridMom refused this" body={error}>
             {/*
               Only when there is no plan left to push. The entry-list refusal
               lands here: the plan is already gone server-side, so the way

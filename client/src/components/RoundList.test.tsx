@@ -445,7 +445,7 @@ describe("reordering the rounds", () => {
     expect(await screen.findByText("Summer Series")).toBeTruthy()
   })
 
-  it("shows what champctl said when it refuses", async () => {
+  it("shows what GridMom said when it refuses", async () => {
     planReorderMock.mockRejectedValue(
       new ApiFailure(422, "reorder", "Round 1 has already been raced."),
     )
@@ -457,7 +457,7 @@ describe("reordering the rounds", () => {
 
   it("drops a preview refusal once the order is put back", async () => {
     // The message is about an order that no longer exists. Leaving it up says
-    // champctl refused something, under a list nobody is previewing.
+    // GridMom refused something, under a list nobody is previewing.
     planReorderMock.mockRejectedValue(
       new ApiFailure(422, "reorder", "Round 1 has already been raced."),
     )

@@ -113,7 +113,7 @@ const MIGRATIONS: Migration[] = [
         --
         -- This exists so the bot can stop making a promise nobody kept. autoApply in
         -- the profile is a claim about a *different* process: the timer lives in
-        -- champctl-liveries, which holds the credentials, and the bot only changes its
+        -- gridmom liveries, which holds the credentials, and the bot only changes its
         -- wording to match. An operator who sets the flag and never starts the watcher
         -- would otherwise have every driver told "it'll go on shortly" for ever, with
         -- nothing anywhere reporting that nothing is applying anything.
@@ -191,7 +191,7 @@ const MIGRATIONS: Migration[] = [
 /**
  * Halts and leases are found by the lowercase id, matched against the stored
  * one lowercased: ACSM reads ids case-insensitively, the CLI, the drain and
- * champctl web get theirs from different places, and a row an older champctl
+ * GridMom web get theirs from different places, and a row an older GridMom
  * wrote under another spelling, during an upgrade say, still counts. New rows
  * are written lowercase.
  */

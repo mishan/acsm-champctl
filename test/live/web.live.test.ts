@@ -2,7 +2,7 @@
  * The HTTP API, against a real ACSM.
  *
  *   npm run harness:oss -- start
- *   CHAMPCTL_LIVE_URL=... CHAMPCTL_LIVE_PASSWORD=... npm run test:live
+ *   GRIDMOM_LIVE_URL=... GRIDMOM_LIVE_PASSWORD=... npm run test:live
  *
  * The `--` is what CI uses and the form that works everywhere: npm 7 and later
  * forward a bare trailing argument too, but npm 6 silently swallows it and the
@@ -20,7 +20,7 @@
  * another's, a Set-Cookie the browser will keep but ACSM won't honour — a
  * scripted fetch answers however the script says, so none of them show up.
  *
- * The server is built the way `champctl-serve` builds it, over `inject` rather
+ * The server is built the way `gridmom serve` builds it, over `inject` rather
  * than a socket. Inject is Fastify's own request pipeline — hooks, schemas,
  * serialisation — so what is skipped is the TCP, not the server.
  */
@@ -55,7 +55,7 @@ import {
   SEED,
 } from "./harness.js"
 
-describe.skipIf(!LIVE)("the champctl API against a real ACSM", () => {
+describe.skipIf(!LIVE)("the GridMom API against a real ACSM", () => {
   let admin: AcsmSession | undefined
   let app: ReturnType<typeof buildServer> | undefined
   const created: string[] = []
@@ -105,7 +105,7 @@ describe.skipIf(!LIVE)("the champctl API against a real ACSM", () => {
    * A logged-in browser, as a cookie header, from its own `/api/login`.
    *
    * Goes through the endpoint rather than being fabricated, because what this
-   * file is here to test starts with champctl forwarding real credentials to a
+   * file is here to test starts with GridMom forwarding real credentials to a
    * real manager and holding what comes back.
    */
   const freshLogin = async (): Promise<string> => {
@@ -276,7 +276,7 @@ describe.skipIf(!LIVE)("the champctl API against a real ACSM", () => {
 
     it("refuses credentials the manager rejects, without inventing a session", async () => {
       // ACSM answers a wrong password by re-rendering the login page with a
-      // 200, not a 401. A live check is the only way to know champctl still
+      // 200, not a 401. A live check is the only way to know GridMom still
       // reads that as failure — the day it stops, every wrong password becomes
       // a working login.
       //
@@ -371,7 +371,7 @@ describe.skipIf(!LIVE)("the champctl API against a real ACSM", () => {
       })
       await pushed(plan.planId, cookie)
 
-      // Read back out of ACSM rather than trusting the response. What champctl
+      // Read back out of ACSM rather than trusting the response. What GridMom
       // reports and what the manager stored are two different claims, and only
       // the second one is a finalized round.
       const format = readFormat(events(await exported(id))[0]!)
@@ -530,7 +530,7 @@ describe.skipIf(!LIVE)("the champctl API against a real ACSM", () => {
 
       const plan = await planNewChampionship(cookie, {
         sourceId: source,
-        name: "champctl live preview",
+        name: "GridMom live preview",
         tracks: [{ track: "spa" }, { track: "monza" }],
       })
       expect(plan.rounds.map((r) => r.track)).toEqual(["spa", "monza"])
@@ -554,18 +554,18 @@ describe.skipIf(!LIVE)("the champctl API against a real ACSM", () => {
 
       const plan = await planNewChampionship(cookie, {
         sourceId: source,
-        name: "champctl live create",
+        name: "GridMom live create",
         tracks: [{ track: "spa" }, { track: "monza" }, { track: "suzuka" }],
       })
       const made = await createOk(plan.planId, cookie)
-      expect(made.name).toBe("champctl live create")
+      expect(made.name).toBe("GridMom live create")
       expect(made.rounds).toBe(3)
 
       // Read it back out of ACSM rather than trusting the response. What
-      // champctl reports and what the manager stored are two claims, and only
+      // GridMom reports and what the manager stored are two claims, and only
       // the second is a championship anyone can race.
       const champ = await exported(made.championshipId)
-      expect(champ.Name).toBe("champctl live create")
+      expect(champ.Name).toBe("GridMom live create")
       const tracks = events(champ).map((e) => e.RaceSetup?.Track)
       expect(tracks).toEqual(["spa", "monza", "suzuka"])
     })
@@ -580,7 +580,7 @@ describe.skipIf(!LIVE)("the champctl API against a real ACSM", () => {
       const cookie = await loggedIn()
       const plan = await planNewChampionship(cookie, {
         sourceId: source,
-        name: "champctl live as reviewed",
+        name: "GridMom live as reviewed",
         tracks: [{ track: "spa" }, { track: "brands_hatch", layout: "indy" }],
       })
 
@@ -619,7 +619,7 @@ describe.skipIf(!LIVE)("the champctl API against a real ACSM", () => {
 
       const plan = await planNewChampionship(cookie, {
         sourceId: source,
-        name: "champctl live fresh ids",
+        name: "GridMom live fresh ids",
         tracks: [{ track: "spa" }],
       })
       const made = await createOk(plan.planId, cookie)
@@ -640,7 +640,7 @@ describe.skipIf(!LIVE)("the champctl API against a real ACSM", () => {
 
       const plan = await planNewChampionship(cookie, {
         sourceId: source,
-        name: "champctl live inherited",
+        name: "GridMom live inherited",
         tracks: [{ track: "spa" }],
       })
       const made = await createOk(plan.planId, cookie)
@@ -655,7 +655,7 @@ describe.skipIf(!LIVE)("the champctl API against a real ACSM", () => {
       const cookie = await loggedIn()
       const plan = await planNewChampionship(cookie, {
         sourceId: source,
-        name: "champctl live once",
+        name: "GridMom live once",
         tracks: [{ track: "spa" }],
       })
 
@@ -674,7 +674,7 @@ describe.skipIf(!LIVE)("the champctl API against a real ACSM", () => {
       const theirs = await freshLogin()
       const plan = await planNewChampionship(mine, {
         sourceId: source,
-        name: "champctl live ownership",
+        name: "GridMom live ownership",
         tracks: [{ track: "spa" }],
       })
 

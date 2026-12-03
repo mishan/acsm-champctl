@@ -116,7 +116,7 @@ export function validateProfile(v: unknown, source = "<inline>"): LeagueProfile 
       const c = car as Record<string, unknown>
       for (const key of Object.keys(c)) {
         if (!["name", "model", "guid", "skin"].includes(key))
-          bad(`${at}.${key}\` isn't a setting champctl knows`)
+          bad(`${at}.${key}\` isn't a setting GridMom knows`)
       }
       for (const key of ["name", "model"] as const) {
         // Compared exactly against ACSM's, so a stray space would warn forever.
@@ -146,7 +146,7 @@ export function validateProfile(v: unknown, source = "<inline>"): LeagueProfile 
       bad("`incidentThresholds` must be an object")
     for (const [key, value] of Object.entries(thresholds as Record<string, unknown>)) {
       if (!["overlapM", "moveM", "holdM", "lookbackS"].includes(key)) {
-        bad(`\`incidentThresholds.${key}\` isn't a threshold champctl knows`)
+        bad(`\`incidentThresholds.${key}\` isn't a threshold GridMom knows`)
       }
       if (typeof value !== "number" || !(value > 0))
         bad(`\`incidentThresholds.${key}\` must be a positive number`)
@@ -182,7 +182,7 @@ export function validateProfile(v: unknown, source = "<inline>"): LeagueProfile 
     const lc = lapCount as Record<string, unknown>
     for (const key of Object.keys(lc)) {
       if (!["raceMinutes", "proposeAt", "approverRoleId"].includes(key)) {
-        bad(`\`lapCount.${key}\` isn't a setting champctl knows`)
+        bad(`\`lapCount.${key}\` isn't a setting GridMom knows`)
       }
     }
     const minutes = lc["raceMinutes"]
@@ -211,7 +211,7 @@ export function validateProfile(v: unknown, source = "<inline>"): LeagueProfile 
     }
     for (const [key, value] of Object.entries(theme as Record<string, unknown>)) {
       if (!(THEME_COLORS as readonly string[]).includes(key)) {
-        bad(`\`theme.${key}\` isn't a color champctl knows. Known: ${THEME_COLORS.join(", ")}`)
+        bad(`\`theme.${key}\` isn't a color GridMom knows. Known: ${THEME_COLORS.join(", ")}`)
       }
       if (typeof value !== "string" || !/^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(value)) {
         bad(`\`theme.${key}\` must be a hex color, like "#4c8dff"`)

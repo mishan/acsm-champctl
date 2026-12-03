@@ -50,7 +50,7 @@ export const INCIDENT_MIGRATIONS: Migration[] = [
 ]
 
 /**
- * A component of their own, so the version an older champctl checks for
+ * A component of their own, so the version an older GridMom checks for
  * `incidents` doesn't move: rolling back leaves this table unread, not the
  * database refused.
  */

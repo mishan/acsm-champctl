@@ -1,7 +1,7 @@
 /**
- * What this ACSM is, and which of its differences champctl has to care about.
+ * What this ACSM is, and which of its differences GridMom has to care about.
  *
- * champctl talks to two families of Server Manager: the public 1.7.x builds
+ * GridMom talks to two families of Server Manager: the public 1.7.x builds
  * most leagues run, and the 2.4.x premium builds BATL runs. They differ in ways
  * that are invisible until a write goes wrong, so this module names them in one
  * place instead of leaving version checks scattered through the call sites.
@@ -9,7 +9,7 @@
  * **Detect structurally where you can; use the version only where you can't.**
  * That is the whole design rule here, and it is not fastidiousness. A version
  * check is a claim about every build that will ever exist, and it fails silently
- * on the next one — champctl already had "1.7.9 does X" comments that turned out
+ * on the next one — GridMom already had "1.7.9 does X" comments that turned out
  * to be wrong about 2.4.5. Where the answer is in front of us, we read it:
  *
  * - **Import mechanism.** Read off the page. 1.7.9 renders a `<textarea
@@ -44,7 +44,7 @@ export interface AcsmDialect {
    * 404 for the whole `/intro` tree.
    *
    * Version-keyed because the alternative is a request that 404s on half the
-   * builds champctl supports, on every provisioning run, to learn something the
+   * builds GridMom supports, on every provisioning run, to learn something the
    * version already says.
    */
   hasIntroWizard: boolean

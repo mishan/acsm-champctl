@@ -8,7 +8,7 @@ interface MessageProps {
 /**
  * One box for everything that went wrong or finished.
  *
- * `body` is always a sentence champctl wrote — an ACSM refusal, a gridmom
+ * `body` is always a sentence GridMom wrote — an ACSM refusal, a gridmom
  * finding, an engine's explanation of what it declined to do. It is rendered
  * as-is rather than summarised, because those sentences already name the thing
  * and say what happens next, and a UI that rewrites them into "Something went

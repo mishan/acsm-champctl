@@ -5,13 +5,13 @@
  * The same file the responses live in, in a table that does not expire — see
  * `kept` in `acsm/cache.ts`. Sharing the database means sharing what it already
  * gets right: a directory created `0700`, the file `0600`, WAL so a read isn't
- * blocked by a write, and one handle opened and closed on champctl's existing
+ * blocked by a write, and one handle opened and closed on GridMom's existing
  * startup and shutdown paths. A JSON file beside it would have been a second
  * thing to create, chmod, write atomically and clean up.
  *
- * Keyed by base URL, so pointing champctl at a different manager does not hand
+ * Keyed by base URL, so pointing GridMom at a different manager does not hand
  * it the last one's car list — the folder names belong to the manager, not to
- * champctl.
+ * gridmom.
  *
  * Every failure here is swallowed by `ContentCache`. Losing this costs a slow
  * start; failing a request over it would cost a screen.
@@ -50,7 +50,7 @@ export function contentStore(store: KeptStore, baseUrl: string): ContentStore {
 
       const parsed: unknown = JSON.parse(row.body)
       // Shape-checked rather than trusted, down to the items. This row is
-      // written by a previous version of champctl as much as by this one, and
+      // written by a previous version of GridMom as much as by this one, and
       // an older one stored bare folder names — so `["spa"]` is a plausible
       // thing to find here, and it type-checks as an array. It would reach the
       // screen as a list of items with no `id` and no `name`, which is a

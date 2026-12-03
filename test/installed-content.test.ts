@@ -106,7 +106,7 @@ describe("an operator's refresh", () => {
     await c.get()
     expect(await refreshContent(c)).toBe("Server Manager's cars changed: added Car 2.")
     expect(await refreshContent(c)).toBe(
-      "Nothing changed: Server Manager has the 3 cars and 2 tracks champctl had.",
+      "Nothing changed: Server Manager has the 3 cars and 2 tracks GridMom had.",
     )
   })
 

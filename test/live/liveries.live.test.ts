@@ -109,7 +109,7 @@ describe.skipIf(!LIVE)("livery saves against a real ACSM", () => {
           {
             carModel: CAR,
             driverName: driver,
-            skinFolder: "champctl_live_skin",
+            skinFolder: "gridmom_live_skin",
             files: [{ name: "ui_skin.json", bytes: new TextEncoder().encode("{}") }],
             totalBytes: 2,
           },
@@ -126,9 +126,7 @@ describe.skipIf(!LIVE)("livery saves against a real ACSM", () => {
         byGuid(before, (c, i) => [c.Name, c.GUID, i, 0]),
       )
       expect(after.SpectatorCars).toHaveLength(spectators)
-      expect(championshipDrift(before, after, new Map([[driver, "champctl_live_skin"]]))).toEqual(
-        [],
-      )
+      expect(championshipDrift(before, after, new Map([[driver, "gridmom_live_skin"]]))).toEqual([])
     },
   )
 

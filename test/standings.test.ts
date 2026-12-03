@@ -250,7 +250,7 @@ describe("what the export cannot be scored for", () => {
     expect(reasonFor(scorable({ Events: [practiceOpen] }))).toMatch(/No round has been raced/)
   })
 
-  it("names what champctl would need, so the refusal is a to-do and not a shrug", () => {
+  it("names what GridMom would need, so the refusal is a to-do and not a shrug", () => {
     expect(reasonFor(scorable({ IgnoreXWorstEvents: 2 }))).toMatch(/never measured/)
   })
 
@@ -276,7 +276,7 @@ describe("what the export cannot be scored for", () => {
     // like it, "nobody has scored yet" and exit 0 about a season already raced.
     const finished = raceEvent({ CompletedTime: "2026-08-05T20:30:00-07:00", Sessions: {} })
     expect(reasonFor(scorable({ Events: [racedRound(["ada"]), finished] }))).toMatch(
-      /round 2 finished, but champctl can't find its race results/,
+      /round 2 finished, but GridMom can't find its race results/,
     )
   })
 
@@ -305,7 +305,7 @@ describe("parsing whatever standings.json answers with", () => {
 
   it("reads lowercase keys, because the listing endpoint already taught us that", () => {
     // 2.4.15 answers /api/championships/list.json in lowercase where the export
-    // uses ID and Name, and champctl read only the capitalised spelling — every
+    // uses ID and Name, and GridMom read only the capitalised spelling — every
     // entry silently lost its id. Assuming one casing for a response nobody has
     // measured would be repeating that on purpose.
     const parsed = parseStandings({
@@ -413,7 +413,7 @@ describe("parsing whatever standings.json answers with", () => {
 
   it("keeps a class nobody has scored in, which is not the same as not understanding it", () => {
     // Week one of every season. An empty rows array is an answer; a missing one
-    // is a shape champctl has misread, and the two must not look alike.
+    // is a shape GridMom has misread, and the two must not look alike.
     //
     // This one passes against the old code too — it is not the regression test
     // for that bug, it is the fence around the fix. Refusing every empty class
@@ -462,25 +462,25 @@ describe("the cross-check between the two sources", () => {
       { name: "RSS", rows: [{ position: 1, driver: "ada", points: 40 }] },
     ]
     expect(compareStandings(acsm, mine)).toEqual([
-      "ada: ACSM says 43 points, champctl worked out 40",
+      "ada: ACSM says 43 points, GridMom worked out 40",
     ])
   })
 
   it("compares the one class on each side even when the names differ", () => {
     // The endpoint's flat shape carries no class name; the export takes one from
     // Classes[].Name. Matching on name alone reported this 43-versus-30 as
-    // "champctl worked out no standings for the unnamed class" and compared not
+    // "GridMom worked out no standings for the unnamed class" and compared not
     // a single point — the cross-check quietly doing nothing.
     expect(
       compareStandings(
         [{ name: "", rows: [{ position: 1, driver: "ada", points: 43 }] }],
         [{ name: "RSS", rows: [{ position: 1, driver: "ada", points: 30 }] }],
       ),
-    ).toEqual(["ada: ACSM says 43 points, champctl worked out 30"])
+    ).toEqual(["ada: ACSM says 43 points, GridMom worked out 30"])
   })
 
-  it("notices a driver champctl scored that ACSM has never heard of", () => {
-    // The direction that catches champctl over-scoring — a disqualification it
+  it("notices a driver GridMom scored that ACSM has never heard of", () => {
+    // The direction that catches GridMom over-scoring — a disqualification it
     // handled differently, or an entrant ACSM doesn't count. Walking only ACSM's
     // rows reported this as agreement.
     expect(
@@ -496,12 +496,12 @@ describe("the cross-check between the two sources", () => {
           },
         ],
       ),
-    ).toEqual(["bo is in champctl's standings and not in ACSM's"])
+    ).toEqual(["bo is in GridMom's standings and not in ACSM's"])
   })
 
-  it("notices a driver champctl missed entirely", () => {
+  it("notices a driver GridMom missed entirely", () => {
     expect(compareStandings(acsm, [{ name: "RSS", rows: [] }])).toEqual([
-      "ada is in ACSM's standings and not in champctl's",
+      "ada is in ACSM's standings and not in GridMom's",
     ])
   })
 })
@@ -666,7 +666,7 @@ describe("where standings come from", () => {
   })
 
   it("falls back to the export when the endpoint answers in a shape it can't read", async () => {
-    // The rows are under a key champctl has never seen. This used to parse as a
+    // The rows are under a key GridMom has never seen. This used to parse as a
     // success holding one empty class, so the endpoint "won", nothing was
     // warned about and the export was never consulted.
     const unrecognised = async (): Promise<unknown> => ({
@@ -677,7 +677,7 @@ describe("where standings come from", () => {
 
     expect(out?.source).toBe("export")
     expect(out?.classes[0]?.rows).toHaveLength(3)
-    expect(captured).toContain("shape champctl doesn't recognise")
+    expect(captured).toContain("shape GridMom doesn't recognise")
   })
 
   /**
@@ -724,7 +724,7 @@ describe("where standings come from", () => {
 
     expect(out?.source).toBe("export")
     expect(out?.warned).toBe(true)
-    expect(captured).toContain("aren't laid out the way champctl expects")
+    expect(captured).toContain("aren't laid out the way GridMom expects")
   })
 
   it("says the cross-check couldn't run rather than staying quiet", async () => {
@@ -802,7 +802,7 @@ describe("the standings message", () => {
     })),
   })
 
-  it("says where the numbers came from when champctl worked them out", () => {
+  it("says where the numbers came from when GridMom worked them out", () => {
     const [msg] = standingsMessage("August 2026", { source: "export", classes: [big(3)] })
     expect(msg).toContain("Worked out from the championship export")
   })

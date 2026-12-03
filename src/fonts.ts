@@ -1,5 +1,5 @@
 /**
- * The fonts champctl draws with, for the trophy images and the incident videos.
+ * The fonts GridMom draws with, for the trophy images and the incident videos.
  */
 
 import { createRequire } from "node:module"

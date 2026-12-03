@@ -1,4 +1,4 @@
-# acsm-champctl — Design & Plan
+# gridmom — Design & Plan
 
 Working name. Championship creation, validation and stats for Assetto Corsa
 Server Manager. Built for BATL, intended to be publicly usable by any league.
@@ -74,7 +74,7 @@ Public Access is enabled on `ac.batlracing.com`, so these need no credentials:
   endpoint, so it could not enumerate a single championship on the server it
   was built for. On the premium 2.4.15 harness it *does* answer, 200 with
   `{"championships":[…]}` — and with **lowercase keys**, `id` and `name`,
-  where the export and the HTML scrape both use `ID` and `Name`. champctl read
+  where the export and the HTML scrape both use `ID` and `Name`. GridMom read
   only the capitalised spelling, so on a build that has this endpoint every
   entry lost its id: the web UI's clone list was empty, `gridmom list` printed
   `?` per row, and the archive reported "no ID field" for the whole server.
@@ -319,12 +319,12 @@ locked* practice list, both fed by the sign-up form:
 | 2 | Partially locked — defined GUIDs hold their slot, anyone takes a free one | `PracticeEntryListType` |
 
 **Both are championship-level fields, not `RaceSetup` ones.** Measured on a real
-2.4.5 export of a championship champctl created: five events, 129 `RaceSetup`
+2.4.5 export of a championship GridMom created: five events, 129 `RaceSetup`
 keys each, neither field on any of them, and exactly one of each on the
 championship object. Go marshals every struct field, so absent from `RaceSetup`
 means not on that struct rather than merely unset.
 
-champctl had them on `RaceSetup` everywhere — the type, BATL's
+GridMom had them on `RaceSetup` everywhere — the type, BATL's
 `baseline.raceSetup`, the emitter, and `signup.no-slot`, which gated on
 `ev.RaceSetup.EntryListType` and therefore never fired on any real
 championship. Nothing errored: ACSM dropped the keys the emitter put in the
@@ -436,7 +436,7 @@ Someone approves a driver in ACSM while the tool has an edit screen open, the
 tool saves, and the new entrant vanishes with no error anywhere. Mitigation:
 re-fetch the form immediately before POST and compare its entry list against the
 one fetched when the screen opened. If it changed, refuse the write and reload.
-This is the most likely way champctl could destroy data while appearing to work.
+This is the most likely way GridMom could destroy data while appearing to work.
 
 **Privacy note.** Sign-up responses are not in the public export. The OSS
 handler (`ChampionshipsHandler.export`) blanks `SignUpForm.Responses` for anything
@@ -452,7 +452,7 @@ New recon item: capture the approve/reject POST.
 
 ### 5.4 Import test
 
-`champctl-import-test-2027.json` is a first cut at the emitter: BATL's export
+`gridmom-import-test-2027.json` is a first cut at the emitter: BATL's export
 as template, fresh UUIDs throughout, two events dated March 2027, four anonymous
 placeholder entrants at pit boxes 0–3, `MaxClients` 4. Discord, ACSR, the
 sign-up form and the spectator car are all disabled so nothing can reach the
@@ -601,7 +601,7 @@ The two layout checks need the layout index, which costs a login (§3.4), so
 they skip when nobody could read it. WARN rather than ERROR because a round in
 this state still runs — BATL completed a practice session on one — but it runs
 somewhere nobody chose, and ACSM shows no track image for it. Both shapes were
-produced by champctl itself: the unset one by a clone made before the create
+produced by GridMom itself: the unset one by a clone made before the create
 screen asked for a layout, the unknown one by every event save made before
 `acsm/event-form.ts` (see `docs/acsm-write-path.md` §15). The repair is on the
 round screen, which is where the warning appears.
@@ -798,12 +798,12 @@ interfaces from day one so that's a config change, not a rewrite.
   2 is partially locked, and both live on the championship rather than on
   `RaceSetup`. See §4.4.
 - ~~Why `PracticeEntryListType` came back as 1 having been sent as 2 (§5.4)~~ —
-  answered, and it was never a rewrite. champctl was writing both fields onto
+  answered, and it was never a rewrite. GridMom was writing both fields onto
   every event's `RaceSetup`, where ACSM has no such field, and sending
   *nothing* at championship level. Measured on 2.4.15: the recon seeds carry
   `EntryListType: 1` and `PracticeEntryListType: 2` on `RaceSetup` and nothing
   at the top, and come back with championship-level `1` and `1`. So ACSM's
-  default for an absent value is 1, and "sent 2, got 1" was champctl reading
+  default for an absent value is 1, and "sent 2, got 1" was GridMom reading
   its own misplaced field back out of the wrong object.
 
   What that does *not* settle is whether a championship-level `2`, now that the

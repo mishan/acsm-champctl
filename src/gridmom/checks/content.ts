@@ -113,7 +113,7 @@ export const skinMissing: Check = {
  * - **Nothing set** on a track that has layouts. What the create screen
  *   produced before it asked for one, since a clone of a template inherits
  *   `TrackLayout: ""`.
- * - **Set to something this track doesn't have.** What every champctl event
+ * - **Set to something this track doesn't have.** What every GridMom event
  *   save wrote before `acsm/event-form.ts` — a layout belonging to whichever
  *   track sorts first on the server. See `docs/acsm-write-path.md` §15.
  *
@@ -153,7 +153,7 @@ export const trackLayoutUnusable: Check = {
           "content.track-layout-unknown",
           `${label} is set to the ${layout} layout, and this server offers no layouts for ` +
             `${track} — a single-layout track is stored with none set. Most likely a save wrote ` +
-            `it: champctl did that to every event it touched before it learned to read this field.`,
+            `it: GridMom did that to every event it touched before it learned to read this field.`,
           loc,
           { track, layout, available },
         )
@@ -178,7 +178,7 @@ export const trackLayoutUnusable: Check = {
         "WARN",
         "content.track-layout-unknown",
         `${label} is set to the ${layout} layout, which isn't one ${track} has — its layouts are ` +
-          `${humanList(available)}. Most likely a save wrote it: champctl did that to every event ` +
+          `${humanList(available)}. Most likely a save wrote it: GridMom did that to every event ` +
           `it touched before it learned to read this field.`,
         loc,
         { track, layout, available },

@@ -79,7 +79,7 @@ export class AcsmError extends Error {
 }
 
 /**
- * ACSM answered, with a page where champctl asked for data.
+ * ACSM answered, with a page where GridMom asked for data.
  *
  * Its own type because it has no status to go on — the redirect was followed
  * and the page came back 200 — and without one the web layer read it as the
@@ -138,7 +138,7 @@ export class HttpAcsmReader implements AcsmReader {
     this.#limiter =
       options.rateLimit === false ? undefined : new RateLimiter(options.rateLimit ?? {})
     this.#timeoutMs = options.timeoutMs ?? 30_000
-    this.#userAgent = options.userAgent ?? "acsm-champctl/0.1 (gridmom)"
+    this.#userAgent = options.userAgent ?? "gridmom/0.1 (gridmom)"
     this.#cache = options.cache
   }
 
@@ -148,7 +148,7 @@ export class HttpAcsmReader implements AcsmReader {
    * `/api/championships/list.json` is the documented endpoint (plan §3.1) and
    * it is not on every build: 404 on 2.4.5 and on ac.batlracing.com, logged out
    * or in, while `/api/results/list.json` beside it answers 200. Since that is
-   * the endpoint `champctl-archive` walks, the archive could not enumerate a
+   * the endpoint `gridmom archive` walks, the archive could not enumerate a
    * single championship on the version BATL runs, and nothing noticed because
    * no test had ever run a CLI against a real manager.
    *
@@ -220,10 +220,10 @@ export class HttpAcsmReader implements AcsmReader {
    *
    * Not cached, for the same reason the championships scrape isn't: the
    * response cache holds decoded JSON and these are HTML. That makes this the
-   * most expensive read champctl has — `/cars` pages at fifty, so a stock
+   * most expensive read GridMom has — `/cars` pages at fifty, so a stock
    * install is four requests plus `/tracks` — against a limiter that allows
    * five per twenty seconds. Whoever calls it repeatedly has to hold onto the
-   * answer; `champctl-serve` does, in `contentCache`.
+   * answer; `gridmom serve` does, in `contentCache`.
    */
   async listContent(): Promise<InstalledContent> {
     return readInstalledContent(async (path) => (await this.#request(path)).toString("utf8"))
@@ -389,11 +389,11 @@ function assertJson(bytes: Buffer, path: string, url: string): unknown {
  *
  * `/api/championships/list.json` on 2.4.15 answers with lowercase JSON keys —
  * `{"championships":[{"name":"…","id":"…","progress":0,…}]}` — and the rest of
- * champctl reads `ID` and `Name`, because that is what the championship export
+ * GridMom reads `ID` and `Name`, because that is what the championship export
  * and the scrape fallback use. Casting the array through
  * `as ChampionshipSummary[]` made that a silent miss rather than a type error:
  * every entry had `ID` undefined, so the web UI's clone list came back empty,
- * `gridmom list` printed `?` per row, and `champctl-archive` reported
+ * `gridmom list` printed `?` per row, and `gridmom archive` reported
  * "Championship list entry had no ID field" for the entire server while
  * exiting on its ordinary failure path.
  *
@@ -436,7 +436,7 @@ function firstString(...values: readonly unknown[]): string | undefined {
  * An error as a sentence, naming an abort as what it actually was.
  *
  * `AbortError` is what a fetch timeout throws, and "The operation was aborted"
- * reads like something champctl chose to do. Exported because the archive had
+ * reads like something GridMom chose to do. Exported because the archive had
  * its own copy without the abort case, so the one place most likely to time out
  * — a nightly run over every championship — was the one reporting it worst.
  */

@@ -127,10 +127,10 @@ export type TrackLayouts = Record<string, string[]>
  * ACSM stores for such a track is `TrackLayout: ""`.
  *
  * **`undefined` when the page carries no such select at all**, which is a
- * different thing from a select offering nothing: the first says champctl is
+ * different thing from a select offering nothing: the first says GridMom is
  * reading a build it does not understand, the second says this server's tracks
  * happen to have one layout each. Collapsing both into `{}` is what let a
- * screen show "one layout" beside every track on a manager where champctl had
+ * screen show "one layout" beside every track on a manager where GridMom had
  * simply failed to find the list.
  */
 const NO_LAYOUT = "<default>"
@@ -145,7 +145,7 @@ export function layoutsFrom(html: string): Record<string, string[]> | undefined 
   select.find("option").each((_, el) => {
     // The value, not the label: 2.4.15 labels the option with the layout's
     // folder name, but a build that labelled it "Indy Circuit" would still
-    // have to submit the folder name, and that is the half champctl stores.
+    // have to submit the folder name, and that is the half GridMom stores.
     //
     // Three segments, not two. The option for the layout the event is on
     // carries a marker — `ks_highlands:layout_short:current` — so splitting on

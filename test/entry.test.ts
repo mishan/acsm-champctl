@@ -257,7 +257,7 @@ describe("RaceSetup.Cars", () => {
    * same van reported once per round, on every championship, for ever.
    *
    * The trade is deliberate: a league that names a model here is saying "this
-   * is ours, stop telling me about it", so champctl stops, including in the
+   * is ours, stop telling me about it", so GridMom stops, including in the
    * case §5.5 was about. Any *other* stray model is still caught.
    */
   it("forgives an excluded model however the spectator car is set", () => {
@@ -388,8 +388,8 @@ describe("cross-list comparison", () => {
     const f = run(c).findings.find((x) => x.code === "entry.event-differs-from-class")
     expect(f?.severity).toBe("WARN")
     expect(f?.message).toContain("bob")
-    // And what to do about it, because champctl cannot: `postForm` strips
-    // `EntryList.OverwriteAllEvents`, so no champctl save ever propagates the
+    // And what to do about it, because GridMom cannot: `postForm` strips
+    // `EntryList.OverwriteAllEvents`, so no GridMom save ever propagates the
     // class list to an event.
     expect(f?.message).toContain("Server Manager")
   })

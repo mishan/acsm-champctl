@@ -1,5 +1,5 @@
 /**
- * `champctl-mcp`: champctl's reading side as an MCP server over stdin and
+ * `gridmom mcp`: GridMom's reading side as an MCP server over stdin and
  * stdout, for Claude Code, Claude Desktop or any MCP client. It holds no ACSM
  * login, so nothing a model asks of it can change a championship.
  */
@@ -13,31 +13,31 @@ import { SqliteClaimStore } from "../liveries/claims.js"
 import { SqliteSubmissionQueue } from "../liveries/queue.js"
 import { SqliteLiveryStore } from "../liveries/store.js"
 import { serveTools } from "../mcp/server.js"
-import { type ChampctlToolOptions, championshipTools, storeTools } from "../mcp/tools.js"
+import { type GridmomToolOptions, championshipTools, storeTools } from "../mcp/tools.js"
 import { loadProfile } from "../profile/load.js"
 import { recordingTools } from "../spectator/mcp.js"
 import { defaultStorePath } from "../sqlite.js"
 import { defaultProfile, loadPits, runCli, UsageError } from "./args.js"
 
-const USAGE = `Usage: champctl-mcp [options]
+const USAGE = `Usage: gridmom mcp [options]
 
-Serves champctl to an MCP client over stdin and stdout: championships,
+Serves GridMom to an MCP client over stdin and stdout: championships,
 standings, GridMom's checks, liveries, incident reports, and the race
 recordings. Read-only: it holds no ACSM login.
 
 Options:
-  --profile <id|path>   league profile (default: $CHAMPCTL_PROFILE, else batl)
+  --profile <id|path>   league profile (default: $GRIDMOM_PROFILE, else batl)
   --base-url <url>      the league's Server Manager (default: the profile's)
-  --pits <file>         track pit table (default: $CHAMPCTL_PITS, else none)
+  --pits <file>         track pit table (default: $GRIDMOM_PITS, else none)
   --store <file>        the bot's store, for claims, liveries and incident
-                        reports (default: $CHAMPCTL_STORE, else
+                        reports (default: $GRIDMOM_STORE, else
                         data/liveries/liveries.db); left out if it isn't there
-  --recordings <dir>    the race recorder's folder (default: $CHAMPCTL_RECORDINGS)
+  --recordings <dir>    the race recorder's folder (default: $GRIDMOM_RECORDINGS)
   --ac-root <dir>       copied car and track files, for measuring incidents
-                        (default: $CHAMPCTL_AC_ROOT)
+                        (default: $GRIDMOM_AC_ROOT)
 
-In Claude Code, on the host that runs champctl's containers:
-  claude mcp add champctl -- docker compose -f <deploy>/compose.yml run --rm -T mcp
+In Claude Code, on the host that runs GridMom's containers:
+  claude mcp add GridMom -- docker compose -f <deploy>/compose.yml run --rm -T mcp
 `
 
 export async function main(argv: readonly string[]): Promise<number> {
@@ -65,9 +65,9 @@ export async function main(argv: readonly string[]): Promise<number> {
   const baseUrl = flags.get("--base-url") ?? profile.acsmBaseUrl
   if (!baseUrl) throw new UsageError("No ACSM base URL; set one in the profile or pass --base-url.")
   const stores = openStores(flags.get("--store") ?? defaultStorePath())
-  const recordings = flags.get("--recordings") ?? process.env["CHAMPCTL_RECORDINGS"]
-  const acRoot = flags.get("--ac-root") ?? process.env["CHAMPCTL_AC_ROOT"]
-  const acContent = process.env["CHAMPCTL_AC_CONTENT"]
+  const recordings = flags.get("--recordings") ?? process.env["GRIDMOM_RECORDINGS"]
+  const acRoot = flags.get("--ac-root") ?? process.env["GRIDMOM_AC_ROOT"]
+  const acContent = process.env["GRIDMOM_AC_CONTENT"]
   const options = {
     reader: new HttpAcsmReader({ baseUrl }),
     profile,
@@ -76,10 +76,10 @@ export async function main(argv: readonly string[]): Promise<number> {
   }
   try {
     await serveTools({
-      name: "champctl",
+      name: "gridmom",
       version: "0.1.0",
       instructions:
-        "A sim racing league's championships on Assetto Server Manager, and what champctl knows about them. Start with list_championships. Everything here is read-only. " +
+        "A sim racing league's championships on Assetto Server Manager, and what GridMom knows about them. Start with list_championships. Everything here is read-only. " +
         (recordings && acRoot
           ? "Recorded sessions: list_sessions, then list_incidents and get_incident; a suggested call is the rules engine's, a decision is a human steward's."
           : ""),
@@ -101,7 +101,7 @@ export async function main(argv: readonly string[]): Promise<number> {
  * The bot's store, read-only, or nothing: without it the store's tools are
  * left out and the rest still serve, which is better than no server at all.
  */
-export function openStores(path: string): ChampctlToolOptions["stores"] {
+export function openStores(path: string): GridmomToolOptions["stores"] {
   if (!existsSync(path)) return undefined
   const opened: { close(): void }[] = []
   const open = <T extends { close(): void }>(s: T): T => {
@@ -118,14 +118,14 @@ export function openStores(path: string): ChampctlToolOptions["stores"] {
   } catch (e) {
     for (const s of opened) s.close()
     process.stderr.write(
-      `champctl-mcp: serving without the store's tools: ${e instanceof Error ? e.message : String(e)}\n`,
+      `gridmom mcp: serving without the store's tools: ${e instanceof Error ? e.message : String(e)}\n`,
     )
     return undefined
   }
 }
 
 export async function run(argv: readonly string[]): Promise<void> {
-  await runCli({ name: "champctl-mcp", usage: USAGE, main }, argv)
+  await runCli({ name: "gridmom mcp", usage: USAGE, main }, argv)
 }
 
 // Run when executed directly, not when imported by a test.

@@ -26,7 +26,7 @@ const record = [
   "/rec",
 ]
 
-describe("champctl-spectator parseArgs", () => {
+describe("gridmom spectator parseArgs", () => {
   it("reads a record command, plugin feed included", () => {
     expect(
       parseArgs([...record, "--plugin-listen", "12001", "--plugin-server", "127.0.0.1:12000"]),
@@ -110,7 +110,7 @@ describe("champctl-spectator parseArgs", () => {
     ],
     [
       "a replays address that isn't one",
-      [...record, "--replay-url", "champctl.example/replays"],
+      [...record, "--replay-url", "gridmom.example/replays"],
       /replays page/,
     ],
     ["an option it doesn't know", [...record, "--pasword", "x"], /Unknown option --pasword/],
@@ -120,7 +120,7 @@ describe("champctl-spectator parseArgs", () => {
   })
 })
 
-describe("champctl-spectator record", () => {
+describe("gridmom spectator record", () => {
   it("exits once stopped, though the race control feed never answers its close", async () => {
     // As ACSM behind Cloudflare didn't: the recorder had finished and the
     // process stayed up.
@@ -152,7 +152,7 @@ describe("champctl-spectator record", () => {
   }, 20_000)
 })
 
-describe("champctl-spectator incidents", () => {
+describe("gridmom spectator incidents", () => {
   it("times each from the session's start, as --from and --to take them", async () => {
     // The recorder came up an hour before the race.
     const dir = await mkdtemp(join(tmpdir(), "incidents-cli-"))
@@ -222,7 +222,7 @@ describe("replayWebhook", () => {
   })
 })
 
-describe("champctl-spectator's own imports", () => {
+describe("gridmom spectator's own imports", () => {
   it("loads the native drawing library only for the commands that draw", () => {
     // A recorder on a box without a prebuilt canvas binary would fail to
     // start. Static imports only: an awaited import loads when it runs.

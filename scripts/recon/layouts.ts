@@ -2,7 +2,7 @@
 /**
  * Where do a track's layouts come from? (plan §3.4, recon item 6.)
  *
- * champctl needs this to offer layouts once a track is picked, and the obvious
+ * GridMom needs this to offer layouts once a track is picked, and the obvious
  * places do not have it — measured on a 2.4.15 harness:
  *
  * - `/tracks` lists tracks and no layouts.
@@ -14,7 +14,7 @@
  *   carrying every track's layouts as `{track}:{layout}`. Authoritative, but it
  *   needs a login and an existing event to hang off.
  *
- * That leaves one candidate that would fit champctl's credential-free content
+ * That leaves one candidate that would fit GridMom's credential-free content
  * walk: ACSM serves `/content/` as a static directory tree, and a track with
  * layouts keeps them in subdirectories under `ui/`. The harness could not
  * answer it — a barebones install has no track files at all, so every `ui/`
@@ -33,7 +33,7 @@
 
 import { itemsFrom } from "../../src/acsm/content.js"
 
-const USAGE = `recon:layouts — can champctl read a track's layouts?
+const USAGE = `recon:layouts — can GridMom read a track's layouts?
 
 Usage:
   npm run recon:layouts -- --base-url <url> [track ...]
@@ -75,7 +75,7 @@ function parseArgs(argv: readonly string[]): Args {
 const sleep = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms))
 
 async function get(url: string): Promise<{ status: number; body: string }> {
-  const res = await fetch(url, { headers: { "User-Agent": "acsm-champctl recon/layouts" } })
+  const res = await fetch(url, { headers: { "User-Agent": "gridmom recon/layouts" } })
   return { status: res.status, body: await res.text() }
 }
 
@@ -152,7 +152,7 @@ async function main(argv: readonly string[]): Promise<number> {
   process.stdout.write("\n")
   if (withLayouts > 0) {
     process.stdout.write(
-      `Yes. ${withLayouts} of ${tracks.length} tracks list layout directories, so champctl can\n` +
+      `Yes. ${withLayouts} of ${tracks.length} tracks list layout directories, so GridMom can\n` +
         `read layouts from /content/tracks/{track}/ui/ with no credentials, as part of the\n` +
         `content walk it already does.\n`,
     )
@@ -162,7 +162,7 @@ async function main(argv: readonly string[]): Promise<number> {
     process.stdout.write(
       `No. The directory listing works but no track showed a layout subdirectory.\n` +
         `Either these tracks genuinely have none — try naming ones you know do — or this\n` +
-        `manager does not keep layouts where champctl would look, and the layout list has\n` +
+        `manager does not keep layouts where GridMom would look, and the layout list has\n` +
         `to come from the event form's TrackLayout select instead.\n`,
     )
     return 1

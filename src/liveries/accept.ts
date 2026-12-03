@@ -163,7 +163,7 @@ async function acceptOne(input: AcceptInput): Promise<AcceptOutcome> {
       ok: false,
       reason: "queue-full",
       reply:
-        `There's more waiting to be applied than champctl will hold onto at once, so I can't ` +
+        `There's more waiting to be applied than GridMom will hold onto at once, so I can't ` +
         `take this one yet. An admin needs to run the drain — try again after that.`,
     }
   }
@@ -177,7 +177,7 @@ async function acceptOne(input: AcceptInput): Promise<AcceptOutcome> {
     )
   } catch (e) {
     // `LiveryPackError` messages were written for a driver to read. Anything
-    // else is champctl being broken and should not be dressed up as the
+    // else is GridMom being broken and should not be dressed up as the
     // driver's fault.
     if (e instanceof LiveryPackError) return { ok: false, reply: e.message, reason: "pack" }
     throw e
@@ -228,7 +228,7 @@ export const DRAIN_STALE_AFTER_MS = 30 * 60_000
  * Whether the bot may promise a driver their livery goes on by itself.
  *
  * `autoApply` in the profile is a claim about a *different* process. The timer
- * lives in `champctl-liveries --drain --watch`, which holds the ACSM
+ * lives in `gridmom liveries --drain --watch`, which holds the ACSM
  * credentials the bot must never have — so an operator can set the flag and
  * never start the watcher, and every driver would be told "shortly" for ever
  * while nothing applied anything.

@@ -145,7 +145,7 @@ describe("addSpectatorCars", () => {
 
   it("refuses when the championship's own spectator cars share a GUID", () => {
     // The read-back matches spectator cars by GUID, so it couldn't tell a good
-    // add from a bad one and would stop champctl writing after a good save.
+    // add from a bad one and would stop GridMom writing after a good save.
     const f = form(
       [...spectatorRow("A", "", "u1"), ...spectatorRow("B", "", "u2")].map((x) => ({ ...x })),
       2,

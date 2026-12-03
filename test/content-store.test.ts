@@ -63,8 +63,8 @@ describe("keeping the content index across restarts", () => {
   })
 
   /**
-   * Pointing champctl at a different manager must not hand it the last one's
-   * car list. The folder names belong to the manager, not to champctl.
+   * Pointing GridMom at a different manager must not hand it the last one's
+   * car list. The folder names belong to the manager, not to gridmom.
    */
   it("gives each manager its own row", async () => {
     const kept = fake()
@@ -79,7 +79,7 @@ describe("keeping the content index across restarts", () => {
 
   describe("a row that cannot be trusted", () => {
     /**
-     * Written by a previous version of champctl as much as by this one. Half a
+     * Written by a previous version of GridMom as much as by this one. Half a
      * car list reaching the screen is a picker that silently offers the wrong
      * thing, which is worse than the slow start it was avoiding.
      */
@@ -101,7 +101,7 @@ describe("keeping the content index across restarts", () => {
     /**
      * A list of the right shape holding the wrong things.
      *
-     * An older champctl stored bare folder names, so `["spa"]` is a plausible
+     * An older GridMom stored bare folder names, so `["spa"]` is a plausible
      * thing to find in this row and it passes an `Array.isArray` check. It
      * would reach the screen as items with no `id` and no `name` — a picker
      * rendering blanks and committing `undefined` into a championship.

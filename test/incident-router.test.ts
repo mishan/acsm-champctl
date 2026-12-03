@@ -212,7 +212,7 @@ function router(
   return new IncidentRouter({
     recordings: dir,
     acRoot: dir,
-    replayUrl: "https://champctl.example/replays",
+    replayUrl: "https://gridmom.example/replays",
     current: () => currentChampionship({ reader, pinned: CHAMP }),
     reader,
     claims: {
@@ -465,7 +465,7 @@ describe("/incident report", () => {
     const after = channels.posts.findIndex(([, t]) => t.startsWith("**Incident"))
     expect(channels.posts.slice(after).map(([, t]) => t)).toEqual([
       `**Incident #1**: <@${ANA}> reports <@${BO}>, as above.`,
-      "A replay clip to watch in the game: https://champctl.example/replays/incident-1.acreplay",
+      "A replay clip to watch in the game: https://gridmom.example/replays/incident-1.acreplay",
     ])
     expect(channels.pinged[after]).toEqual([BO])
     const files = await readdir(dir)
@@ -579,7 +579,7 @@ describe("/incident report", () => {
     failVideo = Number.POSITIVE_INFINITY
     await filed(router())
     expect(channels.posts.at(-1)![1]).toBe(
-      "The overhead video didn't upload to Discord: https://champctl.example/replays/incident-1.mp4",
+      "The overhead video didn't upload to Discord: https://gridmom.example/replays/incident-1.mp4",
     )
   })
 
@@ -919,7 +919,7 @@ describe("/incident report", () => {
     expect(gatheredInto).toBe(join(dir, round))
     expect(await readdir(join(dir, round))).toEqual(expect.arrayContaining(["incident-1.mp4"]))
     expect(channels.posts.at(-1)![1]).toBe(
-      `A replay clip to watch in the game: https://champctl.example/replays/${round}/incident-1.acreplay`,
+      `A replay clip to watch in the game: https://gridmom.example/replays/${round}/incident-1.acreplay`,
     )
   })
 

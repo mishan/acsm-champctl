@@ -1,8 +1,8 @@
 /**
- * `champctl-upload`: the endpoint behind a one-time link
+ * `gridmom upload`: the endpoint behind a one-time link
  * (docs/discord-livery-upload.md §3).
  *
- * **Its own process, and that is the point.** `champctl-serve` holds ACSM
+ * **Its own process, and that is the point.** `gridmom serve` holds ACSM
  * credentials, and this endpoint is unauthenticated, internet-facing, and
  * accepts tens of megabytes from a stranger. Putting the two in one process
  * would put a write session behind a public upload form. So this has no ACSM
@@ -24,7 +24,7 @@
  * ## Raw bodies, not multipart
  *
  * The POST takes the zip as the request body. A multipart parser is a parser,
- * on the most exposed surface champctl has, for the sake of a form encoding
+ * on the most exposed surface GridMom has, for the sake of a form encoding
  * nothing here needs — the page below sends the bytes with `fetch`, and
  * `curl --data-binary @livery.zip` works identically. The one cost is that the
  * browser path needs JavaScript, which is stated on the page.
@@ -62,7 +62,7 @@ export interface UploadServerOptions {
  *
  * Prefix-tolerant for the reason `tokenFromPath` is: `handleCarsetLink` keeps
  * whatever path `uploadBaseUrl` carries, so a league mounted at
- * `https://host/champctl/` was handed links this refused to match.
+ * `https://host/gridmom/` was handed links this refused to match.
  */
 export function carsetSlugFromPath(pathname: string): string | undefined {
   const match = /(?:^|\/)c\/([A-Za-z0-9_-]{16,128})(?:\/[^/]*)?\/?$/.exec(pathname)
@@ -87,7 +87,7 @@ function tokenProblem(reason: "unknown" | "expired" | "used"): string {
       // refresh, so it says the upload was fine rather than implying it wasn't.
       return "That link has already been used. If your upload went through, you're done — if you need to send another, ask for a new link with /livery upload-url."
     default:
-      return "That link isn't one champctl recognises. Ask for a new one with /livery upload-url."
+      return "That link isn't one GridMom recognises. Ask for a new one with /livery upload-url."
   }
 }
 
@@ -294,7 +294,7 @@ export function uploadRequestHandler(
     res.end(body)
   }
 
-  const cacheDir = options.cacheDir ?? join(tmpdir(), "champctl-carsets")
+  const cacheDir = options.cacheDir ?? join(tmpdir(), "gridmom-carsets")
 
   /**
    * Hands the whole grid's liveries back as one archive.
@@ -361,7 +361,7 @@ export function uploadRequestHandler(
       res.end()
       return
     }
-    // Streamed, not read into a buffer. This is the largest thing champctl
+    // Streamed, not read into a buffer. This is the largest thing GridMom
     // serves and the only one where that distinction decides whether a small
     // box survives the grid downloading at once.
     await pipeline(createReadStream(built.path), res)

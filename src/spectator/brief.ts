@@ -1,7 +1,7 @@
 /**
  * An incident written up for a reader who wasn't there: the league's rules,
  * the measured facts and the timeline, as text. For pasting into any chat
- * model or handing to one over MCP; champctl itself calls no model.
+ * model or handing to one over MCP; GridMom itself calls no model.
  */
 
 import type { CarFrame, IncidentPacket } from "./incident.js"

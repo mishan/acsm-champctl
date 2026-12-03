@@ -209,7 +209,7 @@ describe("login", () => {
 
   it("explains a 429 as ACSM's own login limiter", async () => {
     // Generic "unexpected HTTP 429" told nobody what to do. ACSM allows about
-    // five login requests per 20 seconds, and champctl's rate limiter cannot
+    // five login requests per 20 seconds, and GridMom's rate limiter cannot
     // prevent it because every command builds a fresh session — so a handful of
     // commands in a row is enough, and the message has to say so.
     const { s } = session(() => new Response("slow down", { status: 429 }))
@@ -446,7 +446,7 @@ describe("disposable host guard", () => {
     // fall through to it — a public ACSM on IPv6 passed the guard outright.
     expect(isDisposableHost("2606:4700:4700::1111")).toBe(false)
     expect(() => assertDisposable("http://[2606:4700:4700::1111]:8772", "recon", {})).toThrow(
-      /CHAMPCTL_I_KNOW_THIS_ISNT_LOCAL=yes/,
+      /GRIDMOM_I_KNOW_THIS_ISNT_LOCAL=yes/,
     )
   })
 
@@ -497,21 +497,21 @@ describe("disposable host guard", () => {
   })
 
   it("accepts container and mDNS names", () => {
-    for (const h of ["acsm", "champctl-acsm", "mishas-mac.local", "db.internal"]) {
+    for (const h of ["acsm", "gridmom-acsm", "mishas-mac.local", "db.internal"]) {
       expect(isDisposableHost(h), h).toBe(true)
     }
   })
 
   it("throws for a public host, naming the override", () => {
     expect(() => assertDisposable("https://ac.batlracing.com", "recon", {})).toThrow(
-      /CHAMPCTL_I_KNOW_THIS_ISNT_LOCAL=yes/,
+      /GRIDMOM_I_KNOW_THIS_ISNT_LOCAL=yes/,
     )
   })
 
   it("lets the override through", () => {
     expect(() =>
       assertDisposable("https://ac.batlracing.com", "recon", {
-        CHAMPCTL_I_KNOW_THIS_ISNT_LOCAL: "yes",
+        GRIDMOM_I_KNOW_THIS_ISNT_LOCAL: "yes",
       }),
     ).not.toThrow()
   })
@@ -519,7 +519,7 @@ describe("disposable host guard", () => {
   it("does not accept a truthy-but-wrong override value", () => {
     expect(() =>
       assertDisposable("https://ac.batlracing.com", "recon", {
-        CHAMPCTL_I_KNOW_THIS_ISNT_LOCAL: "true",
+        GRIDMOM_I_KNOW_THIS_ISNT_LOCAL: "true",
       }),
     ).toThrow()
   })
@@ -780,7 +780,7 @@ describe("postForm refuses to scramble an entry list", () => {
       /EntryList\.GUID is missing/,
     )
     // The advice has to differ from the ragged case: a key that was never
-    // there is a form champctl misread, not a mutation that went wrong, and
+    // there is a form GridMom misread, not a mutation that went wrong, and
     // pointing at NON_ARRAY_ENTRY_LIST_FIELDS would send someone the wrong way.
     await expect(s.postForm("/championship/abc/event/submit", fields)).rejects.toThrow(
       /recon:forms/,
@@ -793,7 +793,7 @@ describe("postForm refuses to scramble an entry list", () => {
     // then reads them positionally, so a browser omitting the unchecked ones
     // means whichever survive land on the wrong entrants. A box ticked on the
     // last entrant arrives as one value at index 0 and is applied to the
-    // first. form.ts documented that champctl omits them; nothing did, and
+    // first. form.ts documented that GridMom omits them; nothing did, and
     // every write echoed back what the form had rendered.
     const { s, calls, ready } = loggedIn()
     await ready

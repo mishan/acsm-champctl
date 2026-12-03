@@ -32,19 +32,19 @@ import { AcsmAuthError, AcsmSession, PasswordChangeRequiredError } from "../../s
 const INITIAL_PASSWORD = "servermanager"
 
 async function main(): Promise<void> {
-  const baseUrl = (process.env["CHAMPCTL_LIVE_URL"] ?? "").trim()
-  const username = (process.env["CHAMPCTL_LIVE_USERNAME"] ?? "admin").trim()
-  const password = process.env["CHAMPCTL_LIVE_PASSWORD"]
+  const baseUrl = (process.env["GRIDMOM_LIVE_URL"] ?? "").trim()
+  const username = (process.env["GRIDMOM_LIVE_USERNAME"] ?? "admin").trim()
+  const password = process.env["GRIDMOM_LIVE_PASSWORD"]
 
   if (!baseUrl) {
     throw new Error(
-      "CHAMPCTL_LIVE_URL is not set. Start the harness with `npm run harness:up`, " +
+      "GRIDMOM_LIVE_URL is not set. Start the harness with `npm run harness:up`, " +
         "then `set -a && . docker/.env && set +a`.",
     )
   }
   if (!password) {
     throw new Error(
-      "CHAMPCTL_LIVE_PASSWORD is not set. Choose one, put it in docker/.env, and re-run — " +
+      "GRIDMOM_LIVE_PASSWORD is not set. Choose one, put it in docker/.env, and re-run — " +
         "this script is what sets it on the container.",
     )
   }
@@ -139,13 +139,13 @@ async function ensurePassword(
   if (!newPasswordPath) {
     throw new Error(
       "ACSM never asked for a new password, so there is no form to post one to, and the " +
-        "configured password was rejected. Check CHAMPCTL_LIVE_PASSWORD against the container.",
+        "configured password was rejected. Check GRIDMOM_LIVE_PASSWORD against the container.",
     )
   }
 
   // Whichever path ACSM redirected to. 1.7.9 says `/accounts/new-password`
   // and 2.4.x `/account/new-password`, and the error carries the one that
-  // actually arrived rather than champctl guessing from a version.
+  // actually arrived rather than GridMom guessing from a version.
   await session.postForm(newPasswordPath, [
     { name: "Password", value: password },
     { name: "RepeatPassword", value: password },
@@ -172,8 +172,8 @@ function isWrongPassword(e: unknown): boolean {
  *
  * Without it `/championship/{id}/export` and `/api/championships/list.json`
  * answer with the login page, and every credential-free read fails. That is
- * most of champctl: gridmom, the archive, and the export read inside
- * `champctl-finalize` all go through `HttpAcsmReader`, which holds no
+ * most of gridmom: gridmom, the archive, and the export read inside
+ * `gridmom finalize` all go through `HttpAcsmReader`, which holds no
  * credentials by construction. BATL has it on, so a harness without it is not
  * modelling the thing under test — and the live suite missed this entirely
  * because its own reads went through an authenticated session.
@@ -255,7 +255,7 @@ export function looksLikeLoginPage(html: string): boolean {
  *
  * The same reasoning as `tracks.ts` above, and the same miss: this module
  * exports `looksLikeLoginPage`, which is unit-tested, so importing it *ran a
- * provisioning attempt*. `npm test` reached for CHAMPCTL_LIVE_URL, wrote a
+ * provisioning attempt*. `npm test` reached for GRIDMOM_LIVE_URL, wrote a
  * failure to stderr and set a non-zero exit code during a run that has no
  * harness — invisible only because vitest sets its own. In a shell that has
  * been running the live suite, where the variable is set, it would have gone

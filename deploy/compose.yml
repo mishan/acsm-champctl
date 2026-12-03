@@ -1,4 +1,4 @@
-# champctl in production. docs/deployment.md walks through it.
+# gridmom in production. docs/deployment.md walks through it.
 #
 #   docker compose up -d                        the web UI
 #   docker compose --profile discord up -d      plus the bot, the livery drain
@@ -11,14 +11,14 @@
 # the drain holds the ACSM account, and the upload server holds neither. Keep
 # it that way when adding a service — the split is the reason there are four.
 
-name: champctl
+name: gridmom
 
-x-champctl: &champctl
-  image: ${CHAMPCTL_IMAGE:-champctl:local}
+x-gridmom: &gridmom
+  image: ${GRIDMOM_IMAGE:-gridmom:local}
   build:
     context: ..
     args:
-      CHAMPCTL_VERSION: ${CHAMPCTL_VERSION:-dev}
+      GRIDMOM_VERSION: ${GRIDMOM_VERSION:-dev}
   init: true
   # The host's journal outlives the container, which a deploy recreates and
   # json-file's logs go with.
@@ -27,38 +27,38 @@ x-champctl: &champctl
     options:
       tag: "{{.Name}}"
   environment:
-    CHAMPCTL_PROFILE: /etc/champctl/profile.json
-    CHAMPCTL_PITS: /etc/champctl/track-pits.json
+    GRIDMOM_PROFILE: /etc/gridmom/profile.json
+    GRIDMOM_PITS: /etc/gridmom/track-pits.json
     # The bot, the drain and the upload server must open the same file.
-    CHAMPCTL_STORE: /var/lib/champctl/data/liveries/liveries.db
+    GRIDMOM_STORE: /var/lib/gridmom/data/liveries/liveries.db
     # Written by the recorder, published by serve at /replays.
-    CHAMPCTL_RECORDINGS: /var/lib/champctl/recordings
+    GRIDMOM_RECORDINGS: /var/lib/gridmom/recordings
     # Mounted where it's needed: the recorder, and the bot for /incident.
-    CHAMPCTL_AC_ROOT: /var/lib/champctl-ac
+    GRIDMOM_AC_ROOT: /var/lib/gridmom-ac
     # What the recorder fetched from Server Manager, which the copy above may
     # lack: a racing line is looked for here first.
-    CHAMPCTL_AC_CONTENT: /var/lib/champctl/ac-content
-    CHAMPCTL_REPLAY_URL: ${CHAMPCTL_REPLAY_URL:-}
+    GRIDMOM_AC_CONTENT: /var/lib/gridmom/ac-content
+    GRIDMOM_REPLAY_URL: ${GRIDMOM_REPLAY_URL:-}
   volumes:
-    - champctl-data:/var/lib/champctl
-    - ./config:/etc/champctl:ro
+    - gridmom-data:/var/lib/gridmom
+    - ./config:/etc/gridmom:ro
 
 # One-shot jobs never restart; cron runs them again tomorrow.
 x-job: &job
-  <<: *champctl
+  <<: *gridmom
   profiles: [jobs]
   restart: "no"
 
 services:
   serve:
-    <<: *champctl
+    <<: *gridmom
     restart: unless-stopped
-    command: [champctl-serve, --host, 0.0.0.0, --trust-proxy]
+    command: [gridmom, serve, --host, 0.0.0.0, --trust-proxy]
     # Loopback by default: the reverse proxy is what faces people. Setting this
     # to a LAN address is for a proxy on another machine, and --trust-proxy
     # means whatever can reach this port can claim any client address.
     ports:
-      - ${CHAMPCTL_SERVE_LISTEN:-127.0.0.1:3000}:3000
+      - ${GRIDMOM_SERVE_LISTEN:-127.0.0.1:3000}:3000
     healthcheck:
       test:
         - CMD
@@ -70,15 +70,15 @@ services:
       start_period: 20s
 
   bot:
-    <<: *champctl
+    <<: *gridmom
     profiles: [discord]
     restart: unless-stopped
-    command: [champctl-bot, serve]
+    command: [gridmom, bot, serve]
     env_file: bot.env
     volumes:
-      - champctl-data:/var/lib/champctl
-      - ./config:/etc/champctl:ro
-      - ${CHAMPCTL_AC_ROOT:-./ac}:/var/lib/champctl-ac:ro
+      - gridmom-data:/var/lib/gridmom
+      - ./config:/etc/gridmom:ro
+      - ${GRIDMOM_AC_ROOT:-./ac}:/var/lib/gridmom-ac:ro
 
   # Backs off on its own when ACSM is down or rate-limiting, and exits 3 only
   # when ACSM turns the account down — or when no championship id is set. Both
@@ -90,11 +90,12 @@ services:
   # down while autoApply went on telling drivers their uploads apply by
   # themselves.
   drain:
-    <<: *champctl
+    <<: *gridmom
     profiles: [discord]
     restart: unless-stopped
     command:
-      - champctl-liveries
+      - gridmom
+      - liveries
       - --drain
       - --push
       - --watch
@@ -107,68 +108,70 @@ services:
     stop_grace_period: 15m
 
   upload:
-    <<: *champctl
+    <<: *gridmom
     profiles: [discord]
     restart: unless-stopped
     command:
-      - champctl-upload
+      - gridmom
+      - upload
       - --host
       - 0.0.0.0
       - --cache-dir
-      - /var/lib/champctl/carsets
+      - /var/lib/gridmom/carsets
     ports:
-      - ${CHAMPCTL_UPLOAD_LISTEN:-127.0.0.1:8477}:8477
+      - ${GRIDMOM_UPLOAD_LISTEN:-127.0.0.1:8477}:8477
 
   # Joins the game server as its own spectator car and records every session,
   # writing a replay of each and posting its link to Discord (docs/spectator.md).
   # Holds the server's join password, if it has one, and the webhook, nothing
   # else. Set in .env:
   #
-  #   CHAMPCTL_RECORDER_SERVER        the game server, host:port as drivers join
-  #   CHAMPCTL_RECORDER_CAR           the recorder's spectator car model
-  #   CHAMPCTL_RECORDER_GUID          the GUID its slot is locked to
-  #   CHAMPCTL_RECORDER_RACE_CONTROL  the server's ACSM, for collisions
-  #   CHAMPCTL_REPLAY_URL             this deployment's /replays, for the links
-  #   CHAMPCTL_REPLAY_WEBHOOK         a Discord webhook (optional)
-  #   CHAMPCTL_SPECTATOR_PASSWORD     the server's join password (optional)
-  #   CHAMPCTL_AC_ROOT                the copied car and track files (./ac)
+  #   GRIDMOM_RECORDER_SERVER        the game server, host:port as drivers join
+  #   GRIDMOM_RECORDER_CAR           the recorder's spectator car model
+  #   GRIDMOM_RECORDER_GUID          the GUID its slot is locked to
+  #   GRIDMOM_RECORDER_RACE_CONTROL  the server's ACSM, for collisions
+  #   GRIDMOM_REPLAY_URL             this deployment's /replays, for the links
+  #   GRIDMOM_REPLAY_WEBHOOK         a Discord webhook (optional)
+  #   GRIDMOM_SPECTATOR_PASSWORD     the server's join password (optional)
+  #   GRIDMOM_AC_ROOT                the copied car and track files (./ac)
   #
   # Defaults rather than ${...:?}: Compose fills in every service's variables,
   # so a required one here would stop `up` for everything else. A missing one
   # fails the recorder instead, which restarts until it's set; its log says which.
   recorder:
-    <<: *champctl
+    <<: *gridmom
     profiles: [recorder]
     restart: unless-stopped
     command:
-      - champctl-spectator
+      - gridmom
+      - spectator
       - record
       - --server
-      - ${CHAMPCTL_RECORDER_SERVER:-}
+      - ${GRIDMOM_RECORDER_SERVER:-}
       - --ac-root
-      - /var/lib/champctl-ac
+      - /var/lib/gridmom-ac
       # Files the server checksums that the copy above lacks, fetched from
       # Server Manager (the --race-control address) as tracks are installed.
       - --ac-content
-      - /var/lib/champctl/ac-content
+      - /var/lib/gridmom/ac-content
       - --car
-      - ${CHAMPCTL_RECORDER_CAR:-}
+      - ${GRIDMOM_RECORDER_CAR:-}
       - --guid
-      - ${CHAMPCTL_RECORDER_GUID:-}
+      - ${GRIDMOM_RECORDER_GUID:-}
       - --out
-      - /var/lib/champctl/recordings
+      - /var/lib/gridmom/recordings
       - --race-control
-      - ${CHAMPCTL_RECORDER_RACE_CONTROL:-}
+      - ${GRIDMOM_RECORDER_RACE_CONTROL:-}
       - --replay-url
-      - ${CHAMPCTL_REPLAY_URL:-}
+      - ${GRIDMOM_REPLAY_URL:-}
     environment:
       # For alerts the bot posts when the recorder can't join.
-      CHAMPCTL_STORE: /var/lib/champctl/data/liveries/liveries.db
-      CHAMPCTL_REPLAY_WEBHOOK: ${CHAMPCTL_REPLAY_WEBHOOK:-}
-      CHAMPCTL_SPECTATOR_PASSWORD: ${CHAMPCTL_SPECTATOR_PASSWORD:-}
+      GRIDMOM_STORE: /var/lib/gridmom/data/liveries/liveries.db
+      GRIDMOM_REPLAY_WEBHOOK: ${GRIDMOM_REPLAY_WEBHOOK:-}
+      GRIDMOM_SPECTATOR_PASSWORD: ${GRIDMOM_SPECTATOR_PASSWORD:-}
     volumes:
-      - champctl-data:/var/lib/champctl
-      - ${CHAMPCTL_AC_ROOT:-./ac}:/var/lib/champctl-ac:ro
+      - gridmom-data:/var/lib/gridmom
+      - ${GRIDMOM_AC_ROOT:-./ac}:/var/lib/gridmom-ac:ro
     # Long enough to write a two-hour session's replay after the stop.
     stop_grace_period: 2m
 
@@ -176,52 +179,52 @@ services:
   # `docker compose run` are added to it rather than replacing it.
   report:
     <<: *job
-    entrypoint: [champctl-bot, report]
+    entrypoint: [gridmom, bot, report]
     env_file: bot.env
 
   announce:
     <<: *job
-    entrypoint: [champctl-bot, announce]
+    entrypoint: [gridmom, bot, announce]
     env_file: bot.env
 
   # The championship in .env, so a cron line needs no id. In the entrypoint
   # rather than the command, which anything after the service name replaces:
   # `run standings --dry-run` would have lost it. For another championship:
-  # `docker compose run --rm --entrypoint champctl-bot standings standings <id>`.
+  # `docker compose run --rm --entrypoint gridmom standings bot standings <id>`.
   standings:
     <<: *job
-    entrypoint: [champctl-bot, standings, "${CHAMPCTL_LIVERY_CHAMPIONSHIP:-}"]
+    entrypoint: [gridmom, bot, standings, "${GRIDMOM_LIVERY_CHAMPIONSHIP:-}"]
     env_file: bot.env
 
   # Posts each finished championship's podium to discord.trophyChannelId once.
   trophies:
     <<: *job
-    entrypoint: [champctl-bot, trophies]
+    entrypoint: [gridmom, bot, trophies]
     env_file: bot.env
 
   trophy:
     <<: *job
-    entrypoint: [champctl-bot, trophy]
+    entrypoint: [gridmom, bot, trophy]
     env_file: bot.env
 
   archive:
     <<: *job
-    entrypoint: [champctl-archive, run]
+    entrypoint: [gridmom, archive, run]
 
   # Anything else, holding no secrets: `docker compose run --rm cli gridmom list`.
   cli:
     <<: *job
 
-  # champctl-mcp for an MCP client: `docker compose run --rm -T mcp`. It reads
+  # gridmom mcp for an MCP client: `docker compose run --rm -T mcp`. It reads
   # the bot's store and the recordings, with the car and track files to measure
   # them, and holds no secret: not the bot's token, not the ACSM account.
   mcp:
     <<: *job
-    entrypoint: [champctl-mcp]
+    entrypoint: [gridmom, mcp]
     volumes:
-      - champctl-data:/var/lib/champctl
-      - ./config:/etc/champctl:ro
-      - ${CHAMPCTL_AC_ROOT:-./ac}:/var/lib/champctl-ac:ro
+      - gridmom-data:/var/lib/gridmom
+      - ./config:/etc/gridmom:ro
+      - ${GRIDMOM_AC_ROOT:-./ac}:/var/lib/gridmom-ac:ro
 
   # The same with the ACSM account, for finalize, championship --import and
   # the livery admin commands. Prompts need a terminal, which `run` gives.
@@ -230,4 +233,4 @@ services:
     env_file: acsm.env
 
 volumes:
-  champctl-data:
+  gridmom-data:

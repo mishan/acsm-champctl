@@ -84,7 +84,7 @@ export function raceEvent(over: Partial<ChampionshipEvent> = {}): ChampionshipEv
   const { RaceSetup: raceSetupOver, ...eventOver } = over
 
   // Keyed the way ACSM keys them. The friendly spellings used to be the default
-  // here and champctl reads either, so every test agreed with a shape ACSM does
+  // here and GridMom reads either, so every test agreed with a shape ACSM does
   // not read — an event keyed that way opens blank in Server Manager and a save
   // wipes it. `format.session-keys` catches it now, and a builder that produced
   // the broken shape would put that finding on almost every fixture.

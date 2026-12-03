@@ -7,7 +7,7 @@
  * pit boxes.
  *
  * Failures get their own message rather than being folded in with the findings.
- * "champctl could not read this championship" is a different kind of statement
+ * "GridMom could not read this championship" is a different kind of statement
  * from "this championship has a problem", and a night where half the server
  * timed out should not read as a quiet night.
  */
@@ -15,7 +15,7 @@
 import {
   blocksPush,
   countBySeverity,
-  Severity,
+  type Severity,
   type CheckReport,
   type Finding,
 } from "../gridmom/finding.js"
@@ -42,7 +42,7 @@ export function subjectOf(entry: NightlyEntry): string {
  * difference between a nightly report and a nightly notification: gridmom
  * speaks up when something is wrong, so a silent channel means a clean server
  * rather than a broken cron. Whether the job *ran* is the exit code's job, and
- * `champctl-bot report` prints its summary either way.
+ * `gridmom bot report` prints its summary either way.
  */
 export function nightlyMessages(report: NightlyReport, opts: MessageOptions = {}): string[] {
   const out: string[] = []
@@ -126,7 +126,7 @@ export function reportMessages(
  *
  * A code block, because Discord renders proportional text everywhere else and a
  * table of points that doesn't line up is harder to read than a list. The
- * source is named in the footer: when champctl worked the numbers out itself
+ * source is named in the footer: when GridMom worked the numbers out itself
  * rather than asking ACSM, whoever reads this should know that before they
  * argue with someone about a point.
  */

@@ -15,9 +15,9 @@ gridmom check --file <export.json>  check an export already on disk
 gridmom list                        list championships on the league's ACSM
 gridmom laps <championship-id>      propose a round's race laps from its practice
 
-  --profile <id|path>   league profile (default: $CHAMPCTL_PROFILE, else batl)
+  --profile <id|path>   league profile (default: $GRIDMOM_PROFILE, else batl)
   --pits <path>         track pit table JSON
-                        (default: $CHAMPCTL_PITS, else data/track-pits.json)
+                        (default: $GRIDMOM_PITS, else data/track-pits.json)
   --format <fmt>        text | json | discord   (default: text)
   --min <severity>      ERROR | WARN | INFO     (default: INFO, discord: WARN)
   --suppress <codes>    comma-separated finding codes or prefixes to hide
@@ -83,15 +83,15 @@ is nothing to propose. `--suppress` applies as for `check`.
 format` hides every format finding and `--suppress champ.repeated-track` hides
 one. For a league that genuinely runs the same track twice.
 
-## champctl-archive
+## gridmom archive
 
 ACSM is the only place a league's history exists. This keeps a copy of every
 championship export, deduplicated by content, in a SQLite database.
 
 ```sh
-champctl-archive run       # fetch every championship, store what changed
-champctl-archive status    # what's in the archive already
-champctl-archive run --db /srv/champctl/archive.db --since 2026-08-01
+gridmom archive run       # fetch every championship, store what changed
+gridmom archive status    # what's in the archive already
+gridmom archive run --db /srv/gridmom/archive.db --since 2026-08-01
 ```
 
 Read-only by construction: it holds a reader with no credentials and no write
@@ -109,18 +109,18 @@ happened, which keeps "nothing changed" distinguishable from "the job has been
 broken for a month".
 
 The database is `data/archive/archive.db` by default and holds driver names and
-Steam GUIDs, so it's gitignored and champctl creates it `0600` inside a `0700`
+Steam GUIDs, so it's gitignored and GridMom creates it `0600` inside a `0700`
 directory. A directory that already exists is left as you set it.
 
 Run it nightly, from cron or a timer. The sooner it starts, the less history can
 be lost.
 
-## champctl-finalize
+## gridmom finalize
 
 Set a race's format after the vote, preview exactly what changes, push.
 
 ```
-champctl-finalize <championship-id> <round> [options]
+gridmom finalize <championship-id> <round> [options]
 
   --laps <n> | --minutes <n>      race length
   --reversed <n>                  reversed grid positions (0 = single race)
@@ -134,7 +134,7 @@ champctl-finalize <championship-id> <round> [options]
 ```
 
 ```
-$ champctl-finalize 1111... 1 --laps 18 --pit
+$ gridmom finalize 1111... 1 --laps 18 --pit
 
 Round 1 of 1111...
   Race length: 20 laps → 18 laps
@@ -152,9 +152,9 @@ Round is 1-based, as a league counts them. Only the fields you name change —
 mention".
 
 Exit codes: `0` previewed or pushed, `1` nothing to do, `2` gridmom blocked it
-or the entry list changed underneath, `3` champctl failed.
+or the entry list changed underneath, `3` GridMom failed.
 
-**Credentials come from `CHAMPCTL_USERNAME` and `CHAMPCTL_PASSWORD`, and are
+**Credentials come from `GRIDMOM_USERNAME` and `GRIDMOM_PASSWORD`, and are
 needed even for a preview.** The preview reads the event *edit form*, which ACSM
 only serves to a logged-in session, and that form is what makes the preview
 honest about the fields it would post. For a credential-free look, use gridmom.
@@ -172,13 +172,13 @@ Three things worth knowing:
   shows the problems this change is about to introduce rather than yesterday's.
   Moving a race onto a Saturday says so before it's sent.
 
-## champctl-championship
+## gridmom championship
 
 A golden template plus overlays, out comes a championship ready to import.
 
 ```
-champctl-championship build --spec <spec.json> --template <export.json> [options]
-champctl-championship clone <championship-id> [options]
+gridmom championship build --spec <spec.json> --template <export.json> [options]
+gridmom championship clone <championship-id> [options]
 
   --name <name>          override the championship name; a clone reuses last
                          championship's name without it
@@ -192,7 +192,7 @@ champctl-championship clone <championship-id> [options]
 ```
 
 ```
-$ champctl-championship build --spec september.json --template previous.json
+$ gridmom championship build --spec september.json --template previous.json
 
 September 2026 — 3 rounds
 
@@ -219,7 +219,7 @@ Nothing written. Use --out to save it, or --import to send it.
 **This command creates championships, so the default is inert**: it prints, and
 writes nothing without `--out` or `--import`. gridmom runs on the generated
 championship and an ERROR stops the import. Credentials for `--import` come from
-`CHAMPCTL_USERNAME` / `CHAMPCTL_PASSWORD`.
+`GRIDMOM_USERNAME` / `GRIDMOM_PASSWORD`.
 
 `clone` is the usual path — the previous championship as the template, with its spec read back
 out of it. It does not carry the previous championship's dates.
@@ -256,17 +256,17 @@ unless a round overrides it; without `startDate`, rounds fall on the league's
 race weekday starting from the next one. `className`, `description` and
 `signUpsEnabled` are also accepted.
 
-## champctl-liveries
+## gridmom liveries
 
 Drivers submit custom liveries; this uploads them and assigns each one to the
 driver who sent it.
 
 ```
-champctl-liveries <championship-id> --zip <pack.zip> [options]
-champctl-liveries <championship-id> --carset <out.zip> [options]
-champctl-liveries <championship-id> --claims [--release <discord-user-id>]
-champctl-liveries <championship-id> --drain [--push] [--watch]
-champctl-liveries --drain --push --watch      whatever is queued, for any championship
+gridmom liveries <championship-id> --zip <pack.zip> [options]
+gridmom liveries <championship-id> --carset <out.zip> [options]
+gridmom liveries <championship-id> --claims [--release <discord-user-id>]
+gridmom liveries <championship-id> --drain [--push] [--watch]
+gridmom liveries --drain --push --watch      whatever is queued, for any championship
 
   --zip <path>          the livery pack
   --carset <path>       write the archive drivers install, from what has been
@@ -280,7 +280,7 @@ champctl-liveries --drain --push --watch      whatever is queued, for any champi
                         (default: data/liveries/liveries.db)
   --no-store            apply without recording
   --restart <round>     restart that round's looping practice server afterwards
-  --profile <id|path>   league profile (default: $CHAMPCTL_PROFILE, else batl)
+  --profile <id|path>   league profile (default: $GRIDMOM_PROFILE, else batl)
   --base-url <url>      override the profile's ACSM base URL
   --push                actually write. Without it this only previews.
   --yes                 skip the confirmation prompt
@@ -332,7 +332,7 @@ rather than guessed at — auto-correcting there puts one driver in another's
 livery.
 
 ```
-$ champctl-liveries 1111... --zip september.zip --restart 1
+$ gridmom liveries 1111... --zip september.zip --restart 1
 
 September 2026 — liveries
 
@@ -403,14 +403,14 @@ a new carset to everyone holding the old one. It ships a `carset.txt` listing a
 hash per file — Content Manager is not guaranteed to overwrite a skin that is
 already installed, and that failure looks like nothing at all.
 
-Recording is the only copy champctl has: a livery uploaded through ACSM's own
+Recording is the only copy GridMom has: a livery uploaded through ACSM's own
 web UI is invisible to it and won't be in the carset. It is also the only full
 copy anywhere, since the server gets three files of each skin, so back up
 `data/liveries/`.
 
 A championship's carset also takes in every other season's liveries for the
-cars it races, and the **library**: skins collected before champctl, added with
-`champctl-liveries --import <zip-or-folder> --stock <originals> --push`. The
+cars it races, and the **library**: skins collected before GridMom, added with
+`gridmom liveries --import <zip-or-folder> --stock <originals> --push`. The
 import reads any tree with `<car>/skins/<folder>/` in it, such as a player's
 `content/cars`. `--stock` points at the cars' original downloads, so the skins
 that came with a car are left out (every driver has them) and a car with no
@@ -418,10 +418,10 @@ original isn't guessed at. Where two sources share a folder, this season's
 upload wins, then the newest season, then the library. `/livery carset` also
 hands out `<link>/season`, only this championship's uploads, for drivers who
 already have the rest.
-`champctl-liveries <championship-id> --coverage` lists the custom skins the
+`gridmom liveries <championship-id> --coverage` lists the custom skins the
 server has for the championship's cars that its carset still lacks.
 
-**Drivers send their own with `/livery`.** `champctl-bot serve` registers
+**Drivers send their own with `/livery`.** `gridmom bot serve` registers
 `/racer claim`, which tells it who a driver is, and three `/livery`
 subcommands — `upload`, `upload-url` and `carset` — in one guild, and answers
 them. It asks Discord for **no intents**: an attachment option puts the file in
@@ -470,7 +470,7 @@ applies anything.
 
 **Getting the carset back out** is a link too, and for a stronger version of
 the same reason: it is every driver's livery at once, so if one zip was too big
-for Discord the pack certainly is. `champctl-upload` serves it from `/c/<slug>`
+for Discord the pack certainly is. `gridmom upload` serves it from `/c/<slug>`
 and `/livery carset` gives drivers the address. That link is shared and
 permanent — everyone on the grid needs the same file and it gets pinned — and
 unguessable, since a league may not want its carset indexed. It is cached on
@@ -478,7 +478,7 @@ disk keyed on the content digest and served with that digest as an `ETag`, so
 the whole grid re-checking before a race night costs one 304 each.
 
 **Drivers whose zip is too big for Discord** get a one-time link instead.
-`champctl-upload` hosts it — its own process, holding no ACSM credentials and no
+`gridmom upload` hosts it — its own process, holding no ACSM credentials and no
 Discord token, writing to the same queue. That is the same argument as the bot
 applied a third time, and by now it is a rule: every process that faces
 something untrusted has nothing worth stealing. The token is 256 random bits
@@ -486,10 +486,10 @@ stored as a digest, scoped at mint time to one driver and one car, good for
 thirty minutes and one POST. `GET` never spends it, because Discord's unfurler
 fetches the link within a second of it being sent and a token that burned on
 `GET` would be dead before the driver clicked. `discord.livery.uploadBaseUrl`
-must be https: the token travels in the URL, and champctl refuses to mint rather
+must be https: the token travels in the URL, and GridMom refuses to mint rather
 than downgrade.
 
-**Who is who** is champctl's problem, because ACSM has nowhere to put it — no
+**Who is who** is GridMom's problem, because ACSM has nowhere to put it — no
 Discord field on an account or an entrant, and the sign-up answers that could
 hold a handle are hidden from anything below `GroupAdmin` and overwritable by
 anyone who knows a driver's public Steam id. So `--claims` lists the mapping
@@ -503,21 +503,21 @@ and because moving to a new name used to free the old one on the way out. Full d
 Discord upload flow this is built for, in
 [`discord-livery-upload.md`](discord-livery-upload.md).
 
-Credentials come from `CHAMPCTL_USERNAME` / `CHAMPCTL_PASSWORD` and are needed
+Credentials come from `GRIDMOM_USERNAME` / `GRIDMOM_PASSWORD` and are needed
 only for `--push`; a preview reads the export, which is public. `--carset` needs
 none at all.
 
 Exit codes: `0` previewed cleanly, pushed, drained, or wrote a carset; `1`
 nothing there — an empty queue, no recorded liveries, no claims; `2` the pack or
-the entry list wouldn't allow it; `3` a usage mistake, or champctl itself
+the entry list wouldn't allow it; `3` a usage mistake, or GridMom itself
 failed.
 
-## champctl-upload
+## gridmom upload
 
 The process that faces strangers, and the reason it exists is that it has
 nothing worth stealing. No ACSM credentials, no Discord token, and no option to
 give it either — it validates uploads and writes them to the queue, and
-`champctl-liveries --drain` is the only thing that talks to the game server.
+`gridmom liveries --drain` is the only thing that talks to the game server.
 `test/upload.test.ts` checks that through the module graph the same way the
 bot's guard does.
 
@@ -526,23 +526,23 @@ whoever's zip Discord refused to carry; `/c/<slug>` is the carset everyone
 downloads.
 
 ```
-champctl-upload [options]
+gridmom upload [options]
 
   --port <n>       port to listen on (default: 8477)
   --host <addr>    address to bind (default: 127.0.0.1)
-  --store <path>   queue database, shared with champctl-liveries
-                   (default: $CHAMPCTL_STORE, else data/liveries/liveries.db)
+  --store <path>   queue database, shared with gridmom liveries
+                   (default: $GRIDMOM_STORE, else data/liveries/liveries.db)
   --cache-dir <p>  where built carsets are kept (default: under the temp dir)
   --auto-apply     say uploads will be applied on a timer rather than by an
                    admin. Changes what drivers are told, nothing else.
 ```
 
 Bind it to localhost and put a TLS terminator in front. The token travels in the
-URL, so `discord.livery.uploadBaseUrl` has to be https and `champctl-bot`
+URL, so `discord.livery.uploadBaseUrl` has to be https and `gridmom bot`
 refuses to mint a link that isn't.
 
 **All three processes have to open the same database** — that is what the
-credential split *is*. `$CHAMPCTL_STORE` is the way to say so once, in an
+credential split *is*. `$GRIDMOM_STORE` is the way to say so once, in an
 environment file, rather than depending on three working directories agreeing:
 if they disagree there are two databases, a queue nothing drains, and drivers
 told "queued for an admin" for ever with nothing reporting it.
@@ -553,17 +553,17 @@ process hold a gigabyte, and a driver whose file is too big keeps their link.
 The same cooldown and queue budget apply here as on the Discord path, because
 both routes end up in the same `acceptLivery`.
 
-## champctl-serve
+## gridmom serve
 
 The weekly flow with a face on it: open an event, set what the racers voted
 for, read the diff, push. *Finalizing* is still the verb — it is what the job
-is called and what `champctl-finalize` does — but the screen is built around
+is called and what `gridmom finalize` does — but the screen is built around
 the event, which is what Server Manager calls the thing being changed, so
-checking champctl's work against the manager means looking for the same word in
-both. Same engine as `champctl-finalize`, so the preview and the write agree
+checking GridMom's work against the manager means looking for the same word in
+both. Same engine as `gridmom finalize`, so the preview and the write agree
 with the CLI by construction rather than by resemblance.
 
-It also creates a championship, the same way `champctl-championship clone`
+It also creates a championship, the same way `gridmom championship clone`
 does: pick the one to clone, name it, say when it starts, list the tracks in
 order, and read the review before anything is created. Cloning rather than
 uploading a template because a browser has no file on the server's disk, and
@@ -574,7 +574,7 @@ is dragged into order, with up and down arrows beside it for a keyboard.
 **Rounds can be reordered after the fact too.** ACSM has no endpoint that moves
 an event, and the only write that could rewrite the running order is an import
 that overwrites the championship — refused outright once anything has been
-raced. So champctl moves what a round *is* between the slots instead:
+raced. So GridMom moves what a round *is* between the slots instead:
 
 | | |
 |---|---|
@@ -592,16 +592,16 @@ moved and every round that didn't, because "the reorder failed" sends someone
 to the wrong end of a season.
 
 ```sh
-champctl-serve                 # http://127.0.0.1:3000
-champctl-serve --port 8080 --host 0.0.0.0
+gridmom serve                 # http://127.0.0.1:3000
+gridmom serve --port 8080 --host 0.0.0.0
 ```
 
 ```
   --port <n>            port to listen on (default: 3000, or $PORT)
   --host <addr>         address to bind (default: 127.0.0.1)
-  --profile <id|path>   league profile (default: $CHAMPCTL_PROFILE, else batl)
+  --profile <id|path>   league profile (default: $GRIDMOM_PROFILE, else batl)
   --pits <path>         track pit table
-                        (default: $CHAMPCTL_PITS, else data/track-pits.json)
+                        (default: $GRIDMOM_PITS, else data/track-pits.json)
   --base-url <url>      override the profile's ACSM base URL
   --client <dir>        built client to serve (default: dist/client)
   --no-cache            bypass the on-disk response cache
@@ -609,8 +609,8 @@ champctl-serve --port 8080 --host 0.0.0.0
   --insecure-cookies    development only; see below
 ```
 
-**The server holds no ACSM credentials.** It never reads `CHAMPCTL_USERNAME` or
-`CHAMPCTL_PASSWORD`. Each person signs in through the UI with their own, the
+**The server holds no ACSM credentials.** It never reads `GRIDMOM_USERNAME` or
+`GRIDMOM_PASSWORD`. Each person signs in through the UI with their own, the
 resulting cookie jar stays server-side for an hour, and the browser gets an
 opaque handle. Nothing is written to disk, so a restart signs everyone out —
 which is the right trade against an admin password that survives a redeploy.
@@ -634,12 +634,12 @@ to look again.
 
 ```sh
 npm run serve      # the API and, if built, the client
-npm run dev        # Vite on :5173, proxying /api to a champctl-serve on :3000
+npm run dev        # Vite on :5173, proxying /api to a gridmom serve on :3000
 ```
 
-## champctl-bot
+## gridmom bot
 
-What champctl says in Discord: the nightly gridmom report, the week's round
+What GridMom says in Discord: the nightly gridmom report, the week's round
 announcement, the championship standings and the trophy room. `serve` stays
 connected and answers the slash commands — `/livery`, `/incident` for incident
 reports and their votes, `/season` for choosing next season's cars and tracks —
@@ -652,15 +652,15 @@ applies what drivers send — is
 [`discord-bot-setup.md`](discord-bot-setup.md).
 
 ```
-champctl-bot report                       check every championship, post what's wrong
-champctl-bot announce <champ-id> [round]  post the next round's details
-champctl-bot standings <champ-id>         post the championship standings
-champctl-bot trophies                     post the podium of each championship
+gridmom bot report                       check every championship, post what's wrong
+gridmom bot announce <champ-id> [round]  post the next round's details
+gridmom bot standings <champ-id>         post the championship standings
+gridmom bot trophies                     post the podium of each championship
                                           that finished this week, once
-champctl-bot trophy <champ-id>            post one championship's podium now
-champctl-bot serve                        answer the slash commands, until stopped
+gridmom bot trophy <champ-id>            post one championship's podium now
+gridmom bot serve                        answer the slash commands, until stopped
 
-  --profile <id|path>   league profile (default: $CHAMPCTL_PROFILE, else batl)
+  --profile <id|path>   league profile (default: $GRIDMOM_PROFILE, else batl)
   --channel <id>        override the channel this command posts to
   --min <severity>      ERROR | WARN | INFO     (default: WARN)   [report]
   --suppress <codes>    comma-separated finding codes or prefixes  [report]
@@ -673,7 +673,7 @@ champctl-bot serve                        answer the slash commands, until stopp
   --days <n>            how recently a championship must have finished
                         (default: 7)                                  [trophies]
   --pits <path>         track pit table
-                        (default: $CHAMPCTL_PITS, else data/track-pits.json)
+                        (default: $GRIDMOM_PITS, else data/track-pits.json)
   --base-url <url>      override the profile's ACSM base URL
   --no-cache            bypass the on-disk response cache
   --now <iso>           pretend it is this time           [report, announce]
@@ -696,7 +696,7 @@ that fell back to the announce channel would tell the whole league which three
 drivers are about to be dropped from the grid.
 
 ```
-$ champctl-bot report --dry-run
+$ gridmom bot report --dry-run
 
 checked    BATL September 2026 (1111…) — 2 errors, 0 warnings
 finished   BATL July 2026 (2222…) — every round has been raced
@@ -716,9 +716,9 @@ I couldn't read this one: 404 Not Found from /championship/3333…/export
 **The bot holds no ACSM credentials, and there is no flag that would give it
 any.** It reads through Public Access, the same way gridmom and the archive do,
 and everything it can do to a league is say something in a channel. Its polls —
-incident votes and the season vote — are counted in champctl's own database,
+incident votes and the season vote — are counted in GridMom's own database,
 never written to ACSM; a format proposal, when it arrives, will post a *link*
-into `champctl-serve`, which a person opens under their own login — the bot
+into `gridmom serve`, which a person opens under their own login — the bot
 proposes, a human applies.
 `src/bot/` importing anything from the write path is a failing test, not a code
 review note.
@@ -749,13 +749,13 @@ quote the entry list, so they name drivers.
 **Setup** is [`discord-bot-setup.md`](discord-bot-setup.md) — one copy
 of the steps, since the report, `announce`, `standings` and the slash commands
 need the same application and the same token. The short version: create an application,
-invite it with **Send Messages**, and put its token in `CHAMPCTL_DISCORD_TOKEN`.
+invite it with **Send Messages**, and put its token in `GRIDMOM_DISCORD_TOKEN`.
 A report needs no intents and no `guildId`; it reads nothing from Discord.
 
 ### announce
 
 ```
-$ champctl-bot announce 1111… --dry-run
+$ gridmom bot announce 1111… --dry-run
 
 **BATL September 2026 — round 3: suzuka**
 Quali 20:00 on Wednesday 2 September.
@@ -780,11 +780,11 @@ pretends it is another time, to see what a future week would say.
 **It announces quali start, which is not what the export stores.** `Scheduled`
 is *practice* start, so repeating it would tell everyone to turn up an hour
 early, weekly, in public. The time comes out of the same
-`Scheduled = qualiStart − practice` maths `champctl-finalize` writes with.
+`Scheduled = qualiStart − practice` maths `gridmom finalize` writes with.
 
 Rounds are counted in running order, not by date. The event array *is* the
 running order — a reorder moves what a round is between the slots while the
-dates stay put — so re-sorting would make champctl and Server Manager disagree
+dates stay put — so re-sorting would make GridMom and Server Manager disagree
 about which round is round 2.
 
 The format is named with the league's own shorthand when a profile preset
@@ -792,13 +792,13 @@ matches, since "1x40" is what the racers voted for and "40 minutes with a
 mandatory stop" is the same thing in words nobody used.
 
 It is one-shot and keeps no record of having run. Cron decides when a round is
-announced; champctl does not decide it has already done it.
+announced; GridMom does not decide it has already done it.
 
 
 ### standings
 
 ```
-$ champctl-bot standings 1111… --dry-run
+$ gridmom bot standings 1111… --dry-run
 
 **BATL September 2026 — RSS Formula Hybrid**
  1. ada                  43
@@ -809,18 +809,18 @@ $ champctl-bot standings 1111… --dry-run
 **Two sources, and the difference matters.** `standings.json` is ACSM's own
 arithmetic, so it can never disagree with the page drivers look at — but it is
 premium-only, absent from the public build entirely, and on current Premium
-builds it wants a login, which the bot never has. When it won't answer, champctl
+builds it wants a login, which the bot never has. When it won't answer, GridMom
 reads the same numbers off the championship page's standings tab, which Public
-Access serves. The export carries results inline on every build, so champctl
+Access serves. The export carries results inline on every build, so GridMom
 can also do the sums itself. `--source` picks: `endpoint` means ACSM's own
 standings from either place, and `auto` prefers them to the export.
 
-Under `auto` champctl computes the export standings *as well*, purely to compare
+Under `auto` GridMom computes the export standings *as well*, purely to compare
 them, and reports any disagreement to stderr — never to the channel — and in the
 exit code, which is `1`. That is what stops the fallback rotting: at a premium
 league the endpoint always answers, so without this the computation would sit
 unexercised until the day it was needed. A disagreement is a real finding
-either way round — either champctl's sums are wrong, or ACSM changed how it
+either way round — either GridMom's sums are wrong, or ACSM changed how it
 scores.
 
 **The export fallback refuses more than it computes, on purpose.** Five things
@@ -836,7 +836,7 @@ would change every number in the table:
 | the second race of a reversed-grid round | `SecondRaceMultiplier` says there is one, and `-1` — the whole grid — counts; nothing knows what session key its results arrive under |
 
 It also declines two things the export itself leaves open: a round that
-finished with no race results champctl can find, and a driver in a points place
+finished with no race results GridMom can find, and a driver in a points place
 with no race time, who may never have started. Drivers are matched across
 rounds by Steam GUID, so one who renames mid-season stays one row.
 
@@ -848,26 +848,26 @@ these: it reads standings.json without credentials and prints its *shape* —
 key paths and value types, no driver names — so the answer is safe to paste.
 
 A message that says "Worked out from the championship export, not read from
-Server Manager" is champctl's own arithmetic, and worth knowing before anyone
+Server Manager" is GridMom's own arithmetic, and worth knowing before anyone
 argues about a point.
 
 Exit codes: `0` posted, or nobody has scored yet; `1` posted, but the two
-sources disagreed or ACSM answered in a shape champctl can't read; `2` nothing
+sources disagreed or ACSM answered in a shape GridMom can't read; `2` nothing
 it can honestly post — the export refused, the endpoint was gone under
 `--source endpoint`, or the championship couldn't be read.
 
-## champctl-spectator
+## gridmom spectator
 
 Records every race from a car parked on the game server: a journal per
 session, an `.acreplay` the game plays, and incident analysis with a suggested
 call for the stewards, from fixed rules and with no model to pay for.
 
 ```
-champctl-spectator record --server <host:port> --ac-root <dir> --car <model> --guid <steam64> --out <dir> [options]
-champctl-spectator replay <journal> [--out <file>] [--cars <dir>] [--interval <ms>]
-champctl-spectator incidents <journal>
-champctl-spectator incident <journal> <n> --ac-root <dir> [--svg <file>] [--prompt] [--rules <file>] [--profile <id|path>]
-champctl-spectator mcp --journals <dir> --ac-root <dir> [--rules <file>] [--profile <id|path>]
+gridmom spectator record --server <host:port> --ac-root <dir> --car <model> --guid <steam64> --out <dir> [options]
+gridmom spectator replay <journal> [--out <file>] [--cars <dir>] [--interval <ms>]
+gridmom spectator incidents <journal>
+gridmom spectator incident <journal> <n> --ac-root <dir> [--svg <file>] [--prompt] [--rules <file>] [--profile <id|path>]
+gridmom spectator mcp --journals <dir> --ac-root <dir> [--rules <file>] [--profile <id|path>]
 ```
 
 It needs three things set up first: a spectator car slot of its own, copies of
@@ -876,8 +876,8 @@ serve them), and a source of collisions: the server's UDP plugin feed, or
 ACSM's public live timing where nobody can set up a plugin. The guide is
 [`spectator.md`](spectator.md).
 
-## champctl-mcp
+## gridmom mcp
 
-Serves champctl's reading of the league — championships, entry lists,
+Serves GridMom's reading of the league — championships, entry lists,
 standings, recorded sessions and incidents — to an MCP client, read-only. See
 [`mcp.md`](mcp.md).

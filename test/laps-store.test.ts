@@ -9,7 +9,7 @@ import { migrate } from "../src/sqlite.js"
 
 let dir: string
 beforeEach(async () => {
-  dir = await mkdtemp(join(tmpdir(), "champctl-laps-"))
+  dir = await mkdtemp(join(tmpdir(), "gridmom-laps-"))
 })
 afterEach(async () => {
   await rm(dir, { recursive: true, force: true })
@@ -135,7 +135,7 @@ describe("lap proposals", () => {
     s.close()
   })
 
-  it("remembers the laps champctl last set on a round, whichever night it was for", async () => {
+  it("remembers the laps GridMom last set on a round, whichever night it was for", async () => {
     const s = await open()
     expect(s.lastApplied("c1", "e1")).toBeUndefined()
     const earlier = s.create({ ...round, night: "2026-11-04", laps: 22 }, NOW).proposal
@@ -239,12 +239,12 @@ describe("lap store migrations", () => {
     second.close()
   })
 
-  it("refuses a newer champctl's schema committed in that same gap", async () => {
+  it("refuses a newer GridMom's schema committed in that same gap", async () => {
     const path = join(dir, "store.db")
     const first = new DatabaseSync(path)
     const second = new DatabaseSync(path)
     migrate(first, "laps", LAP_MIGRATIONS.slice(0, 1))
-    const newer = [...LAP_MIGRATIONS, { name: "laps: from a newer champctl", up: () => {} }]
+    const newer = [...LAP_MIGRATIONS, { name: "laps: from a newer GridMom", up: () => {} }]
     let raced = false
     const steps = new Proxy(LAP_MIGRATIONS, {
       get(target, key, receiver) {

@@ -1,6 +1,6 @@
 ################################################################################
 #
-#  ACSM configuration for the OSS profile of the champctl test harness.
+#  ACSM configuration for the OSS profile of the gridmom test harness.
 #
 #  A plain copy of config.template.yml with the placeholders filled in as
 #  blanks. It exists because the upstream public image ships its own
@@ -9,7 +9,7 @@
 #  Steam credentials are blank here, which means this profile will fail the
 #  same way the premium one does without them — Server Manager runs steamcmd
 #  whenever install_path is empty. Fill them in if you actually need the OSS
-#  container to boot; it exists only as an occasional cross-check that champctl
+#  container to boot; it exists only as an occasional cross-check that gridmom
 #  degrades sanely on the build most other leagues run.
 #
 #  If you change something here, change it in config.template.yml too.
@@ -27,7 +27,7 @@ http:
   hostname: 0.0.0.0:8772
   # Fixed so sessions survive a container restart mid-recon. This is a
   # throwaway local key and must never be reused anywhere real.
-  session_key: champctl-local-harness-not-a-secret
+  session_key: gridmom-local-harness-not-a-secret
   server_manager_base_URL:
   session_store_type: cookie
   session_store_path: ""

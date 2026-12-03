@@ -67,7 +67,7 @@ const TRACKS = [
 ]
 /**
  * Only tracks with a choice appear. Spa and Monza have one layout each, which
- * ACSM spells `<default>` and champctl drops — so they have no entry, and the
+ * ACSM spells `<default>` and GridMom drops — so they have no entry, and the
  * screen shows no layout field for them.
  */
 const LAYOUTS = { ks_brands_hatch: ["indy", "gp"] }
@@ -428,7 +428,7 @@ describe("the description", () => {
   })
 })
 
-describe("when champctl cannot read what is installed", () => {
+describe("when GridMom cannot read what is installed", () => {
   /**
    * A strict picker with nothing to pick is a dead end, so it has to say why
    * rather than render an empty list somebody keeps typing into.
@@ -538,7 +538,7 @@ describe("the track list", () => {
   })
 
   /**
-   * Free text when champctl has no index at all, which is not the same state
+   * Free text when GridMom has no index at all, which is not the same state
    * as a track with nothing to choose.
    *
    * ACSM lists layouts on exactly one page and reading it can fail. Treating
@@ -843,7 +843,7 @@ describe("the create button", () => {
 })
 
 describe("when the server refuses", () => {
-  it("shows what champctl said", async () => {
+  it("shows what GridMom said", async () => {
     planMock.mockReset()
     planMock.mockRejectedValue(
       new ApiFailure(422, "emit", "A championship needs at least one car model."),

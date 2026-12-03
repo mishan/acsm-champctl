@@ -321,7 +321,7 @@ describe.skipIf(!LIVE)("ACSM harness", () => {
       // By id, not by count.
       //
       // A count passes on a list whose entries are useless. 2.4.15's list
-      // endpoint spells its keys `id` and `name`, and champctl read only `ID`,
+      // endpoint spells its keys `id` and `name`, and GridMom read only `ID`,
       // so this came back as the right number of entries with no id on any of
       // them — enough for a length check, and nothing downstream can fetch a
       // championship without one. The archive then reported "Championship list
@@ -342,7 +342,7 @@ describe.skipIf(!LIVE)("ACSM harness", () => {
    * it would have been pinning the wrong answer for the majority of leagues.
    *
    * The pairing is what matters — a file input on a urlencoded form, or a
-   * textarea on a multipart one, is a page champctl would send the wrong body
+   * textarea on a multipart one, is a page GridMom would send the wrong body
    * to. `detectImportMechanism` reads the same page to decide, and this is the
    * assertion that its two answers stay the only two.
    */

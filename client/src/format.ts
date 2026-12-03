@@ -32,7 +32,7 @@ export function describeFormat(f: RaceFormat): string {
  * The identifier form rather than a sentence, and one function rather than a
  * template string in each of the three places that need it. It is the spelling
  * ACSM uses, the spelling the pit table is keyed by, and the one somebody
- * checking champctl's work against Server Manager is looking at.
+ * checking GridMom's work against Server Manager is looking at.
  */
 export function venueLabel(venue: { track: string; layout: string }): string {
   const track = venue.track.trim()

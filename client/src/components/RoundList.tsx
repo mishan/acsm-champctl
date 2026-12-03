@@ -295,7 +295,7 @@ function Reorder({
    * happened — a reorder that landed part way names the rounds it moved — and
    * dragging the rows around afterwards does not make it untrue. One flat
    * string could only have one of those lifetimes, and the wrong one leaves
-   * "champctl refused this" on screen under a list nobody is previewing.
+   * "GridMom refused this" on screen under a list nobody is previewing.
    */
   const [error, setError] = useState<{ from: "preview" | "apply"; message: string } | null>(null)
   const [previewing, setPreviewing] = useState(false)
@@ -508,7 +508,7 @@ function Reorder({
           {previewing && <span className="spinner spinner-inline" aria-hidden="true" />}
         </h2>
 
-        {error && <Message kind="error" title="champctl refused this" body={error.message} />}
+        {error && <Message kind="error" title="GridMom refused this" body={error.message} />}
         {plan && !plan.noop && (
           <ul className="list">
             {plan.moves.map((m) => (
@@ -561,11 +561,11 @@ function Reorder({
           Said before anyone presses it, not only when it goes wrong. This is
           several saves with nothing behind them to make it one, and a person
           who knows that beforehand reads a partial failure as the thing they
-          were warned about rather than as champctl having lost the season.
+          were warned about rather than as GridMom having lost the season.
         */}
         <p className="fineprint">
           Each moved round is a separate save. If one fails, the ones before it have already been
-          moved — champctl will say which.
+          moved — GridMom will say which.
         </p>
       </div>
     </>

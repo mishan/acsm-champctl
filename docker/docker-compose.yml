@@ -10,12 +10,12 @@
 # is what BATL runs. The `oss` profile runs the public image instead; see
 # docker/README.md for what it can and can't tell you.
 
-name: champctl-acsm
+name: gridmom-acsm
 
 services:
   acsm:
     # No `profiles` key, so this is what `docker compose up` starts.
-    image: ${ACSM_IMAGE:-champctl/acsm-premium:local}
+    image: ${ACSM_IMAGE:-gridmom/acsm-premium:local}
     # A build section, so `docker compose build` (npm run harness:build) and
     # `up --build` work. Without it compose silently reuses a stale image, and
     # a tool added to the Dockerfile shows up as "executable file not found in
@@ -28,7 +28,7 @@ services:
         # the filename. Only needed when there is more than one; with a single
         # zip it is ignored. BATL runs 2.4.5.
         ACSM_VERSION: ${ACSM_VERSION:-}
-    container_name: champctl-acsm
+    container_name: gridmom-acsm
     restart: unless-stopped
     environment:
       # Read by entrypoint.sh, which renders config.template.yml into
@@ -81,7 +81,7 @@ services:
       # before the UI comes up.
       start_period: 60s
 
-  # Public build. Useful for checking that champctl degrades sanely on the
+  # Public build. Useful for checking that gridmom degrades sanely on the
   # version most other leagues run.
   acsm-oss:
     # Pinned, not :latest. This profile exists to produce comparable recon
@@ -90,7 +90,7 @@ services:
     # :latest resolves to today; override ACSM_OSS_IMAGE to move deliberately.
     image: ${ACSM_OSS_IMAGE:-seejy/assetto-server-manager:v1.7.9}
     profiles: ["oss"]
-    container_name: champctl-acsm-oss
+    container_name: gridmom-acsm-oss
     restart: unless-stopped
     ports:
       - "${BIND_ADDR:-127.0.0.1}:${ACSM_OSS_PORT:-8773}:8772"

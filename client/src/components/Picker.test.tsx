@@ -129,7 +129,7 @@ describe("picking installed content by name", () => {
    * like a search that found nothing.
    */
   it("disables itself and explains when there is nothing installed", () => {
-    const { input } = show({ items: [], emptyHint: "champctl couldn't read what's installed." })
+    const { input } = show({ items: [], emptyHint: "GridMom couldn't read what's installed." })
     expect(input.disabled).toBe(true)
     expect(screen.getByText(/couldn't read what's installed/)).toBeTruthy()
   })
@@ -137,7 +137,7 @@ describe("picking installed content by name", () => {
 
 describe("while the list is still on its way", () => {
   /**
-   * The first time champctl talks to a manager it walks its `/cars` pages,
+   * The first time GridMom talks to a manager it walks its `/cars` pages,
    * which takes real time. Saying "couldn't read what's installed" during that
    * is saying something false about a request still in flight — and it is what
    * an empty list looked like before loading was a state of its own.
@@ -149,7 +149,7 @@ describe("while the list is still on its way", () => {
         value=""
         items={[]}
         loading
-        emptyHint="champctl couldn't read what's installed."
+        emptyHint="GridMom couldn't read what's installed."
         onChange={() => {}}
       />,
     )

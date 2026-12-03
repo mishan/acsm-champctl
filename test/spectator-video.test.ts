@@ -192,7 +192,7 @@ describe("frames", () => {
 
   it.each([
     ["exits early", "false", /ffmpeg failed/],
-    ["isn't there", "champctl-no-such-ffmpeg", /needs ffmpeg/],
+    ["isn't there", "gridmom-no-such-ffmpeg", /needs ffmpeg/],
   ])("fails, rather than hangs, when ffmpeg %s", async (_, command, message) => {
     const clip = await loadClip(journal, track, { fromMs: 1000, toMs: 2000 })
     const sink = ffmpegSink(join(dir, "x.mp4"), 64, 36, 10, command)
@@ -256,7 +256,7 @@ describe("frames", () => {
   })
 })
 
-describe("champctl-spectator video", () => {
+describe("gridmom spectator video", () => {
   it("leaves no half-written video behind when ffmpeg fails", async () => {
     // An ffmpeg that writes the start of a file and then gives up.
     const bin = join(dir, "bin")

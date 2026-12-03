@@ -14,7 +14,7 @@
 
 import ipaddr from "ipaddr.js"
 
-export const OVERRIDE_ENV = "CHAMPCTL_I_KNOW_THIS_ISNT_LOCAL"
+export const OVERRIDE_ENV = "GRIDMOM_I_KNOW_THIS_ISNT_LOCAL"
 
 /**
  * Address ranges that count as "your own machine or network", by ipaddr.js's
@@ -39,11 +39,11 @@ const DISPOSABLE_RANGES: ReadonlySet<string> = new Set([
 const LOOPBACK_NAMES = new Set([
   "localhost",
   "host.docker.internal",
-  // Compose service names, for running champctl inside the same network.
+  // Compose service names, for running GridMom inside the same network.
   "acsm",
-  "champctl-acsm",
+  "gridmom-acsm",
   "acsm-oss",
-  "champctl-acsm-oss",
+  "gridmom-acsm-oss",
 ])
 
 /**

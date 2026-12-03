@@ -13,7 +13,7 @@
  *
  * The export is the fallback: results are inline at
  * `Events[].Sessions[].Results` and the points table is in `Classes[].Points`,
- * both on every build. The cost is that champctl is then doing ACSM's sums, and
+ * both on every build. The cost is that GridMom is then doing ACSM's sums, and
  * standings that disagree with the standings page are worse than no standings.
  *
  * ## What the fallback refuses to do, and why that matters
@@ -39,7 +39,7 @@
  *   arrive under. BATL's 2x20 is this case.
  *
  * It also refuses two things the export itself leaves open: a round that
- * finished with no race results champctl can find, and a driver in a points
+ * finished with no race results GridMom can find, and a driver in a points
  * place with no race time — who may never have started.
  *
  * So `computeStandings` refuses, naming the reason, rather than producing a
@@ -64,7 +64,7 @@ export interface StandingsClass {
   rows: StandingsRow[]
 }
 
-/** `endpoint` and `page` are both ACSM's own arithmetic; `export` is champctl's. */
+/** `endpoint` and `page` are both ACSM's own arithmetic; `export` is GridMom's. */
 export type StandingsSource = "endpoint" | "page" | "export"
 
 export interface Standings {
@@ -95,7 +95,7 @@ export function isUnscorable(v: StandingsClass[] | Unscorable): v is Unscorable 
  *
  * Both key casings are read, because the championships listing taught us that
  * lesson already: 2.4.15 answers `/api/championships/list.json` in lowercase
- * where the export uses `ID` and `Name`, and champctl read only the capitalised
+ * where the export uses `ID` and `Name`, and GridMom read only the capitalised
  * spelling — so every entry silently lost its id (see `summaries()` in
  * `acsm/client.ts`). Assuming one casing for a response nobody has looked at
  * would be repeating it on purpose.
@@ -119,7 +119,7 @@ export function parseStandings(body: unknown): StandingsClass[] | undefined {
   // entry that posts nothing and exits 0.
   //
   // Only `Standings`, though. `Classes` names one layer, and a list under it
-  // that isn't classes is a shape champctl doesn't know: retried as rows,
+  // that isn't classes is a shape GridMom doesn't know: retried as rows,
   // `{"Classes": [{"Name": "GT3", "Total": 12}]}` became a table of drivers
   // called GT3 and GT4.
   const [key, classList] = found
@@ -154,7 +154,7 @@ function asClasses(classList: readonly unknown[]): StandingsClass[] | undefined 
     // Absent and empty are different answers, and conflating them is what let an
     // unrecognised shape through. An empty array is a class nobody has scored in
     // yet, which is true in week one; no array at all means the rows are spelled
-    // something champctl has never seen, and guessing is the one outcome worse
+    // something GridMom has never seen, and guessing is the one outcome worse
     // than the endpoint being unavailable.
     const raw = firstArray(cls, ROW_LIST_KEYS)
     if (raw === undefined) return undefined
@@ -262,7 +262,7 @@ export function parseStandingsPage(html: string): StandingsClass[] | "absent" | 
       // `<span class="badge">Points Penalty: 50</span>` after the name, and read
       // whole it became part of the name — three lines of it, in a code block
       // posted to the league. A newline left after that is some other markup
-      // champctl doesn't know, so it is refused below rather than posted.
+      // GridMom doesn't know, so it is refused below rather than posted.
       const text = $(td).clone().find(".badge").remove().end().text().trim()
       carried[col] = { text, left: span - 1 }
       cells.push(text)
@@ -358,13 +358,13 @@ export function computeStandings(c: Championship): StandingsClass[] | Unscorable
       if (!Array.isArray(rows)) {
         // Qualifying in and the race still to come is a round in progress, and
         // it has scored nothing yet. A round that *finished* with no race
-        // results is one champctl can't read: scored as nothing, it posted a
+        // results is one GridMom can't read: scored as nothing, it posted a
         // table missing a round — or, with every round like it, "nobody has
         // scored yet" and exit 0 about a season that had been raced.
         if (!isZeroTime(ev.CompletedTime) || !isZeroTime(race?.CompletedTime)) {
           return {
             scorable: false,
-            reason: `round ${round} finished, but champctl can't find its race results`,
+            reason: `round ${round} finished, but GridMom can't find its race results`,
           }
         }
         continue
@@ -378,7 +378,7 @@ export function computeStandings(c: Championship): StandingsClass[] | Unscorable
         if (points > 0 && f.totalTime === 0) {
           return {
             scorable: false,
-            reason: `round ${round} puts ${f.name} in a points place with no race time, and champctl has never measured whether ACSM pays a driver who didn't finish`,
+            reason: `round ${round} puts ${f.name} in a points place with no race time, and GridMom has never measured whether ACSM pays a driver who didn't finish`,
           }
         }
         const seen = totals.get(f.key)
@@ -434,22 +434,22 @@ function whyNotScorable(c: Championship): string | undefined {
   // overall one has never been measured, so refusing is the honest answer.
   const all = classes(c)
   if (all.length > 1) {
-    return `it runs ${all.length} classes, and champctl has never measured whether ACSM scores a class by finishing position within the class or overall`
+    return `it runs ${all.length} classes, and GridMom has never measured whether ACSM scores a class by finishing position within the class or overall`
   }
 
   const ignore = c.IgnoreXWorstEvents
   if (typeof ignore === "number" && ignore > 0) {
-    return `it drops its ${ignore} worst ${ignore === 1 ? "round" : "rounds"}, and champctl has never measured which rounds ACSM drops`
+    return `it drops its ${ignore} worst ${ignore === 1 ? "round" : "rounds"}, and GridMom has never measured which rounds ACSM drops`
   }
 
   for (const cls of classes(c)) {
     const penalty = penaltyPoints(cls)
     if (penalty) {
-      return `${cls.Name || "a class"} awards ${penalty} points, and champctl has never measured whether ACSM applies those automatically`
+      return `${cls.Name || "a class"} awards ${penalty} points, and GridMom has never measured whether ACSM applies those automatically`
     }
     const bonus = bonusPoints(cls)
     if (bonus) {
-      return `${cls.Name || "a class"} awards points for ${bonus}, and champctl has never measured which session ACSM takes those from`
+      return `${cls.Name || "a class"} awards points for ${bonus}, and GridMom has never measured which session ACSM takes those from`
     }
   }
 
@@ -460,7 +460,7 @@ function whyNotScorable(c: Championship): string | undefined {
     // as "reverse the whole grid", which is still a second race. `> 0` let a
     // whole-grid 2x20 through, scored off race one alone.
     if (typeof reversed === "number" && reversed !== 0) {
-      return `round ${i + 1} is a reversed-grid two-race round, and champctl doesn't know which session key holds the second race's results`
+      return `round ${i + 1} is a reversed-grid two-race round, and GridMom doesn't know which session key holds the second race's results`
     }
   }
   return undefined
@@ -516,11 +516,11 @@ export function ranked(rows: readonly StandingsRow[]): StandingsRow[] {
  * always answers, so without a reason to run the computation it would sit
  * unexercised until the day it was needed — which is the day it is least
  * welcome to be broken. Comparing on every run means it is exercised nightly,
- * and a disagreement is a real finding either way round: either champctl's sums
+ * and a disagreement is a real finding either way round: either GridMom's sums
  * are wrong, or ACSM changed how it scores.
  *
  * Reported to whoever ran the job, never to the channel. A league does not need
- * to hear champctl arguing with its own manager.
+ * to hear GridMom arguing with its own manager.
  */
 export function compareStandings(
   endpoint: readonly StandingsClass[],
@@ -534,7 +534,7 @@ export function compareStandings(
     // each side. Names come from different places and need not match: the
     // endpoint's flat shape carries no class name at all, while the export takes
     // one from `Classes[].Name`. Matching on name alone reported a 40-versus-999
-    // disagreement about the same driver as "champctl worked out no standings
+    // disagreement about the same driver as "GridMom worked out no standings
     // for the unnamed class" and compared not a single point — the cross-check
     // silently doing nothing, which is the one failure it cannot afford.
     // `computeStandings` refuses more than one class, so one-on-one is the only
@@ -542,7 +542,7 @@ export function compareStandings(
     const only = endpoint.length === 1 && computed.length === 1 ? computed[0] : undefined
     const mine = byName.get(cls.name) ?? only
     if (!mine) {
-      differences.push(`champctl worked out no standings for ${cls.name || "the unnamed class"}`)
+      differences.push(`gridmom worked out no standings for ${cls.name || "the unnamed class"}`)
       continue
     }
 
@@ -550,23 +550,21 @@ export function compareStandings(
     for (const row of cls.rows) {
       const got = minePoints.get(row.driver)
       if (got === undefined) {
-        differences.push(`${row.driver} is in ACSM's standings and not in champctl's`)
+        differences.push(`${row.driver} is in ACSM's standings and not in GridMom's`)
       } else if (got !== row.points) {
-        differences.push(
-          `${row.driver}: ACSM says ${row.points} points, champctl worked out ${got}`,
-        )
+        differences.push(`${row.driver}: ACSM says ${row.points} points, GridMom worked out ${got}`)
       }
     }
 
-    // And the other way round, which is the direction that catches champctl
+    // And the other way round, which is the direction that catches GridMom
     // *over*-scoring: a disqualification it handled differently, or an entrant
-    // ACSM does not count at all. Walking only ACSM's rows meant champctl
+    // ACSM does not count at all. Walking only ACSM's rows meant GridMom
     // awarding points to a driver ACSM has never heard of came back as
     // agreement, which is the opposite of what this exists to report.
     const theirs = new Set(cls.rows.map((r) => r.driver))
     for (const row of mine.rows) {
       if (!theirs.has(row.driver)) {
-        differences.push(`${row.driver} is in champctl's standings and not in ACSM's`)
+        differences.push(`${row.driver} is in GridMom's standings and not in ACSM's`)
       }
     }
   }

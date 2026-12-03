@@ -160,7 +160,7 @@ export class LiveryRouter implements CommandRouter {
         if (attachment.size > ceiling) {
           return {
             content:
-              `That's ${mb(attachment.size)}, and champctl won't take more than ` +
+              `That's ${mb(attachment.size)}, and GridMom won't take more than ` +
               `${mb(ceiling)} in one go. If it's genuinely that big, ` +
               `\`/livery upload-url\` gives you a link instead.`,
           }

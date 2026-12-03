@@ -10,7 +10,7 @@
  * can overwrite their answers while sign-ups are open. A field an attacker can
  * write is not an identity.
  *
- * So champctl keeps the mapping, and three things follow.
+ * So GridMom keeps the mapping, and three things follow.
  *
  * **Keyed on the Discord user id, never the username.** Snowflakes are
  * permanent; usernames are mutable and were globally reissued in 2023. Matching
@@ -95,12 +95,12 @@ export function claimProblem(
   }
 
   // Found at claim time rather than at upload time. A name ACSM stores happily
-  // and champctl cannot turn into a folder means this driver can never upload,
+  // and GridMom cannot turn into a folder means this driver can never upload,
   // and the person who has to fix it is an admin editing the entry list — so
   // the worst moment to discover it is while they are holding a zip.
   if (!usableAsFolder(wanted)) {
     return (
-      `"${wanted}" is on the entry list, but champctl turns a driver's name into a folder on ` +
+      `"${wanted}" is on the entry list, but GridMom turns a driver's name into a folder on ` +
       `the game server and that name can't be one. An admin has to rename this entrant in ACSM ` +
       `before they can submit a livery — nothing you can do from here.`
     )
@@ -122,7 +122,7 @@ export function claimProblem(
   if (heldBy && heldBy.discordUserId !== discordUserId) {
     // Deliberately does not name the holder. Whoever this is either already
     // knows, in which case the sentence is enough, or is trying it on, in which
-    // case handing them the account that owns the name is not champctl's job.
+    // case handing them the account that owns the name is not GridMom's job.
     return (
       `"${wanted}" has already been claimed by another Discord account. If that's wrong, ask an ` +
       `admin — they can release it.`
@@ -165,7 +165,7 @@ export function claimAnnouncement(claim: DriverClaim, options: { hint?: HandleHi
   return lines.join("\n")
 }
 
-/** Who champctl will upload for, and onto which car. */
+/** Who GridMom will upload for, and onto which car. */
 export interface Uploader {
   driverName: string
   /** From `Entrant.Model`, never from anything the submitter chose. */

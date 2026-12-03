@@ -14,7 +14,7 @@
  *
  * Permissions are whatever ACSM says they are. There is no role model here on
  * purpose — if the person can't write championships in ACSM, the write fails
- * in ACSM, and champctl has not invented an authorization system that could
+ * in ACSM, and GridMom has not invented an authorization system that could
  * disagree with it.
  */
 
@@ -210,7 +210,7 @@ export function sameSessionId(a: string, b: string): boolean {
  * direction this has to fail in is "refuses to work over plain HTTP", not
  * "quietly sends an admin session in the clear".
  */
-export const SESSION_COOKIE = "champctl_session"
+export const SESSION_COOKIE = "gridmom_session"
 
 export function sessionCookieAttributes(
   ttlMs: number = DEFAULT_TTL_MS,

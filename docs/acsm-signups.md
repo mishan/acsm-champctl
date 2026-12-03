@@ -50,7 +50,7 @@ Cookie: <logged-in session>
 message shown on the next page ("The entrant was successfully accepted!" /
 "There are no more slots available for the given entrant and car. Please
 check the Championship configuration." / "This entrant has already been
-accepted."). champctl should:
+accepted."). GridMom should:
 - send `redirect: "manual"`,
 - treat a Location of `/` as an auth failure,
 - then **re-read the logged-in export** and check the response's `Status` and
@@ -142,7 +142,7 @@ every event. What that hits depends on the UUIDs:
     slot keeps the departed driver's Skin. An `any_car_model` slot keeps the
     car it was converted to rather than reverting.
   - **Rejecting a pending response from a driver who is already seated**
-    (put there by champctl or the champ form) **removes them from the grid**
+    (put there by GridMom or the champ form) **removes them from the grid**
     (measured, B4: `CAR_4 Other Seated` cleared). Their name stays in the
     event lists.
 - **Re-accepting a rejected response works**, and it takes a slot again
@@ -170,7 +170,7 @@ every event. What that hits depends on the UUIDs:
   ```
   `Status` values are exactly `"Pending Approval"`, `"Accepted"`, `"Rejected"`
   (`championships.go:1653-1658`; all three measured). `ClassID` is premium-only
-  (it isn't on the champctl `SignUpResponse` type, though `Unknowns` lets it
+  (it isn't on the GridMom `SignUpResponse` type, though `Unknowns` lets it
   through). `Questions` is keyed by the question text from
   `SignUpForm.ExtraFields`.
 - `/championship/{id}/entrants` (HTML, 200 logged in, 302 → `/` logged out)
@@ -184,7 +184,7 @@ every event. What that hits depends on the UUIDs:
   RequireRegistrationWithSteam, DynamicClassSize, RegistrationDeadline,
   Responses`.
 
-## 5. What champctl already has
+## 5. What GridMom already has
 
 - `src/acsm/paths.ts:18-19,136` — `entrantStatusPath` (no `?action`).
   It's re-exported from `write.ts:455` and has no caller.

@@ -14,7 +14,7 @@ const [host = "127.0.0.1", port = "9700", acRoot = ".", car = "", seconds = "30"
 
 const identity = (n: number) => ({
   guid: `7656119800000000${n}`,
-  name: `champctl spike ${n}`,
+  name: `gridmom spike ${n}`,
   team: "",
   nation: "",
   car,

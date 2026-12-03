@@ -12,7 +12,7 @@
  *
  * **It prints a shape, not the standings.** Key paths and value types, with
  * strings reduced to their length. The response is full of driver names, and
- * the point of running this is to paste the answer somewhere champctl can read
+ * the point of running this is to paste the answer somewhere GridMom can read
  * it — so it must be safe to paste.
  *
  *   npm run recon:standings -- https://ac.example.com <championship-id>
@@ -54,14 +54,14 @@ async function main(): Promise<void> {
 
   const reader = new HttpAcsmReader({
     baseUrl,
-    userAgent: "acsm-champctl/0.1 (recon:standings)",
+    userAgent: "gridmom/0.1 (recon:standings)",
   })
 
   const body = await reader.standings(championshipId)
 
   process.stdout.write(`${JSON.stringify(shapeOf(body), null, 2)}\n\n`)
 
-  // The point of the exercise: does the parser champctl ships recognise this?
+  // The point of the exercise: does the parser GridMom ships recognise this?
   const parsed = parseStandings(body)
   if (parsed) {
     const classes = parsed.map((c) => `${c.name || "(unnamed)"}: ${c.rows.length} rows`)

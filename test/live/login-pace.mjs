@@ -12,11 +12,11 @@
  * session and logs in, `web.live.test.ts` signs in through `/api/login`
  * because that round trip is what it exists to prove, the browser suite signs
  * in through a real form three times, and every file takes a session of its
- * own. champctl's own limiter cannot help: the thing being limited is a
+ * own. GridMom's own limiter cannot help: the thing being limited is a
  * session that has never seen the others.
  *
  * **Plain JavaScript, and that is deliberate.** The browser suite's logins go
- * through a `champctl-serve` subprocess, which this reaches by way of
+ * through a `gridmom serve` subprocess, which this reaches by way of
  * `NODE_OPTIONS=--import` — and node resolves that before tsx registers a
  * TypeScript loader, so a `.ts` preload fails with `ERR_UNKNOWN_FILE_EXTENSION`
  * before anything starts. `login-pace.d.mts` gives the TypeScript callers their
@@ -43,7 +43,7 @@ const WINDOW_MS = 20_000
  * harness:provision` immediately before a run, someone signed in to the
  * harness in a browser, a previous run killed mid-flight. Spending the budget
  * exactly makes a suite fail whenever anything else touches `/login` at the
- * wrong moment, which is a flake that reads as a champctl bug.
+ * wrong moment, which is a flake that reads as a GridMom bug.
  */
 const PER_WINDOW = 4
 
@@ -64,7 +64,7 @@ const MAX_ATTEMPTS = 3
  */
 export function paceStatePath(baseUrl) {
   const key = createHash("sha256").update(baseUrl).digest("hex").slice(0, 16)
-  return join(tmpdir(), `champctl-login-pace-${key}.json`)
+  return join(tmpdir(), `gridmom-login-pace-${key}.json`)
 }
 
 /**
@@ -76,7 +76,7 @@ export function paceStatePath(baseUrl) {
 export async function paceLogin(options = {}) {
   const now = options.now ?? Date.now
   const sleep = options.sleep ?? ((ms) => new Promise((r) => setTimeout(r, ms)))
-  const path = options.statePath ?? paceStatePath(process.env["CHAMPCTL_LIVE_URL"] ?? "")
+  const path = options.statePath ?? paceStatePath(process.env["GRIDMOM_LIVE_URL"] ?? "")
 
   let stamps = await read(path)
   for (;;) {
@@ -141,13 +141,13 @@ async function write(path, stamps) {
  * Wrapping rather than adding a call at each site, because the sites are not
  * all reachable: `cli.live.test.ts` calls `main()` in process and the login
  * happens several layers down inside a CLI, the browser suite's happen inside
- * a `champctl-serve` subprocess, `harness.ts` logs in directly. One wrapper
+ * a `gridmom serve` subprocess, `harness.ts` logs in directly. One wrapper
  * covers all of them, and it counts the request ACSM actually limits rather
  * than a proxy for it — the pacer this replaces ran before every CLI
- * invocation, including `gridmom` and `champctl-archive`, which are
+ * invocation, including `gridmom` and `gridmom archive`, which are
  * credential-free and never log in at all.
  *
- * Only ever installed by a test suite. `src/` is untouched, and champctl still
+ * Only ever installed by a test suite. `src/` is untouched, and GridMom still
  * fails a 429 outright and says to wait twenty seconds, which is right for a
  * person at a terminal and wrong for a suite that knows how many logins it is
  * about to make.
@@ -163,7 +163,7 @@ function install() {
   // Idempotent: the browser suite imports this *and* passes it to the server
   // subprocess through NODE_OPTIONS, which node applies twice — once in tsx's
   // parent and once in its child.
-  if (real.__champctlPaced) return
+  if (real.__gridmomPaced) return
 
   /** @type {typeof globalThis.fetch} */
   const paced = async (input, init) => {
@@ -181,7 +181,7 @@ function install() {
     }
   }
 
-  paced.__champctlPaced = true
+  paced.__gridmomPaced = true
   globalThis.fetch = paced
 }
 
@@ -197,7 +197,7 @@ function isLogin(input, init) {
 
   const raw = request ? request.url : String(input)
   try {
-    // ACSM's login route. champctl's own `/api/login` is not it: that one
+    // ACSM's login route. GridMom's own `/api/login` is not it: that one
     // reaches ACSM's, and pacing both would spend two slots for one login.
     return new URL(raw).pathname.replace(/\/$/, "") === "/login"
   } catch {

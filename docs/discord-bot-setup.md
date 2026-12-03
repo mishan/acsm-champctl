@@ -1,13 +1,13 @@
 # Setting up the Discord bot
 
-How to get `champctl-bot` running, from an empty Discord server to a driver
+How to get `gridmom bot` running, from an empty Discord server to a driver
 uploading their own livery. Follow it in order; each step checks the one before
 it.
 
 This is the operator's runbook. Why the design is shaped this way — the identity
 mapping, the size limits, the credential split — is
 [`docs/discord-livery-upload.md`](discord-livery-upload.md). Full flag lists are
-in [commands.md](commands.md#champctl-bot).
+in [commands.md](commands.md#gridmom bot).
 
 ## What you end up running
 
@@ -16,9 +16,9 @@ accident of deployment:
 
 | Process | Holds | Does |
 | --- | --- | --- |
-| `champctl-bot serve` | Discord token | Answers `/livery`. Writes uploads to the queue. |
-| `champctl-liveries --drain --push --watch` | ACSM credentials | Takes the queue and puts it on the game server. |
-| `champctl-upload` | nothing | Serves one-time upload links and the carset download. |
+| `gridmom bot serve` | Discord token | Answers `/livery`. Writes uploads to the queue. |
+| `gridmom liveries --drain --push --watch` | ACSM credentials | Takes the queue and puts it on the game server. |
+| `gridmom upload` | nothing | Serves one-time upload links and the carset download. |
 
 **No process holds two of those things, and there is no flag that would give it
 them.** The bot cannot write to your game server; the upload server — the one
@@ -29,8 +29,8 @@ You need the first two. The third is optional and covered in step 8.
 
 ## Before you start
 
-- champctl installed, with `acsmBaseUrl` set in your league profile and the
-  championship export readable — `champctl-liveries <championship-id> --drain`
+- GridMom installed, with `acsmBaseUrl` set in your league profile and the
+  championship export readable — `gridmom liveries <championship-id> --drain`
   with no `--push` is a preview that reads it and writes nothing. The bot is a
   front end for machinery that has to work first.
 - Permission to add an application to your Discord server.
@@ -46,15 +46,15 @@ gives you — Discord shows it once.
 Put it in the environment:
 
 ```sh
-export CHAMPCTL_DISCORD_TOKEN='…'
+export GRIDMOM_DISCORD_TOKEN='…'
 ```
 
 **There is no `--token` flag,** and that is on purpose: a token on a command
-line is in your shell history and in every `ps` listing on the box. `champctl-bot`
+line is in your shell history and in every `ps` listing on the box. `gridmom bot`
 errors if you try.
 
 You do not need to enable any Privileged Gateway Intents, and you should not.
-champctl requests none unless you set `qualiVoiceMove` (step 11), and then only
+GridMom requests none unless you set `qualiVoiceMove` (step 11), and then only
 `Guilds` and `GuildVoiceStates`, which aren't privileged: intents are a
 subscription to events, and interactions arrive without one. The roles and channel an upload clamp checks come in the
 interaction payload rather than from `GuildMembers`.
@@ -131,7 +131,7 @@ league configuration, not a secret. The token is the secret.
 Three things to get right:
 
 - **`livery` must be present or `serve` refuses to start.** Absent means the
-  league has no self-serve uploads, and champctl would rather not start than
+  league has no self-serve uploads, and GridMom would rather not start than
   register commands that accept anything from anyone.
 - **`channelIds` and `roleIds` are ANDed, and an empty or absent list means
   unrestricted.** Worth reading twice: set `roleIds` and leave `channelIds` out
@@ -154,7 +154,7 @@ All three processes open the same SQLite file. It holds the queue, the claims
 and the upload tokens, and it is what the credential split is built on.
 
 ```sh
-export CHAMPCTL_STORE=/var/lib/champctl/liveries.db
+export GRIDMOM_STORE=/var/lib/gridmom/liveries.db
 ```
 
 Without it, each process defaults to `data/liveries/liveries.db` **relative to
@@ -168,7 +168,7 @@ that starts one of them.
 Check the wiring before committing to a long-running process:
 
 ```sh
-champctl-bot serve --register-only
+gridmom bot serve --register-only
 ```
 
 It connects, publishes `/livery`, prints `Registered /livery in <guild>`, and
@@ -180,7 +180,7 @@ option for an hour.
 Then start it properly:
 
 ```sh
-champctl-bot serve
+gridmom bot serve
 ```
 
 It prints where uploads are going and stays up until stopped. Run it under
@@ -197,15 +197,15 @@ This is the process that holds ACSM credentials, and the only one that writes to
 the game server:
 
 ```sh
-export CHAMPCTL_USERNAME='…'
-export CHAMPCTL_PASSWORD='…'
-champctl-liveries --drain --push --watch
+export GRIDMOM_USERNAME='…'
+export GRIDMOM_PASSWORD='…'
+gridmom liveries --drain --push --watch
 ```
 
 Given no championship it applies whatever is queued, each to the championship
 the bot queued it for, so there's nothing to change when a season ends.
 
-Do one pass by hand first, `champctl-liveries <championship-id> --drain --push`
+Do one pass by hand first, `gridmom liveries <championship-id> --drain --push`
 for the championship with uploads waiting, and read what it says before letting
 it loop.
 
@@ -213,13 +213,13 @@ Liveries appear at the next practice start. The drain never restarts a practice
 session — a driver uploading at 8pm must not be able to disconnect everyone in
 practice over a cosmetic change — and the bot's reply tells them so.
 
-Every championship save is checked after it lands. champctl backs the
+Every championship save is checked after it lands. GridMom backs the
 championship up first (logged in, beside the queue database) and compares it
 afterwards; if anything besides the liveries changed, or the check couldn't run,
 liveries stop for that championship — the watcher stays up and writes nothing —
 until someone restores it from the backup the error names and presses Resume on
-the championship in champctl web, or runs
-`champctl-liveries <championship-id> --clear-halt`.
+the championship in GridMom web, or runs
+`gridmom liveries <championship-id> --clear-halt`.
 
 **Now turn on `autoApply`** in the profile and restart the bot. The setting is
 only ever a promise about this drain, and the bot checks rather than trusts it:
@@ -239,12 +239,12 @@ client to carry:
   upload
 
 ```sh
-champctl-upload --port 8477 --host 127.0.0.1
+gridmom upload --port 8477 --host 127.0.0.1
 ```
 
 Bind it to localhost and put a TLS terminator in front. **The link has to be
 https** — the token travels in the URL, so plain HTTP puts a bearer credential in
-every proxy log between the driver and the server, and champctl refuses to mint
+every proxy log between the driver and the server, and GridMom refuses to mint
 a link that would rather than downgrading quietly. `http://localhost` is allowed
 while you are developing.
 
@@ -255,7 +255,7 @@ Then point the bot at it:
 ```
 
 Restart the bot, and `/livery upload-url` and `/livery carset` start working.
-A mount path is fine — `https://example.com/champctl/` works, and champctl
+A mount path is fine — `https://example.com/gridmom/` works, and GridMom
 matches the links it minted under it.
 
 ## 9. Check it end to end
@@ -267,7 +267,7 @@ As a driver, in a channel the clamp allows:
    form agrees. That announcement is the whole verification story — read it.
 2. `/livery upload` with a zip of your skin folder: a `.dds`, its
    `preview.jpg`, and `ui_skin.json`.
-3. `champctl-liveries <id> --claims` should list you.
+3. `gridmom liveries <id> --claims` should list you.
 4. Within an interval or two, the drain logs what it applied.
 5. `/livery carset` hands back everyone's liveries as one archive for Content
    Manager, if you set up step 8.
@@ -277,13 +277,13 @@ with the file, so a driver can fix it without an admin.
 
 ## 10. The nightly report, the weekly announcement and the standings
 
-Separate from all of the above and worth having regardless: `champctl-bot
+Separate from all of the above and worth having regardless: `gridmom bot
 report` posts what gridmom found into `adminChannelId`. It is a one-shot command
 for cron or a timer, not a service, and it needs no `guildId` and no `livery`
 section.
 
 ```sh
-champctl-bot report
+gridmom bot report
 ```
 
 Exit codes let a timer decide whether to page anyone: `0` nothing worth
@@ -291,13 +291,13 @@ reporting, `1` warnings only, `2` at least one error or a championship that
 could not be read, `3` the run itself failed. `--dry-run` prints what it would
 post and talks to nobody.
 
-`champctl-bot announce` posts the next round — track, quali time, format and a
+`gridmom bot announce` posts the next round — track, quali time, format and a
 link to the championship — into `announceChannelId`. Also one-shot and also
 for cron: run it once a week and it takes the next round with no results whose
 quali hasn't gone by, so the entry needs no round number.
 
 ```sh
-champctl-bot announce <championship-id> --dry-run
+gridmom bot announce <championship-id> --dry-run
 ```
 
 It exits `0` when it posts, and also when the season has nothing left, so a
@@ -307,22 +307,22 @@ for a championship it can't read. ACSM has its own Discord integration and
 may already say some of this; `discord.announce` in the profile turns parts
 off, and [configuration.md](configuration.md) lists them.
 
-`champctl-bot standings <championship-id>` posts the championship table into
+`gridmom bot standings <championship-id>` posts the championship table into
 `announceChannelId` — ACSM's own numbers where the manager serves them, worked
 out from the export where it doesn't. It exits `0` when it posts or nobody has
-scored yet, `1` when it posted but ACSM's numbers and champctl's disagree —
+scored yet, `1` when it posted but ACSM's numbers and GridMom's disagree —
 worth a look, since one of them is wrong — and `2` when there is nothing it can
 honestly post. The export fallback refuses the parts of ACSM's scoring nobody
 has measured; [commands.md](commands.md#standings) lists which, and why.
 
-`champctl-bot trophies` posts a finished championship's top three into
+`gridmom bot trophies` posts a finished championship's top three into
 `trophyChannelId` — BATL's #trophy-room — as an image of ACSM's own podium
 cards: each driver's car in their skin, "1st Place", their name. A
 multi-class championship gets one image per class. Run it nightly; it posts a
 championship once, the night after its last round, and remembers that it has
 in the database `--store` names. Only championships that finished in the past
 week count (`--days` changes that), so the first night doesn't post every
-season the league has run. `champctl-bot trophy <championship-id>` posts one
+season the league has run. `gridmom bot trophy <championship-id>` posts one
 on demand, whether or not it has been posted before. With `postStandingsWhenRaced`, `serve`
 posts the podium itself straight after the last round's standings, and the
 nightly run is only a backstop. After each earlier round it tells `adminChannelId`
@@ -330,7 +330,7 @@ about any skin a driver is set to that has no preview on the server: its card
 on the podium would be blank.
 
 ```sh
-champctl-bot trophy <championship-id> --dry-run --out podiums/
+gridmom bot trophy <championship-id> --dry-run --out podiums/
 ```
 
 draws it without posting, and saves the image to look at first.
@@ -462,8 +462,8 @@ Move or delete old ones before it fills; the bot says so when it can't make or
 move another.
 
 The bot reads the recordings and the car and track files. In the compose
-deployment that's the shared data volume and `CHAMPCTL_AC_ROOT`, as for the
-recorder. Set `CHAMPCTL_REPLAY_URL` for the clip's link.
+deployment that's the shared data volume and `GRIDMOM_AC_ROOT`, as for the
+recorder. Set `GRIDMOM_REPLAY_URL` for the clip's link.
 
 ## 14. Optional: choosing next season's cars and tracks
 
@@ -566,7 +566,7 @@ an info message someone posted by hand gets taken over.
 
 `/championship content`, for the same `adminRoleId`, reads Server Manager's
 installed cars and tracks again now and says what changed, as the "Re-read
-installed cars and tracks" button on champctl web's home screen does. champctl
+installed cars and tracks" button on GridMom web's home screen does. GridMom
 reads them again every day anyway; this is for a car installed in Server
 Manager directly that's wanted before then. The list in use stays until the new
 one is in, so pressing it needlessly costs a few seconds of reading.
@@ -596,14 +596,14 @@ channel, and **Manage Messages** to delete a message it's replacing.
 | `No Discord channel <id>. Check …` | The id is wrong, or the bot is not in that server or cannot see that channel. The message names the setting the id came from. |
 | `Missing Permissions` from `announce` or `standings` | The announcement channel stops members posting. Give the bot's role Send Messages on that channel (step 2). |
 | `/livery` missing in Discord | Registered in a different guild, or the bot is not in this server. Re-run `--register-only` and read the guild id it prints. |
-| Uploads accepted, nothing on the server | The drain is not running, or it is on a different `CHAMPCTL_STORE`. Check `champctl-liveries <id> --drain` by hand. |
+| Uploads accepted, nothing on the server | The drain is not running, or it is on a different `GRIDMOM_STORE`. Check `gridmom liveries <id> --drain` by hand. |
 | Drivers told an admin will apply it, with `autoApply` on | No drain heartbeat in the last 30 minutes. The watcher is not running (step 7). |
 | `"…" isn't on the entry list` | The name must match exactly. Check spacing and case against ACSM. |
 | Bot answers in one channel but not another | `channelIds` clamp. Empty or absent means anywhere; a list means only those. |
 
 ## What the bot cannot do
 
-Worth knowing before you give it a permission it does not need. `champctl-bot`
+Worth knowing before you give it a permission it does not need. `gridmom bot`
 holds no ACSM credentials on any code path, and `src/bot/` importing anything
 from the write path is a failing test rather than a code review note. Everything
 it can do to a league is say something in a channel, write a driver's zip to

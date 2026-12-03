@@ -1,12 +1,12 @@
 /**
- * Every livery champctl has put on a championship's cars, kept for the life of
+ * Every livery GridMom has put on a championship's cars, kept for the life of
  * the championship (docs/discord-livery-upload.md §6).
  *
  * The reason this exists is the carset. A livery on the server is only half the
  * job: everyone else on the grid needs the files too, or they see the default
  * skin where a car should be. Leagues solve that today by somebody maintaining
  * an archive by hand, which is the job the Discord upload flow exists to
- * delete — so champctl has to keep the bytes it applied and be able to hand
+ * delete — so GridMom has to keep the bytes it applied and be able to hand
  * them back as one installable pack.
  *
  * Three decisions shape the schema.
@@ -47,7 +47,7 @@ export type LiverySource = "zip" | "discord" | "import" | "unknown"
 /**
  * The championship id imported liveries are kept under.
  *
- * Skins from before champctl, collected by hand over past seasons. They belong
+ * Skins from before GridMom, collected by hand over past seasons. They belong
  * to no championship, and every championship racing their car gets them; one
  * a season uploaded wins over one imported into the same folder.
  */
@@ -66,7 +66,7 @@ export interface StoredLivery {
   source: LiverySource
   /** First time this driver and car had any livery recorded. */
   firstAppliedAt: string
-  /** Last time champctl applied this one. Moves even when nothing changed. */
+  /** Last time GridMom applied this one. Moves even when nothing changed. */
   appliedAt: string
 }
 
@@ -178,7 +178,7 @@ const MIGRATIONS: Migration[] = [
     name: "liveries: the cars a championship races, and the skins that came with a car",
     up: (db) => {
       db.exec(`
-        -- Recorded wherever champctl reads the championship, so the carset can be
+        -- Recorded wherever GridMom reads the championship, so the carset can be
         -- built by a process that never does.
         CREATE TABLE IF NOT EXISTS championship_car (
           championship_id  TEXT NOT NULL,
@@ -218,7 +218,7 @@ interface FileRow {
   body: Uint8Array
 }
 
-/** Anything not written by this version of champctl reads back as `unknown`. */
+/** Anything not written by this version of GridMom reads back as `unknown`. */
 function sourceOf(value: string): LiverySource {
   return value === "zip" || value === "discord" || value === "import" ? value : "unknown"
 }
@@ -256,7 +256,7 @@ export class SqliteLiveryStore implements LiveryRecorder {
   }
 
   static async open(path: string, options: OpenOptions = {}): Promise<SqliteLiveryStore> {
-    // 0700 on a directory champctl creates, matching the archive: this holds
+    // 0700 on a directory GridMom creates, matching the archive: this holds
     // driver names and the artwork drivers submitted, and the default under a
     // 0022 umask is readable by every other account on a league VPS. An
     // existing directory is the operator's to set.
@@ -524,7 +524,7 @@ export class SqliteLiveryStore implements LiveryRecorder {
   /**
    * The path this championship's carset is served from, minting one if needed.
    *
-   * Read by the bot to tell a driver where to get it, and by `champctl-upload`
+   * Read by the bot to tell a driver where to get it, and by `gridmom upload`
    * to answer. Both processes see the same row because they share this file,
    * which is the same reason the queue works.
    */

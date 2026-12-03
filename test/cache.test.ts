@@ -9,7 +9,7 @@ import { forgetCachedResponses, SqliteCache } from "../src/acsm/cache.js"
 let root: string
 
 beforeEach(async () => {
-  root = await mkdtemp(join(tmpdir(), "champctl-cache-"))
+  root = await mkdtemp(join(tmpdir(), "gridmom-cache-"))
 })
 
 afterEach(async () => {
@@ -181,7 +181,7 @@ describe("SqliteCache", () => {
   })
 
   it("keeps giving back space while it stays open", async () => {
-    // champctl-serve never closes its handle, and SQLite only shrinks a WAL
+    // gridmom serve never closes its handle, and SQLite only shrinks a WAL
     // on close unless told to, so a long-running cache must shrink open.
     const c = await open()
     for (let i = 0; i < 2000; i++) await c.set(`https://acsm.example/${i}`, "x".repeat(10_000))

@@ -533,9 +533,9 @@ describe("the bot cannot write to ACSM", () => {
     expect(importers.map((f) => basename(f))).toEqual(["discord.ts"])
   })
 
-  // The same wall around champctl-mcp, which hands whatever a model asks for
+  // The same wall around gridmom mcp, which hands whatever a model asks for
   // to the tools it serves: none of them may reach a write.
-  it("is matched by champctl-mcp, which reaches nothing in the write path either", () => {
+  it("is matched by gridmom mcp, which reaches nothing in the write path either", () => {
     const mcp = [
       join(srcDir, "cli", "mcp.ts"),
       ...readdirSync(join(srcDir, "mcp")).map((f) => join(srcDir, "mcp", f)),
@@ -554,7 +554,7 @@ describe("the bot cannot write to ACSM", () => {
     // exact shape a "just this once" convenience takes — passed every test in
     // this file. Written to a scratch file rather than to src/, because a
     // fixture that lived in src/ would fail the very tests it exists to check.
-    const scratch = join(tmpdir(), `champctl-guard-${process.pid}.ts`)
+    const scratch = join(tmpdir(), `gridmom-guard-${process.pid}.ts`)
     writeFileSync(
       scratch,
       [
@@ -598,7 +598,7 @@ describe("the bot cannot write to ACSM", () => {
 describe("the CLI", () => {
   it("refuses a token on the command line", () => {
     // It would be in shell history and in every ps listing on the box.
-    expect(() => parseArgs(["report", "--token", "hunter2"])).toThrow(/CHAMPCTL_DISCORD_TOKEN/)
+    expect(() => parseArgs(["report", "--token", "hunter2"])).toThrow(/GRIDMOM_DISCORD_TOKEN/)
   })
 
   it("has no way to be given ACSM credentials", () => {

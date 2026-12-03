@@ -43,7 +43,7 @@ interface PickerProps {
    * The list is still on its way.
    *
    * Distinct from an empty one: reading what a manager has installed means
-   * walking its `/cars` pages, which takes real time the first time champctl
+   * walking its `/cars` pages, which takes real time the first time GridMom
    * ever talks to it. Showing "couldn't read what's installed" during that
    * says something false about a request still in flight.
    */

@@ -1,5 +1,5 @@
 /**
- * What `champctl-bot standings` tells cron: the exit code for each way a run
+ * What `gridmom bot standings` tells cron: the exit code for each way a run
  * can end.
  *
  * `resolveStandings` has its own tests in standings.test.ts, which check what
@@ -92,7 +92,7 @@ afterEach(() => {
 const run = (r: AcsmReader, ...flags: string[]) =>
   runStandings(r, parseArgs(["standings", ID, ...flags]), "https://acsm.example", post)
 
-describe("champctl-bot standings exit codes", () => {
+describe("gridmom bot standings exit codes", () => {
   it("exits 0 when ACSM and the export agree", async () => {
     expect(await run(reader(scorable(), acsmSays(25, 18)))).toBe(0)
     expect(posted).not.toEqual([])
@@ -116,7 +116,7 @@ describe("champctl-bot standings exit codes", () => {
     expect(err).toContain("disagreement")
   })
 
-  it("exits 1 when ACSM answers in a shape champctl can't read, even with the export to fall on", async () => {
+  it("exits 1 when ACSM answers in a shape GridMom can't read, even with the export to fall on", async () => {
     const unreadable = async (): Promise<unknown> => ({ Classes: [{ Name: "RSS", Drivers: [] }] })
     expect(await run(reader(scorable(), unreadable))).toBe(1)
     expect(posted).not.toEqual([])

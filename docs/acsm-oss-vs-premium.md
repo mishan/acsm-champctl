@@ -7,7 +7,7 @@ run against each. 35 live tests pass on both.
 
 **Detect structurally where you can; use the version only where you can't.**
 
-A version check is a claim about every build that will ever exist. champctl
+A version check is a claim about every build that will ever exist. GridMom
 already carried "1.7.9 does X" comments that turned out to be wrong about
 2.4.5, and this repo has now been bitten twice by reasoning about a build
 instead of asking it. Most differences below are read off the response, not off
@@ -18,7 +18,7 @@ need the version.
 well as the public one. `IsPremium` in the healthcheck is the honest signal;
 the major-version fallback is for a build that reports neither.
 
-## Differences, and how champctl handles each
+## Differences, and how GridMom handles each
 
 | | 1.7.9 | 2.4.x | How it's decided |
 |---|---|---|---|
@@ -44,10 +44,10 @@ That is the property that actually matters, and it needs no knowledge of either
 build.
 
 **The import path already worked.** `detectImportMechanism` reads the page, so
-champctl drove 1.7.9's textarea import correctly the first time it was pointed
+GridMom drove 1.7.9's textarea import correctly the first time it was pointed
 at one. The only thing that needed changing was a *test* asserting multipart.
 
-## Not a champctl difference: 1.7.9 needs a content tree
+## Not a GridMom difference: 1.7.9 needs a content tree
 
 1.7.9's event edit form enumerates tracks to build its dropdown and returns 500
 without one:
@@ -57,7 +57,7 @@ couldn't build championship race
 error="open .../assetto/content/tracks: no such file or directory"
 ```
 
-Eleven live tests failed on this and every one of them looked like a champctl
+Eleven live tests failed on this and every one of them looked like a GridMom
 bug. `assetto/system` is enough for 1.7.9 to skip steamcmd, but not enough to
 render the form; the harness creates `assetto/content/tracks` and
 `assetto/content/cars` as well. 2.4.x builds a barebones install itself and

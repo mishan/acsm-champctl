@@ -99,7 +99,7 @@ export async function currentChampionship(
       return {
         problem:
           `I can't read the championship this server is set up for (${o.pinned}). ` +
-          `That's a champctl problem rather than anything you did — tell an admin. ` +
+          `That's a GridMom problem rather than anything you did — tell an admin. ` +
           `(${e instanceof Error ? e.message : String(e)})`,
       }
     }

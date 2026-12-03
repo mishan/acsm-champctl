@@ -1,5 +1,5 @@
 /**
- * Shared handling for the SQLite files champctl creates.
+ * Shared handling for the SQLite files GridMom creates.
  *
  * Both databases hold league data — the response cache stores whole response
  * bodies, so entry lists with driver names and Steam GUIDs, and the archive
@@ -49,14 +49,14 @@ export interface Migration {
  * Where each component's schema version is recorded.
  *
  * A table rather than `PRAGMA user_version`, which would be the obvious choice
- * for one schema per file. champctl puts four in one file — the queue, the
+ * for one schema per file. GridMom puts four in one file — the queue, the
  * livery store, the claims and the upload tokens — because the whole credential
  * split turns on the bot and the drain sharing exactly one thing. `user_version`
  * is per *file*, so four independent migration lists would have overwritten each
  * other's count and left the file describing itself wrongly.
  */
 const VERSIONS = `
-CREATE TABLE IF NOT EXISTS champctl_schema (
+CREATE TABLE IF NOT EXISTS gridmom_schema (
   component  TEXT PRIMARY KEY,
   version    INTEGER NOT NULL
 ) STRICT;
@@ -82,15 +82,15 @@ export function migrate(
   db.exec(VERSIONS)
   const versionNow = () => {
     const row = db
-      .prepare("SELECT version FROM champctl_schema WHERE component = ?")
+      .prepare("SELECT version FROM gridmom_schema WHERE component = ?")
       .get(component) as { version: number } | undefined
     return Number(row?.version ?? 0)
   }
   const refuseNewer = (at: number) => {
     if (at > migrations.length) {
       throw new Error(
-        `The ${component} tables in this database are at schema version ${at} and this champctl ` +
-          `only knows ${migrations.length}. It was written by a newer version — upgrade champctl ` +
+        `The ${component} tables in this database are at schema version ${at} and this GridMom ` +
+          `only knows ${migrations.length}. It was written by a newer version — upgrade GridMom ` +
           `rather than letting this one write to it.`,
       )
     }
@@ -102,7 +102,7 @@ export function migrate(
     const step = migrations[i] as Migration
     db.exec("BEGIN IMMEDIATE")
     // Processes sharing a file start together after a deploy: another may
-    // have run this step, or a newer champctl more, between the read above
+    // have run this step, or a newer GridMom more, between the read above
     // and this lock.
     const locked = versionNow()
     if (locked > i) {
@@ -113,7 +113,7 @@ export function migrate(
     try {
       step.up(db)
       db.prepare(
-        `INSERT INTO champctl_schema (component, version) VALUES (?, ?)
+        `INSERT INTO gridmom_schema (component, version) VALUES (?, ?)
          ON CONFLICT(component) DO UPDATE SET version = excluded.version`,
       ).run(component, i + 1)
       db.exec("COMMIT")
@@ -129,7 +129,7 @@ export function migrate(
 
 /**
  * A store's database to read and never write: no migration, no change to its
- * mode, and refused unless its tables are at exactly the version this champctl
+ * mode, and refused unless its tables are at exactly the version this GridMom
  * knows. A reader on an older or newer schema than the writer beside it would
  * misread it, and one that migrated would change it under the writer's feet.
  */
@@ -142,13 +142,13 @@ export function openForReading(
   try {
     db.exec("PRAGMA busy_timeout = 5000")
     const row = db
-      .prepare("SELECT version FROM champctl_schema WHERE component = ?")
+      .prepare("SELECT version FROM gridmom_schema WHERE component = ?")
       .get(component) as { version: number } | undefined
     const at = Number(row?.version ?? 0)
     if (at !== migrations.length) {
       throw new Error(
-        `The ${component} tables in ${path} are at schema version ${at}, and this champctl reads ` +
-          `version ${migrations.length}. Run the same champctl as the one that writes them.`,
+        `The ${component} tables in ${path} are at schema version ${at}, and this GridMom reads ` +
+          `version ${migrations.length}. Run the same GridMom as the one that writes them.`,
       )
     }
     return db
@@ -168,10 +168,10 @@ export function openForReading(
  * produced two databases, a queue nothing drained, and drivers told "queued for
  * an admin" for ever, with no error anywhere.
  *
- * `CHAMPCTL_STORE` is the fix that survives a unit file. `--store` still wins,
+ * `GRIDMOM_STORE` is the fix that survives a unit file. `--store` still wins,
  * because an operator naming a path on the command line means it.
  */
 export function defaultStorePath(): string {
-  const configured = process.env["CHAMPCTL_STORE"]?.trim()
+  const configured = process.env["GRIDMOM_STORE"]?.trim()
   return configured ? resolve(configured) : resolve(process.cwd(), "data/liveries/liveries.db")
 }

@@ -28,7 +28,7 @@ export const EntryListType = {
 export type EntryListTypeValue = (typeof EntryListType)[keyof typeof EntryListType]
 
 /**
- * The logical session champctl talks about. NOT the literal JSON key.
+ * The logical session GridMom talks about. NOT the literal JSON key.
  *
  * ACSM's `SessionType` is a Go string type whose constants are `"BOOK"`,
  * `"PRACTICE"`, `"QUALIFY"` and `"RACE"` (`config_ini.go`) — uppercase and
@@ -302,7 +302,7 @@ export interface Championship extends Unknowns {
    * These sat on `RaceSetup` here for months, and everything downstream
    * agreed: the BATL profile put them in `baseline.raceSetup`, the emitter
    * wrote them into every event, and `signup.no-slot` read them back off an
-   * event. Measured against a real 2.4.5 export of a championship champctl
+   * event. Measured against a real 2.4.5 export of a championship GridMom
    * itself created — five events, 129 `RaceSetup` keys each, and neither field
    * on any of them, while the championship object carries exactly one of each.
    * Go marshals every struct field, so absent from `RaceSetup` means not on
@@ -325,7 +325,7 @@ export interface Championship extends Unknowns {
    * There are two fields and only one of them is populated. On 2.4.x the real
    * car is `SpectatorCars[0]` — BATL's is a `ford_transit` called "BATL TV" —
    * while the singular `SpectatorCar` is present and blank, an `Entrant` with
-   * `Model: ""` and a nil UUID. champctl read the singular one, so every
+   * `Model: ""` and a nil UUID. GridMom read the singular one, so every
    * question it asked about "the spectator model" was asked about an empty
    * string: the emitter left the van out of `RaceSetup.Cars`, and the check
    * for a spectator car with no model fired on a championship whose spectator
@@ -359,7 +359,7 @@ export interface ChampionshipSummary extends Unknowns {
 /**
  * `/healthcheck.json`, which every build answers without credentials.
  *
- * Only the fields champctl reads are named, and all of them are optional: this
+ * Only the fields GridMom reads are named, and all of them are optional: this
  * is the one response that has to parse on a build nobody has seen yet, since
  * it is what tells us which build we are talking to. See `dialect.ts`.
  */

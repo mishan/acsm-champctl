@@ -1,5 +1,5 @@
 /**
- * champctl in a browser, against a real Server Manager.
+ * GridMom in a browser, against a real Server Manager.
  *
  * The one thing only this suite can prove: that the requests leaving the
  * bundled client are the routes the server actually serves. `client/src/api.ts`
@@ -26,8 +26,8 @@ import { SOURCE_NAME_VAR } from "./seed.js"
 // No skip gate: `playwright.config.ts` refuses to load without a manager to
 // drive, so reaching here means there is one.
 
-const USERNAME = process.env["CHAMPCTL_LIVE_USERNAME"] ?? "admin"
-const PASSWORD = process.env["CHAMPCTL_LIVE_PASSWORD"] ?? ""
+const USERNAME = process.env["GRIDMOM_LIVE_USERNAME"] ?? "admin"
+const PASSWORD = process.env["GRIDMOM_LIVE_PASSWORD"] ?? ""
 
 /**
  * Signed in, on the championship list.
@@ -48,7 +48,7 @@ async function signIn(page: Page): Promise<void> {
  * The championship the write flow created, so a run doesn't leave one behind.
  *
  * `seed.ts` removes what it seeded; this is the other half, and without it a
- * manager collects a "champctl e2e <timestamp>" every time anyone runs the
+ * manager collects a "GridMom e2e <timestamp>" every time anyone runs the
  * suite. Its own session because a Playwright worker cannot reach into global
  * setup's — one more login, at the end, against a manager that allows five in
  * twenty seconds.
@@ -56,7 +56,7 @@ async function signIn(page: Page): Promise<void> {
 let created: string | undefined
 
 test.afterAll(async () => {
-  const baseUrl = process.env["CHAMPCTL_LIVE_URL"]
+  const baseUrl = process.env["GRIDMOM_LIVE_URL"]
   if (!created || !baseUrl) return
   const session = new AcsmSession({ baseUrl, rateLimit: false })
   await session.login({ username: USERNAME, password: PASSWORD })
@@ -116,7 +116,7 @@ test("signs in against the real manager and lists its championships", async ({ p
   // fresh harness has nothing to list. It doesn't any more — the suite seeds
   // one — and "resolved" was passing against an empty list while
   // `listChampionships` dropped every entry on the floor, because 2.4.15's
-  // list endpoint spells its keys in lowercase and champctl read `ID`. A
+  // list endpoint spells its keys in lowercase and GridMom read `ID`. A
   // screen that renders nothing is exactly what that bug looks like, so
   // "something rendered" has to mean a championship.
   const sourceName = process.env[SOURCE_NAME_VAR]
@@ -159,7 +159,7 @@ test("creates a championship and finalizes a round of it", async ({ page }) => {
   // By label. Position would be whatever the manager's ordering happens to be.
   await sources.selectOption({ label: sourceName as string })
 
-  const name = `champctl e2e ${Date.now()}`
+  const name = `gridmom e2e ${Date.now()}`
   await page.getByLabel(/^Name$/).fill(name)
   await page.getByRole("button", { name: /Add a round/ }).click()
   await pick(page, /Round 1 track/, "Spa")
@@ -178,7 +178,7 @@ test("creates a championship and finalizes a round of it", async ({ page }) => {
   await create.click()
   await expect(page.getByText(/Championship created/)).toBeVisible()
 
-  // Into the championship champctl says it made.
+  // Into the championship GridMom says it made.
   await page.getByRole("button", { name: /Open it/ }).click()
   await expect(page.getByRole("heading", { name })).toBeVisible()
   // Off the URL rather than out of the create response, so cleanup removes

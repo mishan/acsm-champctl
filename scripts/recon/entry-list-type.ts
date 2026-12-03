@@ -45,7 +45,7 @@ function candidate(entry: number | undefined, practice: number | undefined): Cha
   const c: Championship = {
     ...seed,
     ID: randomUUID(),
-    Name: `champctl EntryListType probe — safe to delete`,
+    Name: `gridmom EntryListType probe — safe to delete`,
     Events: (seed.Events ?? []).map((e) => ({ ...e, ID: randomUUID() })),
     Classes: (seed.Classes ?? []).map((k) => ({ ...k, ID: randomUUID() })),
   }
@@ -60,7 +60,7 @@ function candidate(entry: number | undefined, practice: number | undefined): Cha
 }
 
 const cases: [string, number | undefined, number | undefined][] = [
-  ["absent (what champctl used to send)", undefined, undefined],
+  ["absent (what GridMom used to send)", undefined, undefined],
   ["locked race, partially locked practice (what BATL asks for)", 1, 2],
   ["unlocked both", 0, 0],
 ]

@@ -98,7 +98,7 @@ export type SessionState = SessionResponse
 /**
  * A refusal the server described, with its code intact.
  *
- * The `message` is champctl's own sentence and is rendered verbatim — those are
+ * The `message` is GridMom's own sentence and is rendered verbatim — those are
  * written to be read by someone in a hurry, and paraphrasing them in the UI
  * would be a third copy of wording that already exists in two places. `code` is
  * what the UI branches on, so that reacting to "your session expired" never
@@ -150,7 +150,7 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
     throw new ApiFailure(
       0,
       "offline",
-      "Couldn't reach champctl. Nothing was sent. Check the connection and try again.",
+      "Couldn't reach gridmom. Nothing was sent. Check the connection and try again.",
     )
   }
 
@@ -162,7 +162,7 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
     throw new ApiFailure(
       res.status,
       described?.code ?? "unknown",
-      described?.message ?? `champctl answered ${res.status} and said nothing about why.`,
+      described?.message ?? `gridmom answered ${res.status} and said nothing about why.`,
     )
   }
   return body as T
@@ -280,7 +280,7 @@ export const api = {
   addSpectators: (planId: string): Promise<SpectatorAddResponse> =>
     request(`/spectator-plans/${encodeURIComponent(planId)}/apply`, { method: "POST" }),
 
-  /** Let champctl write the championship again after a save went wrong. */
+  /** Let GridMom write the championship again after a save went wrong. */
   clearLiveriesHalt: (id: string, haltedAt: string): Promise<{ cleared: boolean }> =>
     request(`/championships/${encodeURIComponent(id)}/liveries-halt/clear`, json({ haltedAt })),
 

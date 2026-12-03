@@ -169,8 +169,8 @@ export interface PlanOptions {
  * The per-entrant checkboxes are excluded for a different reason, and it is no
  * longer the one this comment used to give. `parseForm` now emits every
  * checkbox as "1" or "0", so they *are* attributable to entrants — "a browser
- * drops the unchecked ones" describes a payload champctl stopped producing.
- * They are excluded because champctl strips them before every POST (form.ts),
+ * drops the unchecked ones" describes a payload GridMom stopped producing.
+ * They are excluded because GridMom strips them before every POST (form.ts),
  * so it neither preserves nor promises them: guarding a value the write is
  * going to discard would refuse a save over a field nobody is protecting.
  */
@@ -188,7 +188,7 @@ const FINGERPRINT_EXCLUDED: ReadonlySet<string> = new Set<string>([
  * The reasoning is right and the conclusion was still wrong: measured on 2.4.5
  * and 2.4.15, the event form returns entrants in a different order on
  * *consecutive fetches of an unchanged page* — Go map iteration, randomised on
- * purpose. So the guard fired on every finalize, and `champctl-finalize
+ * purpose. So the guard fired on every finalize, and `gridmom finalize
  * --push` could not write at all.
  *
  * What the guard is for is someone being added, removed or edited between the
@@ -269,7 +269,7 @@ export function findEventForm(html: string, pageUrl: string, championshipId: str
   }
 
   // Only when the form carries the field. A build that doesn't render it is one
-  // champctl has never seen, and inventing the key would post a field ACSM
+  // GridMom has never seen, and inventing the key would post a field ACSM
   // didn't ask for — the opposite of round-tripping.
   if (count(form.fields, "TrackLayout") === 1) {
     setOne(form.fields, "TrackLayout", currentTrackLayout(html, getOne(form.fields, "Track") ?? ""))
@@ -283,7 +283,7 @@ export function findEventForm(html: string, pageUrl: string, championshipId: str
  *
  * Refuses rather than approximates, because there is no such thing as a
  * partially-correct track. ACSM's form can only hold what its selects offer, so
- * a value outside them is not a request champctl can honour — it is one that
+ * a value outside them is not a request GridMom can honour — it is one that
  * would land somewhere else and look like it worked, which is the exact failure
  * this whole area is being fixed for.
  */
@@ -305,7 +305,7 @@ function planVenue(
 
   // The set the form will actually accept. Empty means the page renders an
   // input rather than a select and has no opinion, so there is nothing to
-  // check against — every build champctl has met renders a select.
+  // check against — every build GridMom has met renders a select.
   const offered = offeredTracks(html)
   if (offered.size > 0 && !offered.has(track)) {
     throw new FinalizeError(

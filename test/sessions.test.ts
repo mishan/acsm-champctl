@@ -174,7 +174,7 @@ describe("the session cookie", () => {
     expect(attrs).toContain("Secure")
     expect(attrs).toContain("SameSite=Lax")
     expect(attrs).toContain(`Max-Age=${DEFAULT_TTL_MS / 1000}`)
-    expect(SESSION_COOKIE).toBe("champctl_session")
+    expect(SESSION_COOKIE).toBe("gridmom_session")
   })
 
   it("drops only Secure when a localhost dev server asks it to", () => {

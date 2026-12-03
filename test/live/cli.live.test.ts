@@ -85,10 +85,10 @@ describe.skipIf(!LIVE)("the CLIs against a real ACSM", () => {
 
   beforeAll(async () => {
     session = await liveSession()
-    tmp = await mkdtemp(join(tmpdir(), "champctl-cli-"))
+    tmp = await mkdtemp(join(tmpdir(), "gridmom-cli-"))
     // The write commands read these from the environment and nowhere else.
-    process.env["CHAMPCTL_USERNAME"] = config?.username
-    process.env["CHAMPCTL_PASSWORD"] = config?.password
+    process.env["GRIDMOM_USERNAME"] = config?.username
+    process.env["GRIDMOM_PASSWORD"] = config?.password
   }, 60_000)
 
   afterAll(async () => {
@@ -121,7 +121,7 @@ describe.skipIf(!LIVE)("the CLIs against a real ACSM", () => {
   const exportOf = (id: string) => live().getJson<Championship>(`/championship/${id}/export`)
 
   // -------------------------------------------------------------------------
-  // champctl-archive
+  // gridmom archive
   //
   // First on purpose. It fetches one export per championship on the server at
   // the reader's 5-per-20s, so every championship a later test creates would be
@@ -130,7 +130,7 @@ describe.skipIf(!LIVE)("the CLIs against a real ACSM", () => {
   // in production.
   // -------------------------------------------------------------------------
 
-  describe("champctl-archive", () => {
+  describe("gridmom archive", () => {
     it("archives what it finds, then reports nothing new the second time", async () => {
       await seeded()
       const db = join(tmp, "archive.db")
@@ -211,13 +211,13 @@ describe.skipIf(!LIVE)("the CLIs against a real ACSM", () => {
 
     it("needs no credentials at all", async () => {
       const { id } = await seeded()
-      const username = process.env["CHAMPCTL_USERNAME"]
-      const password = process.env["CHAMPCTL_PASSWORD"]
+      const username = process.env["GRIDMOM_USERNAME"]
+      const password = process.env["GRIDMOM_PASSWORD"]
       // `env.X = undefined` assigns the *string* "undefined", which is a
       // perfectly good username as far as a login is concerned. Deleting is the
       // only way to model "not set".
-      delete process.env["CHAMPCTL_USERNAME"]
-      delete process.env["CHAMPCTL_PASSWORD"]
+      delete process.env["GRIDMOM_USERNAME"]
+      delete process.env["GRIDMOM_PASSWORD"]
       try {
         const { code } = await cli(gridmomMain, [
           "check",
@@ -230,17 +230,17 @@ describe.skipIf(!LIVE)("the CLIs against a real ACSM", () => {
         ])
         expect(code).not.toBe(3)
       } finally {
-        if (username !== undefined) process.env["CHAMPCTL_USERNAME"] = username
-        if (password !== undefined) process.env["CHAMPCTL_PASSWORD"] = password
+        if (username !== undefined) process.env["GRIDMOM_USERNAME"] = username
+        if (password !== undefined) process.env["GRIDMOM_PASSWORD"] = password
       }
     }, 60_000)
   })
 
   // -------------------------------------------------------------------------
-  // champctl-finalize
+  // gridmom finalize
   // -------------------------------------------------------------------------
 
-  describe("champctl-finalize", () => {
+  describe("gridmom finalize", () => {
     it("previews without writing, which is the default and the safety property", async () => {
       const { id } = await seeded()
       const before = await exportOf(id)
@@ -318,7 +318,7 @@ describe.skipIf(!LIVE)("the CLIs against a real ACSM", () => {
 
     it("refuses to prompt with nothing on stdin, rather than writing unasked", async () => {
       // --push without --yes, and vitest gives the run no TTY. Exit 3 is
-      // "champctl failed"; what matters is that it is not 0 and nothing wrote.
+      // "GridMom failed"; what matters is that it is not 0 and nothing wrote.
       const { id } = await seeded()
       const before = await exportOf(id)
       const { code } = await cli(finalizeMain, [
@@ -354,7 +354,7 @@ describe.skipIf(!LIVE)("the CLIs against a real ACSM", () => {
       ])
       // 3, not 1. `1` is "nothing to do" and a round that doesn't exist is not
       // that — it's a usage mistake, which `reportUsageError` maps to 3 along
-      // with everything else under "champctl failed". Pinned because a cron job
+      // with everything else under "GridMom failed". Pinned because a cron job
       // reading these codes cannot tell a typo from a broken manager, and if
       // that ever needs separating, this test is where it will be noticed.
       expect(code, "a usage mistake is exit 3").toBe(3)
@@ -362,8 +362,8 @@ describe.skipIf(!LIVE)("the CLIs against a real ACSM", () => {
 
     it("needs credentials even to preview, and says so", async () => {
       const { id } = await seeded()
-      const username = process.env["CHAMPCTL_USERNAME"]
-      delete process.env["CHAMPCTL_USERNAME"]
+      const username = process.env["GRIDMOM_USERNAME"]
+      delete process.env["GRIDMOM_USERNAME"]
       try {
         const { code, err } = await cli(finalizeMain, [
           id,
@@ -376,20 +376,20 @@ describe.skipIf(!LIVE)("the CLIs against a real ACSM", () => {
           baseUrl,
         ])
         expect(code, "missing credentials is a usage mistake").toBe(3)
-        expect(err).toContain("CHAMPCTL_USERNAME")
+        expect(err).toContain("GRIDMOM_USERNAME")
       } finally {
-        if (username !== undefined) process.env["CHAMPCTL_USERNAME"] = username
+        if (username !== undefined) process.env["GRIDMOM_USERNAME"] = username
       }
     }, 60_000)
   })
 
   // -------------------------------------------------------------------------
-  // champctl-championship
+  // gridmom championship
   // -------------------------------------------------------------------------
 
-  describe("champctl-championship", () => {
+  describe("gridmom championship", () => {
     const spec = {
-      name: "champctl cli live",
+      name: "GridMom cli live",
       cars: ["rss_formula_hybrid_2021"],
       rounds: [{ track: "spa" }, { track: "suzuka" }],
       startDate: "2027-03-03",
@@ -428,7 +428,7 @@ describe.skipIf(!LIVE)("the CLIs against a real ACSM", () => {
     }, 60_000)
 
     it("imports a championship ACSM accepts, keyed the way ACSM reads sessions", async () => {
-      const name = `champctl cli import ${Date.now()}`
+      const name = `gridmom cli import ${Date.now()}`
       const { code } = await cli(monthMain, [
         "build",
         "--spec",

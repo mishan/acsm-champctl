@@ -34,7 +34,7 @@ if [ -z "$version" ] || ! git -C .. show-ref --verify --quiet "refs/origin-tags/
 fi
 
 # Not one-off `docker compose run` containers, such as an MCP session's.
-services=$(docker ps --filter label=com.docker.compose.project=champctl \
+services=$(docker ps --filter label=com.docker.compose.project=gridmom \
   --filter label=com.docker.compose.oneoff=False \
   --format '{{.Label "com.docker.compose.service"}}' | sort -u)
 if [ -z "$services" ]; then
@@ -45,7 +45,7 @@ fi
 
 # A recording still being written has a fresh mtime; practice is recorded
 # around the clock, so only qualifying and races count.
-live=$(docker compose exec -T recorder find /var/lib/champctl/recordings -type f \
+live=$(docker compose exec -T recorder find /var/lib/gridmom/recordings -type f \
   \( -name '*-qualify.*' -o -name '*-race.*' \) -mmin -2 2>/dev/null || true)
 if [ -n "$live" ] && [ "$during" = no ]; then
   echo "The recorder is writing a session:" >&2
@@ -64,7 +64,7 @@ fi
 was=$(git -C .. for-each-ref --points-at HEAD --format='%(refname:lstrip=2)' refs/origin-tags | head -1)
 was=${was:-$(git -C .. rev-parse --short HEAD)}
 git -C .. checkout --quiet --detach "refs/origin-tags/$version"
-export CHAMPCTL_VERSION="$version"
+export GRIDMOM_VERSION="$version"
 docker compose --profile '*' build -q $services
 docker compose --profile '*' up -d $services
 echo "Deployed $version (was $was)."

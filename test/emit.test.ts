@@ -1001,7 +1001,7 @@ describe("emitting a championship", () => {
   })
 
   it("refuses a round with a blank track, naming the round", () => {
-    // A spec is usually parsed JSON — champctl-championship reads one from a file —
+    // A spec is usually parsed JSON — gridmom championship reads one from a file —
     // so a blank track is a plausible typo. Left alone it emits Track: "",
     // which imports cleanly and then fails to load on race night.
     for (const track of ["", "   "]) {
@@ -1272,7 +1272,7 @@ describe("emitting a championship", () => {
   })
 
   it("keeps unmodelled template fields", () => {
-    // The whole point of template-and-overlay: a field champctl has never
+    // The whole point of template-and-overlay: a field GridMom has never
     // heard of survives into the emitted championship.
     const t = template() as Championship & { SomeFutureAcsmField?: unknown }
     t.SomeFutureAcsmField = { nested: true }

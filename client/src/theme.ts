@@ -13,7 +13,7 @@ export function applyTheme(theme: Record<string, string>, root = document.docume
   }
 }
 
-const KEY = "champctl.theme"
+const KEY = "gridmom.theme"
 
 /**
  * Kept in the browser so the next load starts in the league's colors. The

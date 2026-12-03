@@ -286,7 +286,7 @@ describe("describeControls", () => {
 
   it("finds the clone-me rows by ACSM's own id, wherever they sit", () => {
     // manager.js does `$("#entrantTemplate").remove()` on load, so a browser
-    // never submits that row and champctl always does. The id is exact where
+    // never submits that row and GridMom always does. The id is exact where
     // `hidden` is a guess — and here the template is not hidden at all, which is
     // what BATL's form actually looks like.
     const html = `<form action="${SUBMIT}">

@@ -545,7 +545,7 @@ describe("GatewayTransport.post", () => {
     await expect(post).rejects.not.toThrow(/adminChannelId/)
   })
 
-  it("says champctl, not gridmom, can't post into a channel of the wrong kind", async () => {
+  it("says GridMom, not gridmom, can't post into a channel of the wrong kind", async () => {
     const category = { isSendable: () => false, type: 4 }
     const post = GatewayTransport.wrapping(clientFinding(category)).post({
       channelId: "444444444444444444",

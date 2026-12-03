@@ -78,7 +78,7 @@ describe("championship tools", async () => {
   })
 
   it("falls back to the results when Server Manager won't say, and says when they can't be scored", async () => {
-    // The default points award pole and fastest lap, which champctl won't guess at.
+    // The default points award pole and fastest lap, which GridMom won't guess at.
     const refused = async () => Promise.reject(new Error("login required"))
     await expect(run(tools(refused), "get_standings", { championship: ID })).rejects.toThrow(
       /can't work these standings out: RSS awards points for pole position/,
@@ -201,13 +201,13 @@ describe("opening the bot's store to read", () => {
   })
 
   it.each([
-    ["one a newer champctl wrote", 99],
-    ["one this champctl hasn't migrated yet", 0],
+    ["one a newer GridMom wrote", 99],
+    ["one this GridMom hasn't migrated yet", 0],
   ])("refuses %s rather than misread it", async (_, version) => {
     const path = join(dir, "store.db")
     ;(await SqliteIncidentStore.open(path)).close()
     const db = new DatabaseSync(path)
-    db.prepare("UPDATE champctl_schema SET version = ? WHERE component = 'incidents'").run(version)
+    db.prepare("UPDATE gridmom_schema SET version = ? WHERE component = 'incidents'").run(version)
     db.close()
     expect(() => SqliteIncidentStore.openForReading(path)).toThrow(/schema version/)
   })
@@ -216,7 +216,7 @@ describe("opening the bot's store to read", () => {
     const path = join(dir, "store.db")
     ;(await SqliteIncidentStore.open(path)).close()
     const db = new DatabaseSync(path)
-    db.prepare("UPDATE champctl_schema SET version = 99 WHERE component = 'incidents'").run()
+    db.prepare("UPDATE gridmom_schema SET version = 99 WHERE component = 'incidents'").run()
     db.close()
     const stderr = vi.spyOn(process.stderr, "write").mockImplementation(() => true)
     expect(openStores(path)).toBeUndefined()

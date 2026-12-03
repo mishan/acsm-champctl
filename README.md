@@ -1,6 +1,6 @@
-# acsm-champctl
+# gridmom
 
-[![CI](https://github.com/mishan/acsm-champctl/actions/workflows/ci.yml/badge.svg)](https://github.com/mishan/acsm-champctl/actions/workflows/ci.yml)
+[![CI](https://github.com/mishan/gridmom/actions/workflows/ci.yml/badge.svg)](https://github.com/mishan/gridmom/actions/workflows/ci.yml)
 
 Championships, liveries, race recordings and incident reports for Assetto Corsa
 Server Manager.
@@ -11,19 +11,19 @@ The commands:
 | | |
 |---|---|
 | [`gridmom`](docs/commands.md#gridmom) | check a championship for the mistakes that ruin a race night |
-| [`champctl-archive`](docs/commands.md#champctl-archive) | keep a copy of every export the league has ever run |
-| [`champctl-finalize`](docs/commands.md#champctl-finalize) | set a race's format and push it |
-| [`champctl-championship`](docs/commands.md#champctl-championship) | create a championship from a template |
-| [`champctl-liveries`](docs/commands.md#champctl-liveries) | upload drivers' custom liveries and assign them |
-| [`champctl-serve`](docs/commands.md#champctl-serve) | the finalize and create-a-championship flows as a web UI, for people without a terminal |
-| [`champctl-upload`](docs/commands.md#champctl-upload) | take drivers' livery uploads from one-time links, holding no credentials |
-| [`champctl-bot`](docs/commands.md#champctl-bot) | GridMom in Discord: reports, announcements, standings, liveries, incident votes, the season vote, the Racers role and the championship info |
-| [`champctl-spectator`](docs/commands.md#champctl-spectator) | record every race, and find the incidents in it |
-| [`champctl-mcp`](docs/commands.md#champctl-mcp) | answer questions about the league for an MCP client, read-only |
+| [`gridmom archive`](docs/commands.md#gridmom archive) | keep a copy of every export the league has ever run |
+| [`gridmom finalize`](docs/commands.md#gridmom finalize) | set a race's format and push it |
+| [`gridmom championship`](docs/commands.md#gridmom championship) | create a championship from a template |
+| [`gridmom liveries`](docs/commands.md#gridmom liveries) | upload drivers' custom liveries and assign them |
+| [`gridmom serve`](docs/commands.md#gridmom serve) | the finalize and create-a-championship flows as a web UI, for people without a terminal |
+| [`gridmom upload`](docs/commands.md#gridmom upload) | take drivers' livery uploads from one-time links, holding no credentials |
+| [`gridmom bot`](docs/commands.md#gridmom bot) | GridMom in Discord: reports, announcements, standings, liveries, incident votes, the season vote, the Racers role and the championship info |
+| [`gridmom spectator`](docs/commands.md#gridmom spectator) | record every race, and find the incidents in it |
+| [`gridmom mcp`](docs/commands.md#gridmom mcp) | answer questions about the league for an MCP client, read-only |
 
 ## What it looks like
 
-`champctl-serve` against a Server Manager holding a made-up season, with
+`gridmom serve` against a Server Manager holding a made-up season, with
 gridmom's findings opened above the rounds:
 
 <img src="docs/images/rounds.png" alt="A championship's rounds, with gridmom's warning that round 4 starts an hour late">
@@ -94,7 +94,7 @@ and `--base-url`; `--help` on any of them is authoritative.
 | [docs/discord-bot-setup.md](docs/discord-bot-setup.md) | GridMom from application to every optional feature |
 | [docs/spectator.md](docs/spectator.md) | the race recorder and incident analysis |
 | [docs/mcp.md](docs/mcp.md) | the MCP server |
-| [docs/development.md](docs/development.md) | working on champctl itself, with [AGENTS.md](AGENTS.md) |
+| [docs/development.md](docs/development.md) | working on GridMom itself, with [AGENTS.md](AGENTS.md) |
 
 ## Status
 
@@ -115,7 +115,7 @@ recorded its races since October 2026. What's left:
   skins on the server yet, and whether Content Manager overwrites a skin folder
   when a carset is installed again.
 - **Standings come from the championship page.** `standings.json` wants a login
-  the bot doesn't have, and champctl's own scorer declines most of BATL's
+  the bot doesn't have, and GridMom's own scorer declines most of BATL's
   championships, since reversed-grid rounds, drop-worst and fastest-lap points
   are unmeasured.
 - **The nightly report has no memory.** It says the same thing every night until
@@ -131,11 +131,11 @@ recorded its races since October 2026. What's left:
 
 The finer-grained gaps are under "Known gaps" in
 [docs/development.md](docs/development.md); the original design is
-[`acsm-champctl-plan.md`](acsm-champctl-plan.md).
+[`gridmom-plan.md`](gridmom-plan.md).
 
 ## License
 
-MIT — see [LICENSE](LICENSE). champctl is deliberately public so another league
+MIT — see [LICENSE](LICENSE). GridMom is deliberately public so another league
 can run it with its own profile; nothing here is BATL-specific except
 `profiles/batl.json`.
 

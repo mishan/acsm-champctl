@@ -44,7 +44,7 @@ import {
 
 const PROFILE = testProfile()
 
-describe.skipIf(!LIVE)("champctl flows against a real ACSM", () => {
+describe.skipIf(!LIVE)("GridMom flows against a real ACSM", () => {
   // Optional, because vitest still runs afterAll when beforeAll throws. Typed
   // as always-present, the cleanup loop would then fail on an undefined
   // session and bury the real error — the one that says why the harness
@@ -114,7 +114,7 @@ describe.skipIf(!LIVE)("champctl flows against a real ACSM", () => {
   const nowhere = async (championshipId: string, eventId: string): Promise<string> => {
     const offered = offeredTracks(await live().getText(eventEditPath(championshipId, eventId)))
     for (let i = 0; ; i++) {
-      const name = `champctl_no_such_track_${i}`
+      const name = `gridmom_no_such_track_${i}`
       if (!offered.has(name)) return name
     }
   }
@@ -234,7 +234,7 @@ describe.skipIf(!LIVE)("champctl flows against a real ACSM", () => {
      * The sharpest failure this suite has caught, and the reason it exists.
      *
      * ACSM rewrites every checkbox to an explicit "1"/"0" in a submit handler,
-     * so its Go side reads the browser's "on" as false. champctl echoed the
+     * so its Go side reads the browser's "on" as false. GridMom echoed the
      * form back the way a browser would, `Race.Enabled=on` came back false, and
      * a single finalize took the event from three sessions to none — while
      * `applyFinalize` reported `eventSaved: true`. Nothing in 300-odd unit
@@ -265,7 +265,7 @@ describe.skipIf(!LIVE)("champctl flows against a real ACSM", () => {
         "a finalize must not drop sessions",
       ).toEqual(Object.keys(before.RaceSetup?.Sessions ?? {}).sort())
 
-      // The lengths champctl was not asked to change survive untouched.
+      // The lengths GridMom was not asked to change survive untouched.
       expect(sessionConfig(after, "Practice")?.Time).toBe(sessionConfig(before, "Practice")?.Time)
       expect(sessionConfig(after, "Qualifying")?.Time).toBe(
         sessionConfig(before, "Qualifying")?.Time,
@@ -278,7 +278,7 @@ describe.skipIf(!LIVE)("champctl flows against a real ACSM", () => {
      * ACSM renders `TrackLayout` as a select of every track's layouts with
      * nothing marked `selected`, so a browser-correct round-trip posts the
      * first option — a layout belonging to some other track. Every finalize
-     * champctl ran moved the round's layout, and no scripted-fetch test could
+     * GridMom ran moved the round's layout, and no scripted-fetch test could
      * have seen it: the fixture rendered a select that submits `""` under any
      * reading. Only a real manager's HTML has the shape that breaks.
      */
@@ -305,7 +305,7 @@ describe.skipIf(!LIVE)("champctl flows against a real ACSM", () => {
     /**
      * The repair, end to end, on a real manager.
      *
-     * This is the state BATL is in on rounds champctl has already touched:
+     * This is the state BATL is in on rounds GridMom has already touched:
      * a layout belonging to another track, which ACSM stores without complaint
      * and cannot render. Nothing but writing `TrackLayout` fixes it, and until
      * now nothing could write it.
@@ -338,7 +338,7 @@ describe.skipIf(!LIVE)("champctl flows against a real ACSM", () => {
 
     /**
      * A track this server doesn't have. ACSM's form cannot express it, so
-     * every payload champctl could send lands somewhere else — refusing is the
+     * every payload GridMom could send lands somewhere else — refusing is the
      * only answer that doesn't move a race without being asked.
      */
     it("refuses to move a round to a track that isn't installed", async () => {
@@ -489,7 +489,7 @@ describe.skipIf(!LIVE)("champctl flows against a real ACSM", () => {
         template,
         profile: PROFILE,
         spec: {
-          name: `champctl live ${Date.now()}`,
+          name: `gridmom live ${Date.now()}`,
           cars: ["rss_formula_hybrid_2021"],
           rounds: [{ track: "spa" }, { track: "suzuka" }],
           startDate: "2027-03-03",
@@ -530,7 +530,7 @@ describe.skipIf(!LIVE)("champctl flows against a real ACSM", () => {
         template: await loadFixture(SEED),
         profile: league,
         spec: {
-          name: `champctl live spectators ${Date.now()}`,
+          name: `gridmom live spectators ${Date.now()}`,
           cars: ["rss_formula_hybrid_2021"],
           rounds: [{ track: "spa" }],
           startDate: "2027-03-03",
@@ -552,7 +552,7 @@ describe.skipIf(!LIVE)("champctl flows against a real ACSM", () => {
         template,
         profile: PROFILE,
         spec: {
-          name: `champctl live noresults ${Date.now()}`,
+          name: `gridmom live noresults ${Date.now()}`,
           cars: ["rss_formula_hybrid_2021"],
           rounds: [{ track: "spa" }],
           startDate: "2027-03-03",

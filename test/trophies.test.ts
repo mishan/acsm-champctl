@@ -258,7 +258,7 @@ describe("posting podiums", () => {
 
   /** A manager with these championships and pages, and a store on disk. */
   const setup = async (champs: Championship[], pages: Record<string, string>) => {
-    dir = await mkdtemp(join(tmpdir(), "champctl-trophy-"))
+    dir = await mkdtemp(join(tmpdir(), "gridmom-trophy-"))
     const store = await SqliteTrophyStore.open(join(dir, "store.db"))
     const inner = new StaticAcsmReader(champs)
     const reader: AcsmReader = {

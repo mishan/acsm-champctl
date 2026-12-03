@@ -69,7 +69,7 @@ export async function exportAsReimportableCopy(
   const copy: Championship = regenerateIds({
     ...source,
     Name: name,
-    Description: "Created by champctl recon. Safe to delete.",
+    Description: "Created by GridMom recon. Safe to delete.",
     // Results are what makes an import destructive, and a copy has no claim
     // to them anyway.
     Events: events(source).map((ev) => ({
@@ -340,7 +340,7 @@ async function assertTargetSafeToOverwrite(
   if (typeof targetId !== "string" || !sameChampionshipId(targetId, id)) {
     throw new AcsmWriteError(
       `Reading championship ${id} to check whether importing would destroy it returned ` +
-        `${describeUnidentifiedExport(target, targetId)}. champctl can't tell what is on the ` +
+        `${describeUnidentifiedExport(target, targetId)}. GridMom can't tell what is on the ` +
         `server, so the import is refused. (Leaving freshIds on — the default — sidesteps this.)`,
     )
   }

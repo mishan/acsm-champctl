@@ -112,7 +112,7 @@ export function stableUrl(url: string): string {
  * NumEntrants counter that the caller has just described, and the genuinely
  * interesting key — a counter nobody has seen before, or an array that really
  * is short — gets lost among them. Uses the same list `postForm` refuses on,
- * so this says what champctl would actually reject.
+ * so this says what GridMom would actually reject.
  */
 export function raggedKeys(shapes: Record<string, number>, expected: number): string[] {
   const known = new Set<string>(NON_ARRAY_ENTRY_LIST_FIELDS)
@@ -173,7 +173,7 @@ function looksHidden($el: cheerio.Cheerio<never>): boolean {
  * `shape()` answers "how many", which is enough to know a payload is ragged and
  * not enough to know what to do about it. On 2.4.15 the championship form
  * renders `EntryList.OverwriteAllEvents` eight times and `TransferTeamPoints`
- * seven for six entrants (docs/acsm-2.4.15.md §5), and champctl cannot write
+ * seven for six entrants (docs/acsm-2.4.15.md §5), and GridMom cannot write
  * that form until someone can say which occurrence belongs to which entrant.
  *
  * Deliberately returns structure and not values: this output is committed and
@@ -252,7 +252,7 @@ export function summariseControls(sites: readonly ControlSite[]): Record<string,
  * ACSM's marker for the entrant row its "add entrant" button clones.
  *
  * `manager.js` takes a copy on load and then `$tmpl.remove()`s it, so a browser
- * never submits that row. champctl runs no JS and parses it, which is the whole
+ * never submits that row. GridMom runs no JS and parses it, which is the whole
  * of the extra-occurrence puzzle: the same class of departure as `TrackLayout`
  * (docs/acsm-write-path.md §15) and the checkbox rewrite (§4).
  */

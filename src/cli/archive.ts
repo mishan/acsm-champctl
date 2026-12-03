@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * champctl-archive — hoard every championship export (plan §8.1).
+ * gridmom archive — hoard every championship export (plan §8.1).
  *
  * Read-only by construction: it holds an `AcsmReader`, which has no
  * credentials and no write methods. That is what makes this the one job safe
@@ -23,14 +23,14 @@ import { SqliteArchiveStore } from "../archive/store.js"
 import { ingest, IngestError, type IngestOutcome, type IngestReport } from "../archive/ingest.js"
 import { defaultProfile, reportUsageError, runCli, UsageError } from "./args.js"
 
-const USAGE = `champctl-archive — keep a copy of every championship export
+const USAGE = `gridmom archive — keep a copy of every championship export
 
 Usage:
-  champctl-archive run              fetch every championship and store what changed
-  champctl-archive status           what is in the archive already
+  gridmom archive run              fetch every championship and store what changed
+  gridmom archive status           what is in the archive already
 
 Options:
-  --profile <id|path>   league profile (default: $CHAMPCTL_PROFILE, else batl)
+  --profile <id|path>   league profile (default: $GRIDMOM_PROFILE, else batl)
   --base-url <url>      override the profile's ACSM base URL
   --db <path>           archive database (default: data/archive/archive.db)
   --since <iso>         skip championships already checked since this time
@@ -58,7 +58,7 @@ interface Args {
 }
 
 /** Identifies archive traffic in ACSM's logs, distinctly from gridmom's. */
-export const ARCHIVE_USER_AGENT = "acsm-champctl/0.1 (archive)"
+export const ARCHIVE_USER_AGENT = "gridmom/0.1 (archive)"
 
 /**
  * A cutoff, parsed strictly as ISO 8601.
@@ -196,7 +196,7 @@ async function runCommand(argv: readonly string[]): Promise<number> {
   }
 
   // Command first, database second. Opening it creates the file, so a typo
-  // like `champctl-archive frobnicate` would otherwise leave a database behind
+  // like `gridmom archive frobnicate` would otherwise leave a database behind
   // — or fail with a SQLite error — instead of saying which command it didn't
   // recognise.
   if (args.command !== "run" && args.command !== "status") {
@@ -281,7 +281,7 @@ async function status(store: SqliteArchiveStore, args: Args): Promise<number> {
   }
 
   if (rows.length === 0) {
-    process.stdout.write("The archive is empty. Run `champctl-archive run`.\n")
+    process.stdout.write("The archive is empty. Run `gridmom archive run`.\n")
     return 0
   }
 
@@ -294,9 +294,9 @@ async function status(store: SqliteArchiveStore, args: Args): Promise<number> {
   return 0
 }
 
-/** Entry point used by both `bin/champctl-archive.js` and `npm run archive`. */
+/** Entry point used by both `gridmom archive` and `npm run archive`. */
 export async function run(argv: readonly string[]): Promise<void> {
-  await runCli({ name: "champctl-archive", usage: USAGE, main }, argv)
+  await runCli({ name: "gridmom archive", usage: USAGE, main }, argv)
 }
 
 // Run when executed directly, not when imported by a test.

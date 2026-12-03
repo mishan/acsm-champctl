@@ -1,12 +1,12 @@
 /**
- * The champctl web service: an HTTP face on the finalize engine (plan §5.2).
+ * The GridMom web service: an HTTP face on the finalize engine (plan §5.2).
  *
  * `buildServer` returns a Fastify instance without listening, so tests drive it
  * through `app.inject()` and the CLI is the only thing that opens a socket.
  * Every collaborator it needs — the reader, the session factory, the clock — is
  * an option with a real default, which is what lets a test exercise the actual
  * login, the actual cookie jar and the actual write path over a stub `fetch`
- * rather than a mock of champctl's own code.
+ * rather than a mock of GridMom's own code.
  *
  * ## What this service is trusted with
  *
@@ -19,7 +19,7 @@
  * - **A cross-site POST must not be able to ride the session.** `SameSite=Lax`
  *   is the actual guard and it is on the cookie; the `Origin` check below is
  *   the second lock, cheap and worth having on something holding admin rights.
- * - **Nothing about a failure reaches the browser unless champctl wrote the
+ * - **Nothing about a failure reaches the browser unless GridMom wrote the
  *   sentence.** See `errors.ts`.
  */
 
@@ -76,7 +76,7 @@ export function buildServer(options: ServerOptions): FastifyInstance {
     logger: options.logger ?? false,
     ...(options.trustProxy !== undefined ? { trustProxy: options.trustProxy } : {}),
     // ACSM ids are UUIDs and every body here is small. A low cap means a
-    // request that is not champctl's is refused before it is parsed.
+    // request that is not GridMom's is refused before it is parsed.
     bodyLimit: 64 * 1024,
     ajv: {
       customOptions: {
@@ -166,7 +166,7 @@ export function buildServer(options: ServerOptions): FastifyInstance {
       error: {
         code: "cross-origin",
         message:
-          `This request came from ${origin}, which isn't this server. champctl refuses ` +
+          `This request came from ${origin}, which isn't this server. GridMom refuses ` +
           `cross-site writes because a session here is an ACSM admin login.`,
       },
     })
@@ -177,7 +177,7 @@ export function buildServer(options: ServerOptions): FastifyInstance {
   /**
    * For a load balancer. Deliberately says nothing about ACSM: a health check
    * that reaches out to the league's manager turns every probe into traffic
-   * against a rate-limited service, and turns "ACSM is down" into "champctl is
+   * against a rate-limited service, and turns "ACSM is down" into "GridMom is
    * down and should be restarted", which helps nobody.
    *
    * Logged only if it fails. A container health check calls this every thirty
@@ -198,7 +198,7 @@ export function buildServer(options: ServerOptions): FastifyInstance {
       return reply.code(400).send({
         error: {
           code: "bad-request",
-          message: `champctl couldn't read that request: ${error.message}.`,
+          message: `gridmom couldn't read that request: ${error.message}.`,
         },
       })
     }
@@ -207,26 +207,26 @@ export function buildServer(options: ServerOptions): FastifyInstance {
      * A body that isn't JSON. The content-type parser marks it 400, and
      * without honouring that it fell through to `describeError`, which has
      * never heard of a `SyntaxError` and correctly calls anything it doesn't
-     * recognise a 500 — so a typo in a curl command was reported as champctl
+     * recognise a 500 — so a typo in a curl command was reported as GridMom
      * crashing, and logged as an unhandled error for someone to investigate.
      *
      * Kept narrow: only an error that carries its own 4xx, which in practice
      * is the parser's. Trusting an arbitrary `statusCode` off a thrown object
-     * would let a dependency choose champctl's status codes.
+     * would let a dependency choose GridMom's status codes.
      */
     const parseStatus = (error as { statusCode?: number }).statusCode
     if (parseStatus === 400 && error instanceof SyntaxError) {
       return reply.code(400).send({
         error: {
           code: "bad-json",
-          message: "champctl couldn't read that request body as JSON.",
+          message: "GridMom couldn't read that request body as JSON.",
         },
       })
     }
 
     const described = describeError(error)
 
-    // ACSM rejected the cookie jar this session holds, so the champctl session
+    // ACSM rejected the cookie jar this session holds, so the GridMom session
     // standing in for it is worthless from here on. Ending it means the next
     // request says "log in again" instead of failing the same way somewhere
     // deeper, and it doesn't leave a dead jar sitting in memory for an hour.
@@ -279,7 +279,7 @@ function registerClient(app: FastifyInstance, clientRoot: string | undefined): v
   if (!clientRoot || !existsSync(clientRoot)) {
     if (clientRoot) {
       app.log.warn(
-        `No built client at ${clientRoot}, so champctl is serving the API only. ` +
+        `No built client at ${clientRoot}, so GridMom is serving the API only. ` +
           `\`npm run build\` produces it.`,
       )
     }

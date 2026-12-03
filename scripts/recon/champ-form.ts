@@ -1,11 +1,11 @@
 /**
- * Championship-form recon — the reading champctl needs before it can set a
+ * Championship-form recon — the reading GridMom needs before it can set a
  * driver's livery at championship level.
  *
  *   npm run recon:champ-form                 # seed a championship, then read it
  *   npm run recon:champ-form -- <id>         # read one that already exists
  *
- * champctl drives the *event* form and only the event form. Setting a skin
+ * GridMom drives the *event* form and only the event form. Setting a skin
  * there is the wrong place for a livery drop: `CombineEntryLists` starts from
  * the championship's class entrants and then lets each event's own entrant
  * overwrite `Skin` on top, so a per-round save has to be repeated for every
@@ -19,7 +19,7 @@
  *   // event properties set up in the event entrylist. this is useful for
  *   // globally changing skins, restrictor values etc.
  *
- * So the write is one POST rather than one per round. What stops champctl
+ * So the write is one POST rather than one per round. What stops GridMom
  * making it today is that nobody has read the form. docs/acsm-2.4.15.md §5
  * measured `EntryList.OverwriteAllEvents` at **8** occurrences and
  * `EntryList.TransferTeamPoints` at **7** for **6** entrants, and until those
@@ -133,7 +133,7 @@ async function championshipToRead(session: AcsmSession): Promise<{ id: string; s
   const { championship: seed, source } = await seedChampionship(
     session,
     FIXTURE,
-    "champctl champ-form recon — safe to delete",
+    "GridMom champ-form recon — safe to delete",
   )
   log(`  using ${source}`)
 
@@ -258,7 +258,7 @@ async function main(): Promise<void> {
 
   // ------------------------------------------------------- the template rows
   // `manager.js` copies #entrantTemplate on load and then removes it from the
-  // DOM, so a browser never submits it and champctl, running no JavaScript,
+  // DOM, so a browser never submits it and GridMom, running no JavaScript,
   // always does. Every count above is inflated by one per class block plus one
   // for the spectator block, and a payload that keeps them shifts every entrant
   // by that many positions.
@@ -272,7 +272,7 @@ async function main(): Promise<void> {
     log(`check before concluding the counts are clean, because manager.js still removes it.`)
   } else {
     log(`Clone-me template rows (#entrantTemplate), by position: ${nameTemplates.join(", ")}`)
-    log(`  A browser never submits these — manager.js removes them on load. champctl runs`)
+    log(`  A browser never submits these — manager.js removes them on load. GridMom runs`)
     log(`  no JavaScript, so it has to drop them itself or every entrant after one shifts.`)
   }
 
@@ -318,7 +318,7 @@ async function main(): Promise<void> {
     }
   }
 
-  // ------------------------------------------- would champctl send this at all
+  // ------------------------------------------- would GridMom send this at all
   const problems = checkEntryListShape(form.fields)
   log("")
   if (problems.length === 0) {

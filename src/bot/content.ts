@@ -1,6 +1,6 @@
 /**
  * `/championship content`: an admin asks for Server Manager's installed cars
- * and tracks to be read again now, as champctl web's button does.
+ * and tracks to be read again now, as GridMom web's button does.
  */
 
 import type { ContentCache } from "../acsm/content-cache.js"

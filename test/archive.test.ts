@@ -22,7 +22,7 @@ import { SqliteArchiveStore, sha256 } from "../src/archive/store.js"
 let root: string
 
 beforeEach(async () => {
-  root = await mkdtemp(join(tmpdir(), "champctl-archive-"))
+  root = await mkdtemp(join(tmpdir(), "gridmom-archive-"))
 })
 
 afterEach(async () => {
@@ -455,7 +455,7 @@ describe("archive store", () => {
       await s.put(ID, b('{"a":1}'), at("2026-08-24T17:00:00Z"), "Ada")
 
       const mode = async (f: string) => (await stat(f)).mode & 0o777
-      expect(await mode(dir), "the directory champctl created").toBe(0o700)
+      expect(await mode(dir), "the directory GridMom created").toBe(0o700)
       expect(await mode(path), "the database").toBe(0o600)
 
       for (const sidecar of [`${path}-wal`, `${path}-shm`]) {
@@ -468,8 +468,8 @@ describe("archive store", () => {
   })
 
   it("leaves an existing directory's permissions alone", async () => {
-    // Only directories champctl creates are restricted. An existing one is the
-    // operator's to set — pointing --db at /srv/shared and having champctl
+    // Only directories GridMom creates are restricted. An existing one is the
+    // operator's to set — pointing --db at /srv/shared and having GridMom
     // quietly make it owner-only would be worse than leaving it.
     const dir = join(root, "theirs")
     await mkdir(dir, { recursive: true })

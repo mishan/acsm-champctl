@@ -203,7 +203,7 @@ describe("serveMcp", () => {
     await done
     const replies = lines.map((l) => JSON.parse(l))
     expect(replies.find((m) => m.id === null)?.error.code).toBe(-32600)
-    expect(replies.find((m) => m.id === 1)?.result.serverInfo.name).toBe("champctl-spectator")
+    expect(replies.find((m) => m.id === 1)?.result.serverInfo.name).toBe("gridmom spectator")
     expect(replies.find((m) => m.id === 2)?.result.content[0].text).toMatch(
       /1 car-to-car collision/,
     )

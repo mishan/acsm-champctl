@@ -1,5 +1,5 @@
 /**
- * `champctl-bot announce` end to end: the real `main`, a profile on disk, and
+ * `gridmom bot announce` end to end: the real `main`, a profile on disk, and
  * the export over loopback HTTP.
  *
  * Exit codes are what cron reads, and every path to one runs through code the
@@ -33,7 +33,7 @@ let stub: AcsmStub | undefined
 beforeEach(() => {
   out = ""
   err = ""
-  dir = mkdtempSync(join(tmpdir(), "champctl-announce-"))
+  dir = mkdtempSync(join(tmpdir(), "gridmom-announce-"))
   vi.stubEnv(TOKEN_ENV, "")
   vi.spyOn(process.stdout, "write").mockImplementation((chunk) => {
     out += String(chunk)
@@ -71,7 +71,7 @@ const raced = () =>
     CompletedTime: "2026-08-05T20:30:00-07:00",
   })
 
-describe("champctl-bot announce", () => {
+describe("gridmom bot announce", () => {
   it("posts the next round and exits 0", async () => {
     expect(await run([raceEvent()], [ID, "--dry-run"])).toBe(0)
     expect(out).toContain("round 1: suzuka")

@@ -152,7 +152,7 @@ export async function postPodium(
       championshipId,
       name,
       error:
-        "the podium on its ACSM page isn't laid out the way champctl expects, so nothing was posted",
+        "the podium on its ACSM page isn't laid out the way GridMom expects, so nothing was posted",
     }
   }
 

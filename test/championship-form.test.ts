@@ -63,7 +63,7 @@ function classBlock(
  * hidden `championship-class` for the "Add another class" button, carrying its
  * own ClassName, its own EntryList.NumEntrants of 0, and its own
  * #entrantTemplate — and `manager.js` removes the lot on load. The old fixture
- * had no such block, which is why the suite was green against a form champctl
+ * had no such block, which is why the suite was green against a form GridMom
  * could not actually write.
  */
 function championshipPage(
@@ -345,7 +345,7 @@ describe("findChampionshipForm", () => {
 
   it("refuses when the rows don't add up", () => {
     // The check that catches the unknown problem rather than a known one: a row
-    // champctl can't account for shows up as arithmetic instead of as a driver
+    // GridMom can't account for shows up as arithmetic instead of as a driver
     // getting someone else's car.
     const page = championshipPage([{ entrants: roster }]).replace(
       '<input type="hidden" name="EntryList.NumEntrants" value="3">',

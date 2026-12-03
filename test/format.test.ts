@@ -196,12 +196,12 @@ describe("baseline drift", () => {
 /**
  * The failure this exists to catch cost a day of looking in the wrong place:
  * the event form rendered defaults with every session disabled, which read as
- * "ACSM populates this form with JavaScript and champctl can never drive it".
+ * "ACSM populates this form with JavaScript and GridMom can never drive it".
  * It was the fixture keying its sessions `Practice`/`Qualifying`/`Race` while
  * ACSM looks up `PRACTICE`/`QUALIFY`/`RACE`.
  *
  * The nasty part is that nothing else can see it. The export round-trips the
- * friendly keys unchanged, and champctl's own readers accept either spelling,
+ * friendly keys unchanged, and GridMom's own readers accept either spelling,
  * so every internal check agrees with the fixture while ACSM disagrees with
  * both.
  */

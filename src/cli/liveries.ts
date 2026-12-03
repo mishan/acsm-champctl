@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * champctl-liveries — upload a pack of custom liveries and assign them.
+ * gridmom liveries — upload a pack of custom liveries and assign them.
  *
  * Replaces the two manual steps in the race-week routine: getting a zip of
  * skins onto the server, and then clicking through the entry list reassigning
@@ -73,17 +73,17 @@ import {
 
 export { UsageError }
 
-export const USAGE = `champctl-liveries — upload custom liveries and assign them
+export const USAGE = `gridmom liveries — upload custom liveries and assign them
 
 Usage:
-  champctl-liveries <championship-id> --zip <pack.zip> [options]
-  champctl-liveries <championship-id> --carset <out.zip> [options]
-  champctl-liveries <championship-id> --claims [--release <discord-user-id>]
-  champctl-liveries <championship-id> --drain [--push]
-  champctl-liveries [<championship-id>] --drain --push --watch [--interval <s>]
-  champctl-liveries <championship-id> --clear-halt
-  champctl-liveries <championship-id> --coverage
-  champctl-liveries --import <zip-or-folder> --stock <folder> [--push]
+  gridmom liveries <championship-id> --zip <pack.zip> [options]
+  gridmom liveries <championship-id> --carset <out.zip> [options]
+  gridmom liveries <championship-id> --claims [--release <discord-user-id>]
+  gridmom liveries <championship-id> --drain [--push]
+  gridmom liveries [<championship-id>] --drain --push --watch [--interval <s>]
+  gridmom liveries <championship-id> --clear-halt
+  gridmom liveries <championship-id> --coverage
+  gridmom liveries --import <zip-or-folder> --stock <folder> [--push]
 
 The pack is a zip of zips, one folder per car model:
 
@@ -98,7 +98,7 @@ exactly, and becomes the skin folder on the server.
 Options:
   --zip <path>          the livery pack
   --carset <path>       instead of uploading, write the carset every driver
-                        installs — every livery champctl has applied to this
+                        installs — every livery GridMom has applied to this
                         championship, as one archive you can drop on Content
                         Manager. Reads the local store; touches no server.
   --drain               apply everything drivers have sent through the bot.
@@ -113,7 +113,7 @@ Options:
   --coverage            list the custom skins the server has for this
                         championship's cars that aren't in its carset. Also
                         records those cars, so its carset includes them.
-  --import <path>       add skins collected before champctl to the library,
+  --import <path>       add skins collected before GridMom to the library,
                         from a zip or folder holding <car>/skins/<folder>/.
                         Every championship racing that car gets them in its
                         carset; one a season uploaded wins over an import.
@@ -123,18 +123,18 @@ Options:
   --release <id>        drop that Discord account's claim, freeing the name.
                         Needs --push, like every other write here.
   --store <path>        where applied liveries and claims are kept
-                        (default: $CHAMPCTL_STORE, else data/liveries/liveries.db)
+                        (default: $GRIDMOM_STORE, else data/liveries/liveries.db)
   --no-store            apply without recording. The carset will be missing
                         these, and nothing will say so later.
   --restart <round>     restart that round's looping practice server afterwards
   --base-url <url>      override the profile's ACSM base URL
-  --profile <id|path>   league profile (default: $CHAMPCTL_PROFILE, else batl)
+  --profile <id|path>   league profile (default: $GRIDMOM_PROFILE, else batl)
   --push                actually write. Without it this only previews.
   --yes                 skip the confirmation prompt (for scripts)
   --json                machine-readable plan
   -h, --help            this
 
-Credentials come from CHAMPCTL_USERNAME and CHAMPCTL_PASSWORD. A preview needs
+Credentials come from GRIDMOM_USERNAME and GRIDMOM_PASSWORD. A preview needs
 none — it reads the championship export, which is public.
 
 The liveries are assigned on the championship's own entry list, so they apply to
@@ -147,10 +147,10 @@ rather than guessed at; the championship itself is only written when a skin
 assignment actually changes.
 
 Everything pushed is also recorded locally, so --carset can hand drivers the
-whole set later. That is the only copy champctl has: a livery uploaded through
+whole set later. That is the only copy GridMom has: a livery uploaded through
 ACSM's own web UI is invisible to it and will not be in the carset.
 
-A championship save is checked after it lands: champctl reads the championship
+A championship save is checked after it lands: GridMom reads the championship
 back and compares it with a backup it took first, logged in, beside the store.
 If anything besides the liveries changed — or the check itself couldn't run —
 every write of liveries to that championship stops, the watcher included, until
@@ -160,7 +160,7 @@ Exit codes:
   0  previewed cleanly, pushed, drained, or wrote a carset
   1  nothing there — an empty queue, no recorded liveries, no claims
   2  the pack or the entry list wouldn't allow it
-  3  a usage mistake, or champctl itself failed
+  3  a usage mistake, or GridMom itself failed
   4  stopped: a save changed more than the liveries, or couldn't be checked
 `
 
@@ -379,9 +379,9 @@ export function renderPlan(plan: LiveryPlan, restartRound?: number): string {
  * it, because the part worth testing is invisible: `MultiClassError`,
  * `RosterChangedError` and `PracticeRestartError` all extend
  * `LiveryApplyError`, so each has to be matched *before* the general case. Move
- * one below it and every refusal starts reporting itself as champctl failing,
+ * one below it and every refusal starts reporting itself as GridMom failing,
  * which is a 3 telling somebody to file a bug about a championship that is
- * simply not one champctl will write.
+ * simply not one GridMom will write.
  *
  * `undefined` means "not ours" — the caller decides, which for a usage mistake
  * means printing the option list.
@@ -394,13 +394,13 @@ export function exitFor(e: unknown): { code: number; message: string } | undefin
     return { code: 2, message: e.message }
   }
   // Before AcsmError, which both extend: a damaged or unchecked championship is
-  // not "champctl failed", it is "stop and look", and 4 is what says so.
+  // not "GridMom failed", it is "stop and look", and 4 is what says so.
   if (e instanceof ChampionshipDriftError || e instanceof ChampionshipUnverifiedError) {
     return { code: EXIT_HALTED, message: e.message }
   }
   if (e instanceof DrainHaltedError) return { code: EXIT_HALTED, message: e.message }
   if (e instanceof RosterChangedError) return { code: 2, message: e.message }
-  // A 2 rather than a 3: champctl works exactly as intended here, and the
+  // A 2 rather than a 3: GridMom works exactly as intended here, and the
   // championship is the thing that won't allow it — the same class of answer as
   // a pack that isn't a pack.
   if (e instanceof MultiClassError) return { code: 2, message: e.message }
@@ -551,7 +551,7 @@ async function runCommand(argv: readonly string[]): Promise<number> {
   const pack = readLiveryPack(packBytes, DEFAULT_LIMITS)
 
   // The export is public, so a preview needs no credentials — unlike
-  // champctl-finalize, whose preview has to read a form. The championship form
+  // gridmom finalize, whose preview has to read a form. The championship form
   // is only read when there is something to write.
   const reader = new HttpAcsmReader({ baseUrl })
   const championship = await reader.exportChampionship(args.championshipId)
@@ -781,9 +781,9 @@ async function drain(
           ),
         })
       } catch (e) {
-        // Only a pack refusal is the driver's to answer for. champctl failing to
+        // Only a pack refusal is the driver's to answer for. GridMom failing to
         // read bytes it already accepted once — an allocation failure, a bug —
-        // is champctl's problem, and filing it as a refusal would drop their zip
+        // is GridMom's problem, and filing it as a refusal would drop their zip
         // and blame them for it on the way out.
         if (!(e instanceof LiveryPackError)) throw e
         refused.push({
@@ -1084,7 +1084,7 @@ async function watchDrain(args: Args, championshipId?: string): Promise<number> 
             process.stderr.write(
               `Stopped applying liveries to ${id}: a save changed more than the ` +
                 `liveries, or couldn't be checked. Nothing will be written until someone ` +
-                `restores it and runs champctl-liveries ${id} --clear-halt.\n`,
+                `restores it and runs gridmom liveries ${id} --clear-halt.\n`,
             )
             haltLogged.add(id)
           }
@@ -1196,8 +1196,8 @@ export class DrainHaltedError extends Error {
       `Not applying liveries to ${championshipId}: a save on ${halt.haltedAt.toISOString()} ` +
         `changed more than the liveries, or couldn't be checked. ${halt.reason}` +
         `${halt.backup ? ` The championship as it was is in ${halt.backup}.` : ""} Once it is ` +
-        `restored, press Resume on the championship in champctl web, or run ` +
-        `champctl-liveries ${championshipId} --clear-halt.`,
+        `restored, press Resume on the championship in GridMom web, or run ` +
+        `gridmom liveries ${championshipId} --clear-halt.`,
     )
     this.name = "DrainHaltedError"
   }
@@ -1341,7 +1341,7 @@ async function manageClaims(args: Args, championshipId: string): Promise<number>
 }
 
 /**
- * Adds skins collected before champctl to the library. Writes only the local
+ * Adds skins collected before GridMom to the library. Writes only the local
  * store, and only with --push.
  */
 async function importLibrary(args: Args, from: string, originals: string): Promise<number> {
@@ -1467,7 +1467,7 @@ async function buildCarsetFile(args: Args, championshipId: string): Promise<numb
       // also no file, so a script should not carry on as though there were.
       process.stderr.write(
         `No liveries recorded for ${championshipId} in ${storePath(args)}. Anything applied ` +
-          `before champctl started keeping them, or uploaded through ACSM's own web UI, isn't ` +
+          `before GridMom started keeping them, or uploaded through ACSM's own web UI, isn't ` +
           `here — push a pack with --zip and it will be.\n`,
       )
       return 1
@@ -1540,11 +1540,11 @@ async function readPack(path: string): Promise<Uint8Array> {
  * out of the process list, same as the other write commands.
  */
 async function login(session: AcsmSession): Promise<void> {
-  const username = process.env["CHAMPCTL_USERNAME"]
-  const password = process.env["CHAMPCTL_PASSWORD"]
+  const username = process.env["GRIDMOM_USERNAME"]
+  const password = process.env["GRIDMOM_PASSWORD"]
   if (!username || !password) {
     throw new UsageError(
-      `champctl-liveries needs CHAMPCTL_USERNAME and CHAMPCTL_PASSWORD in the environment to ` +
+      `gridmom liveries needs GRIDMOM_USERNAME and GRIDMOM_PASSWORD in the environment to ` +
         `push. A preview needs neither — the championship export is public.`,
     )
   }
@@ -1556,9 +1556,9 @@ function replacer(key: string, value: unknown): unknown {
   return key === "livery" || key === "bytes" ? undefined : value
 }
 
-/** Entry point for `bin/champctl-liveries.js` and `npm run liveries`. */
+/** Entry point for `gridmom liveries` and `npm run liveries`. */
 export async function run(argv: readonly string[]): Promise<void> {
-  await runCli({ name: "champctl-liveries", usage: USAGE, main }, argv)
+  await runCli({ name: "gridmom liveries", usage: USAGE, main }, argv)
 }
 
 if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {

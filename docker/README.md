@@ -11,10 +11,10 @@ Read this bit.
 The recon scripts and the live test suite **create, modify and delete
 championships**. They are built for a container you can throw away, and both
 refuse to run against a non-loopback host unless you set
-`CHAMPCTL_I_KNOW_THIS_ISNT_LOCAL=yes`.
+`GRIDMOM_I_KNOW_THIS_ISNT_LOCAL=yes`.
 
 Never put a league's real credentials in `docker/.env`. Never point
-`CHAMPCTL_LIVE_URL` at `ac.batlracing.com`. The container binds to `127.0.0.1`
+`GRIDMOM_LIVE_URL` at `ac.batlracing.com`. The container binds to `127.0.0.1`
 by default, because it holds an admin account whose password is written down in
 a file next to it.
 
@@ -30,7 +30,7 @@ BATL runs **2.4.5**. Any older zip is still worth running, but be clear about
 what it settles. `docs/acsm-write-path.md` §0 has the full breakdown; the short
 version:
 
-- A 1.7.x harness proves **champctl's own machinery** — login, form parse,
+- A 1.7.x harness proves **GridMom's own machinery** — login, form parse,
   mutate, POST, re-export, diff — and the round-trip and safety-rail behaviour.
   That's most of the risk in the client, and none of it is version-specific.
 - It **cannot** answer whether `EntryList.EntrantID` is rendered on the
@@ -65,7 +65,7 @@ to `docker/` — compose won't rebuild on its own, and a stale image shows up as
 a missing executable at run time rather than anything about the image.
 
 Then provision the admin account. No browser needed — pick a password, put it
-in `docker/.env` as `CHAMPCTL_LIVE_PASSWORD`, and run:
+in `docker/.env` as `GRIDMOM_LIVE_PASSWORD`, and run:
 
 ```sh
 npm run harness:provision
@@ -93,7 +93,7 @@ scripts run from the repo root:
 docker compose --project-directory docker --profile oss up -d   # :8773
 ```
 
-It's worth having around — champctl should degrade sanely on the version most
+It's worth having around — GridMom should degrade sanely on the version most
 other leagues run — but see the caveats below.
 
 ## The licence file is required
@@ -265,7 +265,7 @@ healthcheck allows for that.
 
 **Login says the password is wrong.** The first login is
 `admin` / `servermanager`, and ACSM immediately makes you change it. Whatever
-you set then is what belongs in `CHAMPCTL_LIVE_PASSWORD`. If it's lost, put a
+you set then is what belongs in `GRIDMOM_LIVE_PASSWORD`. If it's lost, put a
 value in `accounts.admin_password_override` in `config.template.yml`, restart,
 log in with it, and blank it again.
 
@@ -290,7 +290,7 @@ spaces are forgiven, `yes` and `1` are not. Without that check a typo surfaces
 much later as Server Manager failing to start, with nothing pointing back at
 `.env`.
 
-`CHAMPCTL_SELF_TEST=1 bash docker/entrypoint.sh` exercises the quoting and the
+`GRIDMOM_SELF_TEST=1 bash docker/entrypoint.sh` exercises the quoting and the
 boolean parsing without starting anything.
 
 The `oss` profile mounts `config.oss.yml` instead — a plain copy with blanks —
@@ -306,7 +306,7 @@ rather than commands you can run today.
 ```sh
 set -a && . docker/.env && set +a
 
-npm run recon:forms        # snapshot every form champctl drives
+npm run recon:forms        # snapshot every form GridMom drives
 npm run recon:roundtrip    # import, export, diff
 npm run test:live          # the assertions those answers should hold to
 ```

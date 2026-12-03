@@ -2,7 +2,7 @@
 # Tags main as the next release and publishes its notes on GitHub.
 #
 # Versions are year.month.n (2026.11.0, 2026.11.1, then 2026.12.0): nobody
-# builds on champctl, so a version only has to say when it shipped. The month
+# builds on GridMom, so a version only has to say when it shipped. The month
 # has no leading zero, which keeps each one a valid semver.
 #
 # Needs gh, signed in. deploy/upgrade.sh deploys what this tags.

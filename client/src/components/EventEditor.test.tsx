@@ -574,7 +574,7 @@ describe("the push button", () => {
 })
 
 describe("when the server refuses", () => {
-  it("shows what champctl said rather than a generic failure", async () => {
+  it("shows what GridMom said rather than a generic failure", async () => {
     await opened()
     planMock.mockRejectedValueOnce(new Error("That wall clock doesn't exist in that zone."))
     fireEvent.change(lengthField(), { target: { value: "22" } })

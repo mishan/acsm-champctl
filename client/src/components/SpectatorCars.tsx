@@ -5,11 +5,11 @@ import { Message } from "./Message"
 
 interface SpectatorCarsProps {
   championshipId: string
-  /** Set when a save went wrong and champctl has stopped writing this championship. */
+  /** Set when a save went wrong and GridMom has stopped writing this championship. */
   halt: LiveriesHaltView | null
   /** True when gridmom says one of the league's spectator cars is missing. */
   missing: boolean
-  /** Why it's unknown whether champctl has stopped writing this championship, if it is. */
+  /** Why it's unknown whether GridMom has stopped writing this championship, if it is. */
   haltUnknown?: string | undefined
   /** Called once the championship has changed, to read it again. */
   onChanged: () => void
@@ -54,14 +54,14 @@ export function SpectatorCars({
     return (
       <Message
         kind="error"
-        title="champctl has stopped writing this championship"
+        title="GridMom has stopped writing this championship"
         body={
           `Since ${new Date(halt.haltedAt).toLocaleString()}, after a save that went wrong: ` +
           `${halt.reason}`
         }
       >
         <p>
-          Nothing champctl does will write it, liveries included, until someone has checked it in
+          Nothing GridMom does will write it, liveries included, until someone has checked it in
           Server Manager, or restored it, and resumes it here.
         </p>
         <button
@@ -90,7 +90,7 @@ export function SpectatorCars({
       <Message
         kind="error"
         title="Can't change this championship's spectator cars right now"
-        body={`champctl couldn't tell whether it has stopped writing this championship${haltUnknown ? `: ${haltUnknown}` : "."}`}
+        body={`gridmom couldn't tell whether it has stopped writing this championship${haltUnknown ? `: ${haltUnknown}` : "."}`}
       />
     )
   }

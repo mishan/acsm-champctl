@@ -5,7 +5,7 @@
  *
  * ACSM reads a track's pit count from `ui/ui_track.json`, so the pit-count
  * source (plan §4.5) and the `content.*` checks need tracks installed — and
- * champctl runs off-host, which is the whole reason that table exists.
+ * GridMom runs off-host, which is the whole reason that table exists.
  *
  * These are written rather than downloaded, and that is a deliberate choice
  * over shipping real content:
@@ -30,10 +30,10 @@ import { join } from "node:path"
 import { pathToFileURL } from "node:url"
 
 /**
- * A track ACSM will enumerate, and the pit count champctl should read back.
+ * A track ACSM will enumerate, and the pit count GridMom should read back.
  *
  * The layouts matter as much as the pit counts. A track with layouts keeps its
- * `ui_track.json` one level deeper, under `ui/<layout>/`, and champctl's pit
+ * `ui_track.json` one level deeper, under `ui/<layout>/`, and GridMom's pit
  * table is keyed by `track` *and* `layout` for that reason — a fixture with
  * only single-layout tracks would never exercise the difference.
  */
@@ -65,7 +65,7 @@ export const HARNESS_TRACKS: readonly SyntheticTrack[] = [
 /**
  * Writes each track's `ui_track.json`, creating directories as needed.
  *
- * Only the fields champctl and ACSM read are written. `pitboxes` is a *string*
+ * Only the fields GridMom and ACSM read are written. `pitboxes` is a *string*
  * because that is what real `ui_track.json` files carry — Kunos writes it
  * quoted, and a fixture with a number would let a parser that only handles
  * numbers pass here and fail on real content.
@@ -90,7 +90,7 @@ export async function writeSyntheticTracks(
           name: t.name ?? t.track,
           pitboxes: String(t.pitboxes),
           country: "Synthetic",
-          description: "champctl test fixture. Not a real track — no geometry, no surfaces.",
+          description: "GridMom test fixture. Not a real track — no geometry, no surfaces.",
         },
         null,
         2,

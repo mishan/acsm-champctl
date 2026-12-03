@@ -91,7 +91,7 @@ describe("reading a format off an event", () => {
    * ... of type int". Two bugs came out of assuming a bool:
    *
    * Reading, `rs.RaceExtraLap === true` is false for the `1` an export
-   * actually carries, so champctl saw the extra lap as off on every real
+   * actually carries, so GridMom saw the extra lap as off on every real
    * championship that had it on — and a finalize or a clone would then write
    * that back and turn it off for real. The synthetic fixtures agreed with the
    * bug, because they were written with `false`.
@@ -1069,7 +1069,7 @@ describe("the entry list fingerprint", () => {
    * the wrong conclusion for the fingerprint: measured on 2.4.5 and 2.4.15,
    * two consecutive fetches of an unchanged event form return the entrants in
    * different orders, because ACSM iterates a Go map. Treating that as
-   * tampering meant `champctl-finalize --push` refused every write.
+   * tampering meant `gridmom finalize --push` refused every write.
    */
   it("ignores a reshuffle, which these builds do on their own", () => {
     const a = entryListFingerprint([
@@ -1152,7 +1152,7 @@ describe("applying a finalize", () => {
     // The two writes are deliberately ordered so a failure leaves a coherent
     // state, but the *reporting* wasn't: the raw failure escaped, the CLI's
     // "Pushed: ..." line never printed, and AcsmWriteError didn't extend
-    // AcsmError so it fell through to "champctl itself failed". The operator
+    // AcsmError so it fell through to "GridMom itself failed". The operator
     // was told nothing happened when half of it had — and the obvious next
     // move, running it again, re-applies a format that is already applied.
     const h = await harness({ failSchedulePost: true })
@@ -1292,7 +1292,7 @@ describe("applying a finalize", () => {
    * Moving a round, which until now could not be done at all.
    *
    * The UI offers this beside the lap count because it is the only repair for
-   * a round whose layout ACSM can't resolve — the state every champctl save
+   * a round whose layout ACSM can't resolve — the state every GridMom save
    * used to produce, and the one the create screen produced before it asked
    * for a layout.
    */
@@ -1337,7 +1337,7 @@ describe("applying a finalize", () => {
 
   /**
    * Repairing a round whose stored layout belongs to another track — the state
-   * every champctl save used to leave, and the reason this feature exists.
+   * every GridMom save used to leave, and the reason this feature exists.
    *
    * The trap: `findEventForm` has already corrected the form's `TrackLayout` to
    * `""`, and the repair also asks for `""`, so a diff computed against the
@@ -1541,7 +1541,7 @@ describe("applying a finalize", () => {
   })
 
   it("keeps an existing recurrence rather than blanking it", async () => {
-    // champctl doesn't model recurrence, so it has no business cancelling a
+    // GridMom doesn't model recurrence, so it has no business cancelling a
     // repeat someone set up in ACSM.
     const h = await harness({ scheduleHtml: scheduleFormHtml("weekly") })
     const plan = await planFor(h, { qualiStart: { date: "2026-09-09", time: "20:00" } })
@@ -1620,7 +1620,7 @@ describe("laying overrides over the current format", () => {
   })
 
   it("hands back the very same object when nothing was named", () => {
-    // `champctl-finalize <id> <round> --yes` with no format flags — confirming
+    // `gridmom finalize <id> <round> --yes` with no format flags — confirming
     // the round as it stands — so it is the ordinary case rather than an edge
     // one, and a caller can answer "did the vote change anything?" with `===`.
     //

@@ -84,7 +84,7 @@ describe("which round gets announced", () => {
 
   it("counts rounds by running order, not by date", () => {
     // The array is the running order, and a reorder moves what a round *is*
-    // between slots while the dates stay put, so champctl must not re-sort.
+    // between slots while the dates stay put, so GridMom must not re-sort.
     //
     // Round 1 has been raced and carries the *later* date. Sorting by date puts
     // the unraced round first and calls it round 1 — announcing a round number

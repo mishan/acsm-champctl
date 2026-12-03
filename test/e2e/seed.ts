@@ -25,25 +25,25 @@ import { importChampionship } from "../../src/acsm/write.js"
 import { deleteChampionship, loadFixture, SEED } from "../live/harness.js"
 
 /** Where the spec reads the name to pick out of the "Start from" list. */
-export const SOURCE_NAME_VAR = "CHAMPCTL_E2E_SOURCE_NAME"
+export const SOURCE_NAME_VAR = "GRIDMOM_E2E_SOURCE_NAME"
 
 export default async function globalSetup(): Promise<() => Promise<void>> {
-  const baseUrl = process.env["CHAMPCTL_LIVE_URL"]
-  const password = process.env["CHAMPCTL_LIVE_PASSWORD"]
+  const baseUrl = process.env["GRIDMOM_LIVE_URL"]
+  const password = process.env["GRIDMOM_LIVE_PASSWORD"]
   // `playwright.config.ts` has already refused to load without these; the
   // check here is for the type, not for the case.
   if (!baseUrl || !password) throw new Error("no manager configured")
 
   const session = new AcsmSession({ baseUrl, rateLimit: false })
   await session.login({
-    username: process.env["CHAMPCTL_LIVE_USERNAME"] ?? "admin",
+    username: process.env["GRIDMOM_LIVE_USERNAME"] ?? "admin",
     password,
   })
 
   // Unique per run, so a manager that already has one of these — a previous
   // run that died before teardown — does not leave two the spec cannot tell
   // apart.
-  const name = `champctl e2e source ${Date.now()}`
+  const name = `gridmom e2e source ${Date.now()}`
   const fixture = await loadFixture(SEED)
   const source: Championship = { ...fixture, Name: name }
 

@@ -50,7 +50,7 @@ const current: RaceFormat = {
   extraLap: true,
 }
 
-describe("champctl-finalize arguments", () => {
+describe("gridmom finalize arguments", () => {
   it("takes a championship id and a 1-based round", () => {
     const args = parseFinalizeArgs(["abc-123", "2", "--laps", "18"])
     expect(args).toMatchObject({ championshipId: "abc-123", round: 2, laps: 18 })
@@ -291,7 +291,7 @@ describe("rendering a plan", () => {
   })
 })
 
-describe("champctl-championship arguments", () => {
+describe("gridmom championship arguments", () => {
   it("needs a command", () => {
     expect(parseMonthArgs([]).command).toBe("")
     expect(parseMonthArgs(["build"]).command).toBe("build")
@@ -338,7 +338,7 @@ describe("champctl-championship arguments", () => {
     // exited 3 with no usage block; grouped with FinalizeError in the other CLI
     // it exited 2, which is the code for "gridmom blocked this" — a refusal to
     // act on a correct request rather than a request that needs retyping.
-    const dir = await mkdtemp(join(tmpdir(), "champctl-cli-"))
+    const dir = await mkdtemp(join(tmpdir(), "gridmom-cli-"))
     try {
       const specPath = join(dir, "spec.json")
       const templatePath = join(dir, "template.json")
@@ -371,9 +371,9 @@ describe("champctl-championship arguments", () => {
     // readJson<ChampionshipSpec> is a cast, not a check: parsing proves the bytes were
     // JSON and nothing more. `{}` reached emitChampionship's `spec.rounds.length` and
     // came out as "Cannot read properties of undefined (reading 'length')",
-    // which reads as champctl breaking rather than as a bad file. The
+    // which reads as GridMom breaking rather than as a bad file. The
     // --template path already failed properly, so this only levels them up.
-    const dir = await mkdtemp(join(tmpdir(), "champctl-cli-"))
+    const dir = await mkdtemp(join(tmpdir(), "gridmom-cli-"))
     try {
       const specPath = join(dir, "spec.json")
       const templatePath = join(dir, "template.json")
@@ -445,10 +445,10 @@ describe("rendering a championship", () => {
 })
 
 // ---------------------------------------------------------------------------
-// champctl-serve's arguments
+// gridmom serve's arguments
 // ---------------------------------------------------------------------------
 
-describe("parsing champctl-serve's arguments", () => {
+describe("parsing gridmom serve's arguments", () => {
   it("reads the options it documents", () => {
     const args = parseServeArgs([
       "--port",
@@ -468,7 +468,7 @@ describe("parsing champctl-serve's arguments", () => {
   })
 
   it("binds loopback unless told otherwise", () => {
-    // champctl proxies whatever ACSM credentials it is handed, so reaching the
+    // GridMom proxies whatever ACSM credentials it is handed, so reaching the
     // network has to be a decision someone makes rather than one they inherit.
     expect(parseServeArgs([]).host).toBe("127.0.0.1")
     expect(parseServeArgs([]).insecureCookies).toBe(false)
@@ -498,14 +498,14 @@ describe("parsing champctl-serve's arguments", () => {
   })
 
   it("reads --unthrottled-reads, and leaves the delay on without it", () => {
-    // The delay is how champctl stays a good citizen on a league's production
+    // The delay is how GridMom stays a good citizen on a league's production
     // manager, so the direction this has to fail in is "still polite".
     expect(parseServeArgs([]).unthrottledReads).toBe(false)
     expect(parseServeArgs(["--unthrottled-reads"]).unthrottledReads).toBe(true)
   })
 
   it("calls a stray word an argument, not an option", () => {
-    // champctl-serve takes no positional arguments, so "Unknown option batl"
+    // gridmom serve takes no positional arguments, so "Unknown option batl"
     // sends the reader looking for a flag they never typed. The likeliest
     // mistake is the one worth naming.
     expect(() => parseServeArgs(["batl"])).toThrow(/takes no arguments/)
@@ -552,36 +552,36 @@ describe("defaults from the environment", () => {
     vi.unstubAllEnvs()
   })
 
-  it("takes the profile from CHAMPCTL_PROFILE, and a flag still wins", () => {
+  it("takes the profile from GRIDMOM_PROFILE, and a flag still wins", () => {
     // Every CLI shares the one default, so a deployment sets it once rather
     // than repeating --profile on each command line it runs.
-    vi.stubEnv("CHAMPCTL_PROFILE", "/etc/champctl/profile.json")
-    expect(parseServeArgs([]).profile).toBe("/etc/champctl/profile.json")
+    vi.stubEnv("GRIDMOM_PROFILE", "/etc/gridmom/profile.json")
+    expect(parseServeArgs([]).profile).toBe("/etc/gridmom/profile.json")
     expect(parseServeArgs(["--profile", "batl"]).profile).toBe("batl")
   })
 
   it.each([
-    ["champctl-bot", () => parseBotArgs(["report"])],
-    ["champctl-archive", () => parseArchiveArgs(["run"])],
+    ["gridmom bot", () => parseBotArgs(["report"])],
+    ["gridmom archive", () => parseArchiveArgs(["run"])],
     ["gridmom", () => parseGridmomArgs(["list"])],
-    ["champctl-finalize", () => parseFinalizeArgs(["abc", "1", "--laps", "10"])],
-    ["champctl-liveries", () => parseLiveriesArgs(["abc", "--claims"])],
-    ["champctl-championship", () => parseMonthArgs(["build", "x.json"])],
-  ])("reads CHAMPCTL_PROFILE in %s too", (_, parse) => {
+    ["gridmom finalize", () => parseFinalizeArgs(["abc", "1", "--laps", "10"])],
+    ["gridmom liveries", () => parseLiveriesArgs(["abc", "--claims"])],
+    ["gridmom championship", () => parseMonthArgs(["build", "x.json"])],
+  ])("reads GRIDMOM_PROFILE in %s too", (_, parse) => {
     // One missed CLI is a deployment where one job reads a different league.
-    vi.stubEnv("CHAMPCTL_PROFILE", "/etc/champctl/profile.json")
-    expect(parse().profile).toBe("/etc/champctl/profile.json")
+    vi.stubEnv("GRIDMOM_PROFILE", "/etc/gridmom/profile.json")
+    expect(parse().profile).toBe("/etc/gridmom/profile.json")
   })
 
   it("falls back to batl without it", () => {
-    vi.stubEnv("CHAMPCTL_PROFILE", "")
+    vi.stubEnv("GRIDMOM_PROFILE", "")
     expect(parseServeArgs([]).profile).toBe("batl")
   })
 
-  it("treats CHAMPCTL_PITS as naming the file, so a missing one is an error", async () => {
+  it("treats GRIDMOM_PITS as naming the file, so a missing one is an error", async () => {
     // The default path may not exist yet and quietly means "no pit counts";
     // a path someone configured and got wrong must not mean the same thing.
-    vi.stubEnv("CHAMPCTL_PITS", join(tmpdir(), "champctl-no-such-pits.json"))
+    vi.stubEnv("GRIDMOM_PITS", join(tmpdir(), "gridmom-no-such-pits.json"))
     await expect(loadPits(undefined)).rejects.toThrow()
   })
 })

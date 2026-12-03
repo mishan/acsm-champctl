@@ -3,7 +3,7 @@
  *
  * Plan §7 says this comes "from the tool's own schedule table, not ACSM".
  * There is no such table and there should not be one: the export already
- * carries `Scheduled`, champctl already knows that `Scheduled = qualiStart −
+ * carries `Scheduled`, GridMom already knows that `Scheduled = qualiStart −
  * practiceDuration` (docs/acsm-write-path.md), and a second copy of the
  * calendar is a second thing to be wrong. If the announcement and the manager
  * ever disagree about when the race is, the manager is what the server actually

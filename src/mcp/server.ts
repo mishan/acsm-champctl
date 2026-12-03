@@ -1,7 +1,7 @@
 /**
- * A stdio MCP server: champctl's tools offered to whatever model an MCP client
+ * A stdio MCP server: GridMom's tools offered to whatever model an MCP client
  * runs, Claude Desktop or Claude Code on the user's own subscription, or a
- * local model. champctl calls no model and spends nothing.
+ * local model. GridMom calls no model and spends nothing.
  *
  * Written against the protocol directly rather than the official SDK, which
  * brings a web server stack along for transports this doesn't use. A stdio
