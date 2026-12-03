@@ -32,7 +32,7 @@ gridmom laps <championship-id>      propose a round's race laps from its practic
 ```
 $ gridmom check <id>
 
-gridmom — BATL August 2026
+gridmom — Example League August 2026
 
 ERROR Suzuka's entry list has duplicate pit boxes at 3, 16 and 27. There are
       gaps at 10, 19 and 22 to move them into. Saving this event will drop 3

@@ -7,7 +7,7 @@ it.
 This is the operator's runbook. Why the design is shaped this way — the identity
 mapping, the size limits, the credential split — is
 [`docs/discord-livery-upload.md`](discord-livery-upload.md). Full flag lists are
-in [commands.md](commands.md#gridmom bot).
+in [commands.md](commands.md#gridmom-bot).
 
 ## What you end up running
 

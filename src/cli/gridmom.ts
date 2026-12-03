@@ -210,6 +210,12 @@ async function runCommand(argv: readonly string[]): Promise<number> {
     return args.help ? 0 : 3
   }
 
+  // Before the profile, so a mistyped command says so rather than that no
+  // league was given.
+  if (!["check", "list", "laps"].includes(args.command)) {
+    throw new UsageError(`Unknown command ${args.command}`)
+  }
+
   const profile = await loadProfile(args.profile)
   const baseUrl = args.baseUrl ?? profile.acsmBaseUrl
 
@@ -249,10 +255,6 @@ async function runCommand(argv: readonly string[]): Promise<number> {
     }
     process.stdout.write(`${describeLaps(result, profile.schedule.timezone)}\n`)
     return lapsExitCode(result)
-  }
-
-  if (args.command !== "check") {
-    throw new UsageError(`Unknown command ${args.command}`)
   }
 
   let championship: Championship

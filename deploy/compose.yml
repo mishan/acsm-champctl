@@ -165,12 +165,16 @@ services:
       - --replay-url
       - ${GRIDMOM_REPLAY_URL:-}
     environment:
+      # Its own block replaces the shared one, so the profile is named again:
+      # its time zone dates the round folders.
+      GRIDMOM_PROFILE: /etc/gridmom/profile.json
       # For alerts the bot posts when the recorder can't join.
       GRIDMOM_STORE: /var/lib/gridmom/data/liveries/liveries.db
       GRIDMOM_REPLAY_WEBHOOK: ${GRIDMOM_REPLAY_WEBHOOK:-}
       GRIDMOM_SPECTATOR_PASSWORD: ${GRIDMOM_SPECTATOR_PASSWORD:-}
     volumes:
       - gridmom-data:/var/lib/gridmom
+      - ./config:/etc/gridmom:ro
       - ${GRIDMOM_AC_ROOT:-./ac}:/var/lib/gridmom-ac:ro
     # Long enough to write a two-hour session's replay after the stop.
     stop_grace_period: 2m

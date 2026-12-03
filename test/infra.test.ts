@@ -803,7 +803,8 @@ describe("CLI usage errors", () => {
   })
 
   it("prints usage for an unknown command", async () => {
-    const { code, err } = await stderrOf(() => main(["frobnicate", "--profile", "example"]))
+    // With no league given either: the command is what's wrong.
+    const { code, err } = await stderrOf(() => main(["frobnicate"]))
     expect(code).toBe(3)
     expect(err).toContain("Unknown command frobnicate")
     expect(err).toContain("Usage:")

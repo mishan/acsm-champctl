@@ -1041,6 +1041,7 @@ describe("deciding by vote", () => {
     )!
     expect(draft[1]).toContain(`for the stewards, Bo and <@&${RACERS}> to see`)
     expect(channels.pinged.flat()).toEqual([ANA])
+    expect(channels.pingedRoles.flat()).toEqual([])
   })
 
   it("asks the channel who was at fault, after the evidence", async () => {

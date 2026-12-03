@@ -586,14 +586,10 @@ async function main(argv: readonly string[]): Promise<number> {
     return 0
   }
 
+  // Its time zone dates the round folders: guessing UTC filed a race night
+  // under the next day's date wherever the league isn't on UTC.
+  const timeZone = (await loadProfile(args.profile)).schedule.timezone
   await mkdir(args.out, { recursive: true })
-  const timeZone = await loadProfile(args.profile).then(
-    (p) => p.schedule.timezone,
-    () => {
-      log(`no league profile at ${args.profile}, so round folders are named by UTC dates`)
-      return "UTC"
-    },
-  )
   const replays = new Set<Promise<void>>()
   // A secret, so from the environment rather than the command line.
   const webhook = replayWebhook(process.env["GRIDMOM_REPLAY_WEBHOOK"])
