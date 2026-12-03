@@ -30,7 +30,7 @@ Usage:
   gridmom archive status           what is in the archive already
 
 Options:
-  --profile <id|path>   league profile (default: $GRIDMOM_PROFILE, else batl)
+  --profile <id|path>   league profile (default: $GRIDMOM_PROFILE)
   --base-url <url>      override the profile's ACSM base URL
   --db <path>           archive database (default: data/archive/archive.db)
   --since <iso>         skip championships already checked since this time

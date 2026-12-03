@@ -839,7 +839,7 @@ describe("/incident report", () => {
     ["what happened in their own words", "he pushed me wide", "cy"],
     ["the start of a name", "other", "C"],
   ])("takes something else when typed rather than picked: %s", async (_, what, typed) => {
-    // As postaL had to, when the list didn't come up in time.
+    // As jordaN had to, when the list didn't come up in time.
     const reply = await router().handle(
       command(ANA, "report", {
         race: journal,
@@ -1032,6 +1032,18 @@ describe("deciding by vote", () => {
   const report = (r: IncidentRouter) => filed(r)
   const hoursIn = (hours: number) => new Date(FILED.getTime() + hours * 3600_000)
 
+  it("tells the reporter their draft goes to the voting role by its own name, pinging nobody", async () => {
+    await voting().handle(
+      command(ANA, "report", { race: journal, what: "c:0", description: "Bo turned in on me" }),
+    )
+    const draft = channels.posts.find(([, text]) =>
+      text.startsWith("Only you can see this so far"),
+    )!
+    expect(draft[1]).toContain(`for the stewards, Bo and <@&${RACERS}> to see`)
+    expect(channels.pinged.flat()).toEqual([ANA])
+    expect(channels.pingedRoles.flat()).toEqual([])
+  })
+
   it("asks the channel who was at fault, after the evidence", async () => {
     const reply = await report(voting())
     expect(polls).toEqual([
@@ -1042,7 +1054,7 @@ describe("deciding by vote", () => {
         hours: 48,
       },
     ])
-    expect(reply.content).toBe("Opened as incident #1. The Racers vote on it here.")
+    expect(reply.content).toBe(`Opened as incident #1. <@&${RACERS}> vote on it here.`)
     expect(channels.opened[0]![2]).toEqual([STEWARDS, RACERS])
     const header = channels.posts.findIndex(([, t]) => t.startsWith("**Incident"))
     expect(channels.posts[header]![1]).toMatch(/\n\n<@&5{18}>: your vote decides this one\.$/)

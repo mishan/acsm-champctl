@@ -11,15 +11,15 @@ The commands:
 | | |
 |---|---|
 | [`gridmom`](docs/commands.md#gridmom) | check a championship for the mistakes that ruin a race night |
-| [`gridmom archive`](docs/commands.md#gridmom archive) | keep a copy of every export the league has ever run |
-| [`gridmom finalize`](docs/commands.md#gridmom finalize) | set a race's format and push it |
-| [`gridmom championship`](docs/commands.md#gridmom championship) | create a championship from a template |
-| [`gridmom liveries`](docs/commands.md#gridmom liveries) | upload drivers' custom liveries and assign them |
-| [`gridmom serve`](docs/commands.md#gridmom serve) | the finalize and create-a-championship flows as a web UI, for people without a terminal |
-| [`gridmom upload`](docs/commands.md#gridmom upload) | take drivers' livery uploads from one-time links, holding no credentials |
-| [`gridmom bot`](docs/commands.md#gridmom bot) | GridMom in Discord: reports, announcements, standings, liveries, incident votes, the season vote, the Racers role and the championship info |
-| [`gridmom spectator`](docs/commands.md#gridmom spectator) | record every race, and find the incidents in it |
-| [`gridmom mcp`](docs/commands.md#gridmom mcp) | answer questions about the league for an MCP client, read-only |
+| [`gridmom archive`](docs/commands.md#gridmom-archive) | keep a copy of every export the league has ever run |
+| [`gridmom finalize`](docs/commands.md#gridmom-finalize) | set a race's format and push it |
+| [`gridmom championship`](docs/commands.md#gridmom-championship) | create a championship from a template |
+| [`gridmom liveries`](docs/commands.md#gridmom-liveries) | upload drivers' custom liveries and assign them |
+| [`gridmom serve`](docs/commands.md#gridmom-serve) | the finalize and create-a-championship flows as a web UI, for people without a terminal |
+| [`gridmom upload`](docs/commands.md#gridmom-upload) | take drivers' livery uploads from one-time links, holding no credentials |
+| [`gridmom bot`](docs/commands.md#gridmom-bot) | GridMom in Discord: reports, announcements, standings, liveries, incident votes, the season vote, the Racers role and the championship info |
+| [`gridmom spectator`](docs/commands.md#gridmom-spectator) | record every race, and find the incidents in it |
+| [`gridmom mcp`](docs/commands.md#gridmom-mcp) | answer questions about the league for an MCP client, read-only |
 
 ## What it looks like
 
@@ -53,21 +53,22 @@ Creating next season from this one.
 gridmom on the command line, on a championship broken on purpose:
 
 ```text
-$ gridmom check --file fixtures/synthetic/suzuka-duplicate-pitboxes.json
-gridmom — BATL August 2026 (synthetic)
+$ gridmom check --file fixtures/synthetic/suzuka-duplicate-pitboxes.json --profile example
+gridmom — Example League August 2026 (synthetic)
 
 ERROR Suzuka's entry list has duplicate pit boxes at 3, 16 and 27. There are gaps at 10, 19 and 22 to move them into. Saving this event will drop 3 drivers from the list.
       Events[0].EntryList  entry.duplicate-pit-box
 ERROR Nobody set the race length for suzuka (round 1).
       Events[0].RaceSetup.Sessions.Race  format.race-length-missing
 …
-WARN  Suzuka (round 1) starts practice at 19:30, which puts quali at 20:30 rather than the usual 20:00; for a 60 minute practice it should be scheduled 19:00.
-      Events[0].Scheduled  schedule.derived-start
 WARN  Imola (round 2) is a 40-lap single race but the pit window never opens, so there's no mandatory stop.
       Events[1].RaceSetup.RacePitWindowStart  format.pit-window-missing
 …
+INFO  Suzuka (round 1) has a 20 minute quali rather than the usual 15.
+      Events[0].RaceSetup.Sessions.Qualifying.Time  format.quali-length
+…
 
-6 errors, 6 warnings, 2 notes. Fix the errors before pushing.
+6 errors, 7 warnings, 4 notes. Fix the errors before pushing.
 ```
 
 ## Install
@@ -77,12 +78,13 @@ response cache use.
 
 ```sh
 npm install
-npm run gridmom -- check --file fixtures/synthetic/suzuka-duplicate-pitboxes.json
+npm run gridmom -- check --file fixtures/synthetic/suzuka-duplicate-pitboxes.json --profile example
 ```
 
-Installed, the commands are on your `PATH` by the names above. From a checkout,
-`npm run gridmom -- <args>` is the same thing. Every command takes `--profile`
-and `--base-url`; `--help` on any of them is authoritative.
+Installed, `gridmom` is on your `PATH` with each command above. From a checkout,
+`npm run gridmom -- <args>` is the same thing. Every command needs a league
+profile, from `--profile` or `GRIDMOM_PROFILE`; `profiles/example.json` is one
+to start from. `--help` on any of them is authoritative.
 
 ## Documentation
 
@@ -135,9 +137,8 @@ The finer-grained gaps are under "Known gaps" in
 
 ## License
 
-MIT — see [LICENSE](LICENSE). GridMom is deliberately public so another league
-can run it with its own profile; nothing here is BATL-specific except
-`profiles/batl.json`.
+MIT — see [LICENSE](LICENSE). GridMom is deliberately public so any league
+can run it with its own profile; `profiles/example.json` is the place to start.
 
 Assetto Corsa Server Manager itself is separate software under its own terms,
 and none of it is redistributed here. The premium build and its license key are

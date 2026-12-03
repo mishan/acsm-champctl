@@ -3,10 +3,10 @@ import { readFileSync } from "node:fs"
 import { mkdtemp, rm } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
-import { describe, expect, it } from "vitest"
+import { describe, expect, it, vi } from "vitest"
 
 import { UsageError } from "../src/cli/args.js"
-import { parseArgs, replayWebhook } from "../src/cli/spectator.js"
+import { parseArgs, replayWebhook, run } from "../src/cli/spectator.js"
 import { JournalWriter } from "../src/spectator/journal.js"
 import { fakeAcRoot, fakeAcServer } from "./support/fake-ac-server.js"
 import { fakeRaceControl } from "./support/fake-race-control.js"
@@ -25,6 +25,26 @@ const record = [
   "--out",
   "/rec",
 ]
+
+describe("gridmom spectator record without a league", () => {
+  it("refuses before recording anything, rather than date round folders by UTC", async () => {
+    const out = join(await mkdtemp(join(tmpdir(), "rec-")), "rounds")
+    let err = ""
+    const spy = vi.spyOn(process.stderr, "write").mockImplementation((s) => {
+      err += String(s)
+      return true
+    })
+    try {
+      await run([...record.slice(0, -1), out])
+      expect(process.exitCode).toBe(3)
+      expect(err).toContain("No league profile: pass --profile <file> or set GRIDMOM_PROFILE.")
+      expect(spawnSync("test", ["-e", out]).status).toBe(1)
+    } finally {
+      spy.mockRestore()
+      process.exitCode = undefined
+    }
+  })
+})
 
 describe("gridmom spectator parseArgs", () => {
   it("reads a record command, plugin feed included", () => {
@@ -135,6 +155,7 @@ describe("gridmom spectator record", () => {
         ...["record", "--server", `127.0.0.1:${server.port}`, "--ac-root", dir],
         ...["--car", "ks_mazda_mx5_cup", "--guid", "76561198000000001"],
         ...["--out", join(dir, "rec"), "--no-replay", "--race-control", rc.url],
+        ...["--profile", "example"],
       ],
       { stdio: "ignore" },
     )

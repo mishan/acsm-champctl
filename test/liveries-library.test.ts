@@ -39,10 +39,10 @@ describe("importing a zip of skins", () => {
   // The shape a shared folder downloads as: one wrapping folder, then cars.
   const collection = zipSync({
     "acl skins/": new Uint8Array(0),
-    [`acl skins/${CAR}/skins/669_Slipshod/livery.dds`]: dds(),
-    [`acl skins/${CAR}/skins/669_Slipshod/ui_skin.json`]: bytes("{}"),
-    [`acl skins/${CAR}/skins/669_Slipshod/desktop.ini`]: bytes("[x]"),
-    [`acl skins/${CAR}/skins/669_Slipshod/work.psd`]: bytes("PSD"),
+    [`acl skins/${CAR}/skins/669_Riley/livery.dds`]: dds(),
+    [`acl skins/${CAR}/skins/669_Riley/ui_skin.json`]: bytes("{}"),
+    [`acl skins/${CAR}/skins/669_Riley/desktop.ini`]: bytes("[x]"),
+    [`acl skins/${CAR}/skins/669_Riley/work.psd`]: bytes("PSD"),
     [`acl skins/${CAR}/skins/21New/livery.dds`]: dds(),
     [`acl skins/${CAR}/skins/21New/ui_skin.json`]: bytes("{}"),
     [`acl skins/${CAR}/skins/broken/readme.txt`]: bytes("hi"),
@@ -53,7 +53,7 @@ describe("importing a zip of skins", () => {
   it("reads each skin folder on its own, through an upload's checks", async () => {
     expect(await outcomes(zipSource(collection))).toEqual([
       `${CAR}/21New: livery.dds,ui_skin.json`,
-      `${CAR}/669_Slipshod: livery.dds,ui_skin.json`,
+      `${CAR}/669_Riley: livery.dds,ui_skin.json`,
       `${CAR}/broken: refused`,
       "ks_other/Mine: livery.dds,ui_skin.json",
     ])
@@ -63,7 +63,7 @@ describe("importing a zip of skins", () => {
     const stock = new Map([[CAR, new Set(["21New"])]])
     expect(await outcomes(zipSource(collection), stock)).toEqual([
       `${CAR}/21New: stock`,
-      `${CAR}/669_Slipshod: livery.dds,ui_skin.json`,
+      `${CAR}/669_Riley: livery.dds,ui_skin.json`,
       `${CAR}/broken: refused`,
       "ks_other/Mine: no original",
     ])
@@ -85,9 +85,9 @@ describe("importing a folder of skins", () => {
   it("finds <car>/skins/<folder> under an install's content/cars", async () => {
     root = await mkdtemp(join(tmpdir(), "gridmom-library-"))
     for (const [name, body] of Object.entries(skin)) {
-      await put(`content/cars/${CAR}/skins/Buckmark/${name}`, body)
+      await put(`content/cars/${CAR}/skins/Parker/${name}`, body)
     }
-    await put(`content/cars/${CAR}/skins/Buckmark/4K/livery.dds`, dds())
+    await put(`content/cars/${CAR}/skins/Parker/4K/livery.dds`, dds())
     await put(`content/cars/${CAR}/data.acd`, bytes("car"))
     await put(`content/cars/${CAR}/skins/MISF1T/livery.dds`, dds())
     await put(`content/cars/${CAR}/skins/MISF1T/ui_skin.json`, bytes("{}"))
@@ -95,8 +95,8 @@ describe("importing a folder of skins", () => {
 
     expect(await outcomes(await dirSource(root))).toEqual([
       // A skin folder is flat, on disk as in a zip.
-      `${CAR}/Buckmark: refused`,
       `${CAR}/MISF1T: livery.dds,ui_skin.json`,
+      `${CAR}/Parker: refused`,
     ])
   })
 

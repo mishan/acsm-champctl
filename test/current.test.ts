@@ -4,8 +4,8 @@ import { StaticAcsmReader } from "../src/acsm/client.js"
 import { currentChampionship, tellStalePinOnce } from "../src/bot/current.js"
 import { championship, raceEvent } from "./support/build.js"
 
-const NOVEMBER = "83b59449-0000-0000-0000-000000000001"
-const DECEMBER = "796421f9-0000-0000-0000-000000000002"
+const NOVEMBER = "11111111-0000-0000-0000-000000000001"
+const DECEMBER = "11111111-0000-0000-0000-000000000002"
 const JANUARY = "11111111-0000-0000-0000-000000000003"
 
 const season = (ID: string, Name: string, finished: boolean) =>

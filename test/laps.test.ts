@@ -355,8 +355,8 @@ describe("lapsForRound", () => {
   }).reader
 
   async function profileWith(lapCount?: { raceMinutes: number }) {
-    const { lapCount: _, ...batl } = await loadProfile("batl")
-    return lapCount ? { ...batl, lapCount } : batl
+    const { lapCount: _, ...example } = await loadProfile("example")
+    return lapCount ? { ...example, lapCount } : example
   }
 
   it("proposes from the round's practice and the league's minutes, and says what it replaces", async () => {

@@ -129,8 +129,8 @@ function withSpectators(n: number): string {
 }
 
 const roster = [
-  { name: "Misha", skin: "misha_old" },
-  { name: "postaL", skin: "postal_01" },
+  { name: "Avery", skin: "avery_old" },
+  { name: "jordaN", skin: "jordan_01" },
   { name: "", skin: "" },
 ]
 
@@ -330,9 +330,9 @@ describe("findChampionshipForm", () => {
     const page = `<html><body><form action="${CHAMPIONSHIP_SUBMIT_PATH}" method="post">
       ${entrantRow({ name: "Stream Van", spectator: true })}
       <input type="text" name="ClassName" value="RSS">
-      ${entrantRow({ name: "Misha" })}
+      ${entrantRow({ name: "Avery" })}
       <input type="hidden" name="EntryList.NumEntrants" value="1">
-      ${entrantRow({ name: "postaL" })}
+      ${entrantRow({ name: "jordaN" })}
       ${entrantRow({ name: "Ann" })}
       <input type="hidden" name="EntryList.NumEntrants" value="2">
     </form></body></html>`
@@ -391,8 +391,8 @@ describe("findChampionshipForm", () => {
         "</div>",
       )
       .replace(
-        '<input type="text" name="EntryList.Name" value="Misha">',
-        '<input type="text" name="EntryList.Name" value="Misha"><input type="hidden" name="EntryList.Spectator" value="true">',
+        '<input type="text" name="EntryList.Name" value="Avery">',
+        '<input type="text" name="EntryList.Name" value="Avery"><input type="hidden" name="EntryList.Spectator" value="true">',
       )
     expect(() => findChampionshipForm(page, PAGE_URL)).toThrowError(
       /rows 1, 2, where ACSM will read the first 2/,
@@ -500,14 +500,14 @@ describe("placing an entrant on the form", () => {
     // derived from assumptions that each had to be learned by being wrong,
     // where the name is rendered in the very row being edited.
     const f = form()
-    expect(findEntrantRow(f, "Misha")).toBe(1)
-    expect(findEntrantRow(f, "postaL")).toBe(2)
+    expect(findEntrantRow(f, "Avery")).toBe(1)
+    expect(findEntrantRow(f, "jordaN")).toBe(2)
   })
 
   it("agrees with the arithmetic when the form is understood", () => {
     const f = form()
-    expect(findEntrantRow(f, "Misha")).toBe(entrantRowIndex(f, 0, 0))
-    expect(findEntrantRow(f, "postaL")).toBe(entrantRowIndex(f, 0, 1))
+    expect(findEntrantRow(f, "Avery")).toBe(entrantRowIndex(f, 0, 0))
+    expect(findEntrantRow(f, "jordaN")).toBe(entrantRowIndex(f, 0, 1))
   })
 
   it("finds the spectator row, which is why an empty name never matches", () => {
@@ -542,27 +542,27 @@ describe("placing an entrant on the form", () => {
     const page = championshipPage([
       {
         entrants: [
-          { name: "Misha", skin: "a" },
-          { name: "Misha", skin: "b" },
+          { name: "Avery", skin: "a" },
+          { name: "Avery", skin: "b" },
         ],
       },
     ])
     const f = findChampionshipForm(page, PAGE_URL)
-    expect(() => findEntrantRow(f, "Misha")).toThrowError(/in 2 rows \(1, 2\)/)
+    expect(() => findEntrantRow(f, "Avery")).toThrowError(/in 2 rows \(1, 2\)/)
   })
 
   it("changes one skin and leaves every other row alone", () => {
     const f = form()
-    expect(currentNames(f)).toEqual(["Stream Van", "Misha", "postaL", ""])
-    expect(currentSkins(f)).toEqual(["van", "misha_old", "postal_01", ""])
+    expect(currentNames(f)).toEqual(["Stream Van", "Avery", "jordaN", ""])
+    expect(currentSkins(f)).toEqual(["van", "avery_old", "jordan_01", ""])
 
-    setEntrantSkin(f.fields, entrantRowIndex(f, 0, 0), "Misha")
-    expect(currentSkins(f)).toEqual(["van", "Misha", "postal_01", ""])
+    setEntrantSkin(f.fields, entrantRowIndex(f, 0, 0), "Avery")
+    expect(currentSkins(f)).toEqual(["van", "Avery", "jordan_01", ""])
   })
 
   it("keeps the payload's arity when it sets a skin", () => {
     const f = form()
-    setEntrantSkin(f.fields, entrantRowIndex(f, 0, 1), "postaL")
+    setEntrantSkin(f.fields, entrantRowIndex(f, 0, 1), "jordaN")
     expect(
       checkEntryListShape(f.fields, {
         required: CHAMPIONSHIP_REQUIRED_ENTRY_LIST_FIELDS,

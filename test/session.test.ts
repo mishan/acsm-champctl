@@ -497,7 +497,7 @@ describe("disposable host guard", () => {
   })
 
   it("accepts container and mDNS names", () => {
-    for (const h of ["acsm", "gridmom-acsm", "mishas-mac.local", "db.internal"]) {
+    for (const h of ["acsm", "gridmom-acsm", "averys-mac.local", "db.internal"]) {
       expect(isDisposableHost(h), h).toBe(true)
     }
   })

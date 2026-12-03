@@ -31,7 +31,7 @@ docker/        throwaway ACSM for recon and live tests
 deploy/        production compose file; see docs/deployment.md
 scripts/recon/ form and round-trip recon against the harness
 docs/          what the ACSM source actually says about the write path
-profiles/      league baselines — batl.json ships here
+profiles/      league profiles — example.json, a made-up league to start from
 ```
 
 **The web UI is a second front end over the same engine, not a second

@@ -59,7 +59,7 @@ describe("SqliteLiveryStore", () => {
     const store = await open()
     const result = await store.record(
       CHAMP,
-      [livery("Misha", [file("livery.dds", "pixels")])],
+      [livery("Avery", [file("livery.dds", "pixels")])],
       MARCH,
       "zip",
     )
@@ -69,8 +69,8 @@ describe("SqliteLiveryStore", () => {
     expect(stored).toMatchObject({
       championshipId: CHAMP,
       carModel: CAR,
-      driverName: "Misha",
-      skinFolder: "Misha",
+      driverName: "Avery",
+      skinFolder: "Avery",
       fileCount: 1,
       source: "zip",
       appliedAt: MARCH.toISOString(),
@@ -82,8 +82,8 @@ describe("SqliteLiveryStore", () => {
 
   it("reports the same artwork applied twice as unchanged", async () => {
     const store = await open()
-    await store.record(CHAMP, [livery("Misha")], MARCH, "zip")
-    const again = await store.record(CHAMP, [livery("Misha")], APRIL, "discord")
+    await store.record(CHAMP, [livery("Avery")], MARCH, "zip")
+    const again = await store.record(CHAMP, [livery("Avery")], APRIL, "discord")
     expect(again).toEqual({ stored: 0, unchanged: 1 })
     store.close()
   })
@@ -93,8 +93,8 @@ describe("SqliteLiveryStore", () => {
     // on every re-upload would make the store unable to answer the one
     // historical question anybody asks of it.
     const store = await open()
-    await store.record(CHAMP, [livery("Misha", [file("livery.dds", "v1")])], MARCH, "zip")
-    await store.record(CHAMP, [livery("Misha", [file("livery.dds", "v2")])], APRIL, "discord")
+    await store.record(CHAMP, [livery("Avery", [file("livery.dds", "v1")])], MARCH, "zip")
+    await store.record(CHAMP, [livery("Avery", [file("livery.dds", "v2")])], APRIL, "discord")
 
     const [stored] = await store.list(CHAMP)
     expect(stored?.firstAppliedAt).toBe(MARCH.toISOString())
@@ -104,8 +104,8 @@ describe("SqliteLiveryStore", () => {
 
   it("replaces a livery rather than accumulating one per upload", async () => {
     const store = await open()
-    await store.record(CHAMP, [livery("Misha", [file("livery.dds", "v1")])], MARCH, "zip")
-    await store.record(CHAMP, [livery("Misha", [file("livery.dds", "v2")])], APRIL, "zip")
+    await store.record(CHAMP, [livery("Avery", [file("livery.dds", "v1")])], MARCH, "zip")
+    await store.record(CHAMP, [livery("Avery", [file("livery.dds", "v2")])], APRIL, "zip")
 
     const all = await store.read(CHAMP)
     expect(all).toHaveLength(1)
@@ -118,8 +118,8 @@ describe("SqliteLiveryStore", () => {
     // An orphan here is a file that reappears in every carset built after,
     // under a skin folder whose other files have moved on.
     const store = await open()
-    await store.record(CHAMP, [livery("Misha", [file("old.dds"), file("gone.json")])], MARCH, "zip")
-    await store.record(CHAMP, [livery("Misha", [file("new.dds")])], APRIL, "zip")
+    await store.record(CHAMP, [livery("Avery", [file("old.dds"), file("gone.json")])], MARCH, "zip")
+    await store.record(CHAMP, [livery("Avery", [file("new.dds")])], APRIL, "zip")
 
     const [stored] = await store.read(CHAMP)
     expect(stored?.files.map((f) => f.name)).toEqual(["new.dds"])
@@ -130,7 +130,7 @@ describe("SqliteLiveryStore", () => {
     const store = await open()
     await store.record(
       CHAMP,
-      [livery("Misha"), livery("Misha", [file("a.dds")], "ford_transit")],
+      [livery("Avery"), livery("Avery", [file("a.dds")], "ford_transit")],
       MARCH,
       "zip",
     )
@@ -140,11 +140,11 @@ describe("SqliteLiveryStore", () => {
 
   it("keeps championships apart", async () => {
     const store = await open()
-    await store.record(CHAMP, [livery("Misha")], MARCH, "zip")
-    await store.record(OTHER, [livery("postaL")], MARCH, "zip")
+    await store.record(CHAMP, [livery("Avery")], MARCH, "zip")
+    await store.record(OTHER, [livery("jordaN")], MARCH, "zip")
 
-    expect((await store.list(CHAMP)).map((l) => l.driverName)).toEqual(["Misha"])
-    expect((await store.list(OTHER)).map((l) => l.driverName)).toEqual(["postaL"])
+    expect((await store.list(CHAMP)).map((l) => l.driverName)).toEqual(["Avery"])
+    expect((await store.list(OTHER)).map((l) => l.driverName)).toEqual(["jordaN"])
     store.close()
   })
 
@@ -213,7 +213,7 @@ describe("SqliteLiveryStore", () => {
     // back as a `LiverySource` it isn't would type-check and then fail
     // somewhere further away.
     const store = await open()
-    await store.record(CHAMP, [livery("Misha")], MARCH, "future" as "zip")
+    await store.record(CHAMP, [livery("Avery")], MARCH, "future" as "zip")
     expect((await store.list(CHAMP))[0]?.source).toBe("unknown")
     store.close()
   })
@@ -266,7 +266,7 @@ describe("a championship's carset", () => {
 
   it("falls back to its own liveries' cars when none are recorded", async () => {
     const store = await open()
-    await store.record(CHAMP, [livery("Misha")], MARCH, "discord")
+    await store.record(CHAMP, [livery("Avery")], MARCH, "discord")
     await store.record(
       LIBRARY,
       [livery("Collected"), livery("X", undefined, "ks_other")],
@@ -274,8 +274,8 @@ describe("a championship's carset", () => {
       "import",
     )
     expect(folders(await store.carset(CHAMP))).toEqual([
+      `${CAR}/Avery@${CHAMP}`,
       `${CAR}/Collected@${LIBRARY}`,
-      `${CAR}/Misha@${CHAMP}`,
     ])
   })
 

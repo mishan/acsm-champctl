@@ -1,9 +1,10 @@
 # Configuration
 
-**League profile.** BATL's baseline is `profiles/batl.json`; another league
-drops in their own and passes `--profile ./my-league.json`. It holds the ACSM
-base URL, the race weekday and quali time, the timezone, and the defaults
-gridmom compares against.
+**League profile.** Every command needs one, and there is no default league:
+copy `profiles/example.json`, make it your league's, and pass
+`--profile ./my-league.json` or set `GRIDMOM_PROFILE`. It holds the ACSM base
+URL, the race weekday and quali time, the timezone, and the defaults gridmom
+compares against.
 
 Two profile fields are load-bearing for a check rather than cosmetic, and both
 turn one *on*:
@@ -92,7 +93,7 @@ degrade to a warning that the pit count is unknown rather than guessing.
 a name and not a link, both of which would otherwise fail at post time on a job
 nobody watches. They live in the profile rather than the environment because a
 channel id is league configuration, not a secret; the token is the secret and
-stays in `GRIDMOM_DISCORD_TOKEN`. `profiles/batl.json` deliberately ships
+stays in `GRIDMOM_DISCORD_TOKEN`. `profiles/example.json` deliberately ships
 without either, since a committed channel id is a channel every fork posts into.
 
 ```json

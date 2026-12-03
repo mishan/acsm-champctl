@@ -19,7 +19,7 @@ import { dds } from "./support/dds.js"
 const CAR = "rss_formula_hybrid_2021"
 const CHAMP = "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee"
 const OTHER = "11111111-2222-3333-4444-555555555555"
-const MISHA = "111111111111111111"
+const AVERY = "111111111111111111"
 const GUILD = "999999999999999999"
 const LIVERY_CHANNEL = "888888888888888888"
 const RACER_ROLE = "666666666666666666"
@@ -36,7 +36,7 @@ const champ = (over: Partial<Championship> = {}): Championship =>
     Name: "September 2026",
     Classes: [
       championshipClass({
-        Entrants: entryList([person({ Name: "Misha" }), person({ Name: "postaL" })]),
+        Entrants: entryList([person({ Name: "Avery" }), person({ Name: "jordaN" })]),
       }),
     ],
     Events: [raceEvent({})],
@@ -48,8 +48,8 @@ const NOW = new Date("2026-09-02T20:00:00.000Z")
 const command = (over: Partial<SlashCommand> = {}): SlashCommand => ({
   name: "livery",
   options: {},
-  userId: MISHA,
-  username: "misha",
+  userId: AVERY,
+  username: "avery",
   guildId: GUILD,
   channelId: LIVERY_CHANNEL,
   roleIds: [RACER_ROLE],
@@ -135,9 +135,9 @@ describe("LiveryRouter", () => {
   it("claims, and hands back an announcement for the admin channel", async () => {
     const r = await router()
     const reply = await r.router.handle(
-      command({ name: "racer", subcommand: "claim", options: { name: "Misha" } }),
+      command({ name: "racer", subcommand: "claim", options: { name: "Avery" } }),
     )
-    expect(reply.content).toMatch(/You're claimed as "Misha"/)
+    expect(reply.content).toMatch(/You're claimed as "Avery"/)
     // Carried back rather than posted here, so the router keeps having no way
     // to talk to Discord.
     expect(reply.announcement).toMatch(/claimed the entry list name/)
@@ -157,14 +157,14 @@ describe("LiveryRouter", () => {
   it("queues an upload once the driver has claimed", async () => {
     const r = await router()
     await r.router.handle(
-      command({ name: "racer", subcommand: "claim", options: { name: "Misha" } }),
+      command({ name: "racer", subcommand: "claim", options: { name: "Avery" } }),
     )
     const reply = await r.router.handle(
       command({ subcommand: "upload", attachment: attachment(skin()) }),
     )
 
-    expect(reply.content).toMatch(/2 files for Misha/)
-    expect((await r.queue.queued(CHAMP)).map((s) => s.driverName)).toEqual(["Misha"])
+    expect(reply.content).toMatch(/2 files for Avery/)
+    expect((await r.queue.queued(CHAMP)).map((s) => s.driverName)).toEqual(["Avery"])
     r.close()
   })
 
@@ -181,21 +181,21 @@ describe("LiveryRouter", () => {
   it.each([
     [
       "takes the upload of a racer who claimed their Steam id last season, and tells the admins",
-      [["Misha", STEAM]],
+      [["Avery", STEAM]],
       undefined,
-      /2 files for Misha/,
-      /claimed the entry list name \*\*Misha\*\*/,
+      /2 files for Avery/,
+      /claimed the entry list name \*\*Avery\*\*/,
     ],
     [
       "still tells the admins when the sign-up's handle can't be read",
-      [["Misha", STEAM]],
+      [["Avery", STEAM]],
       "no hint",
-      /2 files for Misha/,
-      /claimed the entry list name \*\*Misha\*\*/,
+      /2 files for Avery/,
+      /claimed the entry list name \*\*Avery\*\*/,
     ],
     [
       "still sends them to /racer claim when someone holds that name",
-      [["Misha", STEAM]],
+      [["Avery", STEAM]],
       "222222222222222222",
       /\/racer claim/,
       undefined,
@@ -203,8 +203,8 @@ describe("LiveryRouter", () => {
     [
       "sends them to /racer claim when two entrants carry their Steam id",
       [
-        ["Misha", STEAM],
-        ["Misha 2", STEAM],
+        ["Avery", STEAM],
+        ["Avery 2", STEAM],
       ],
       undefined,
       /\/racer claim/,
@@ -213,8 +213,8 @@ describe("LiveryRouter", () => {
     [
       "sends them to /racer claim when another entrant has their name",
       [
-        ["Misha", "76561198000000002"],
-        ["Misha", STEAM],
+        ["Avery", "76561198000000002"],
+        ["Avery", STEAM],
       ],
       undefined,
       /\/racer claim/,
@@ -231,13 +231,13 @@ describe("LiveryRouter", () => {
     })
     await r.claims.claim(
       OTHER,
-      champ({ ID: OTHER, Classes: roster([["misha", STEAM]]) }),
-      "misha",
-      MISHA,
+      champ({ ID: OTHER, Classes: roster([["avery", STEAM]]) }),
+      "avery",
+      AVERY,
     )
     if (other === "no hint") r.claims.handleHint = async () => Promise.reject(new Error("locked"))
     else if (other)
-      await r.claims.claim(CHAMP, champ({ Classes: roster(entrants) }), "Misha", other)
+      await r.claims.claim(CHAMP, champ({ Classes: roster(entrants) }), "Avery", other)
     const reply = await r.router.handle(
       command({ subcommand: "upload", attachment: attachment(skin()) }),
     )
@@ -255,7 +255,7 @@ describe("LiveryRouter", () => {
   it("refuses an oversized attachment without downloading it", async () => {
     const r = await router()
     await r.router.handle(
-      command({ name: "racer", subcommand: "claim", options: { name: "Misha" } }),
+      command({ name: "racer", subcommand: "claim", options: { name: "Avery" } }),
     )
 
     let downloaded = false
@@ -292,7 +292,7 @@ describe("LiveryRouter", () => {
         command({
           name: "racer",
           subcommand: "claim",
-          options: { name: "Misha" },
+          options: { name: "Avery" },
           channelId,
           roleIds: [],
         }),
@@ -301,14 +301,14 @@ describe("LiveryRouter", () => {
       (await r.router.handle(command({ subcommand: "upload-url", roleIds: [] }))).content,
     ).toMatch(/limited to a role/)
     expect((await claim("777777777777777777")).content).toMatch(/Not here/)
-    expect((await claim(LIVERY_CHANNEL)).content).toMatch(/claimed as "Misha"/)
+    expect((await claim(LIVERY_CHANNEL)).content).toMatch(/claimed as "Avery"/)
     r.close()
   })
 
   it("hands out an upload link when the league has one", async () => {
     const r = await router({ uploadBaseUrl: "https://liveries.example.com" })
     await r.router.handle(
-      command({ name: "racer", subcommand: "claim", options: { name: "Misha" } }),
+      command({ name: "racer", subcommand: "claim", options: { name: "Avery" } }),
     )
     const reply = await r.router.handle(command({ subcommand: "upload-url" }))
     expect(reply.content).toMatch(/https:\/\/liveries\.example\.com\/u\//)
@@ -318,7 +318,7 @@ describe("LiveryRouter", () => {
   it("says so when the league has no upload server", async () => {
     const r = await router()
     await r.router.handle(
-      command({ name: "racer", subcommand: "claim", options: { name: "Misha" } }),
+      command({ name: "racer", subcommand: "claim", options: { name: "Avery" } }),
     )
     const reply = await r.router.handle(command({ subcommand: "upload-url" }))
     expect(reply.content).toMatch(/hasn't set up upload links/)
@@ -341,7 +341,7 @@ describe("LiveryRouter", () => {
   it("does not promise self-serve when no drain has run", async () => {
     const r = await router({ autoApply: true })
     await r.router.handle(
-      command({ name: "racer", subcommand: "claim", options: { name: "Misha" } }),
+      command({ name: "racer", subcommand: "claim", options: { name: "Avery" } }),
     )
     const reply = await r.router.handle(
       command({ subcommand: "upload", attachment: attachment(skin()) }),
@@ -354,7 +354,7 @@ describe("LiveryRouter", () => {
     const r = await router({ autoApply: true })
     await r.queue.recordDrainRun(CHAMP, NOW)
     await r.router.handle(
-      command({ name: "racer", subcommand: "claim", options: { name: "Misha" } }),
+      command({ name: "racer", subcommand: "claim", options: { name: "Avery" } }),
     )
     const reply = await r.router.handle(
       command({ subcommand: "upload", attachment: attachment(skin()) }),
@@ -390,10 +390,10 @@ describe("choosing the championship", () => {
       stalePin: (pinned: Championship) => told.push(pinned.Name),
     })
     await r.router.handle(
-      command({ name: "racer", subcommand: "claim", options: { name: "Misha" } }),
+      command({ name: "racer", subcommand: "claim", options: { name: "Avery" } }),
     )
     await r.router.handle(command({ subcommand: "upload", attachment: attachment(skin()) }))
-    expect((await r.queue.queued(CHAMP)).map((s) => s.driverName)).toEqual(["Misha"])
+    expect((await r.queue.queued(CHAMP)).map((s) => s.driverName)).toEqual(["Avery"])
     expect(await r.queue.queued(OTHER)).toEqual([])
     expect(told).toEqual(["August 2026"])
     r.close()
@@ -414,9 +414,9 @@ describe("choosing the championship", () => {
       now: () => NOW,
     })
     expect(
-      (await r.handle(command({ name: "racer", subcommand: "claim", options: { name: "Misha" } })))
+      (await r.handle(command({ name: "racer", subcommand: "claim", options: { name: "Avery" } })))
         .content,
-    ).toMatch(/claimed as "Misha"/)
+    ).toMatch(/claimed as "Avery"/)
     tokens.close()
     queue.close()
     claims.close()
@@ -471,8 +471,8 @@ describe("choosing the championship", () => {
         command({ name: "racer", subcommand: "claim", options: { name: "Newcomer" } }),
       )
       expect(reply.content).toMatch(/claimed as "Newcomer"/)
-      expect((await claims.forDiscordUser(OTHER, MISHA))?.entrantName).toBe("Newcomer")
-      expect(await claims.guidsByUser()).toEqual(new Map([[MISHA, new Set(["76561198000000001"])]]))
+      expect((await claims.forDiscordUser(OTHER, AVERY))?.entrantName).toBe("Newcomer")
+      expect(await claims.guidsByUser()).toEqual(new Map([[AVERY, new Set(["76561198000000001"])]]))
       tokens.close()
       queue.close()
       claims.close()
@@ -510,9 +510,9 @@ describe("choosing the championship", () => {
       finished: finished.for("livery"),
       now: () => NOW,
     })
-    const claim = command({ name: "racer", subcommand: "claim", options: { name: "Misha" } })
-    expect((await r.handle(claim)).content).toMatch(/claimed as "Misha"/)
-    expect((await r.handle(claim)).content).toMatch(/claimed as "Misha"/)
+    const claim = command({ name: "racer", subcommand: "claim", options: { name: "Avery" } })
+    expect((await r.handle(claim)).content).toMatch(/claimed as "Avery"/)
+    expect((await r.handle(claim)).content).toMatch(/claimed as "Avery"/)
     expect(exported.filter((id) => id === OTHER)).toHaveLength(1)
     finished.close()
     tokens.close()
@@ -534,11 +534,11 @@ describe("choosing the championship", () => {
       now: () => NOW,
     })
     expect(
-      (await r.handle(command({ name: "racer", subcommand: "claim", options: { name: "Misha" } })))
+      (await r.handle(command({ name: "racer", subcommand: "claim", options: { name: "Avery" } })))
         .content,
-    ).toMatch(/claimed as "Misha"/)
-    expect((await claims.forDiscordUser(CHAMP, MISHA))?.championshipId).toBe(CHAMP)
-    expect((await claims.forDiscordUser(OTHER, MISHA))?.championshipId).toBe(OTHER)
+    ).toMatch(/claimed as "Avery"/)
+    expect((await claims.forDiscordUser(CHAMP, AVERY))?.championshipId).toBe(CHAMP)
+    expect((await claims.forDiscordUser(OTHER, AVERY))?.championshipId).toBe(OTHER)
     tokens.close()
     queue.close()
     claims.close()
@@ -549,7 +549,7 @@ describe("choosing the championship", () => {
     const queue = await SqliteSubmissionQueue.open(":memory:")
     const tokens = await SqliteTokenStore.open(":memory:")
     const [september, gt3] = twoRunning()
-    await claims.claim(CHAMP, september as Championship, "Misha", "222222222222222222")
+    await claims.claim(CHAMP, september as Championship, "Avery", "222222222222222222")
     const r = new LiveryRouter({
       reader: new StaticAcsmReader([september as Championship, gt3 as Championship]),
       claims,
@@ -559,10 +559,10 @@ describe("choosing the championship", () => {
       now: () => NOW,
     })
     const reply = await r.handle(
-      command({ name: "racer", subcommand: "claim", options: { name: "Misha" } }),
+      command({ name: "racer", subcommand: "claim", options: { name: "Avery" } }),
     )
     expect(reply.content).toMatch(/already been claimed/)
-    expect(reply.content).toMatch(/claimed as "Misha"/)
+    expect(reply.content).toMatch(/claimed as "Avery"/)
     expect(reply.announcement).toMatch(/claimed the entry list name/)
     tokens.close()
     queue.close()
@@ -582,9 +582,9 @@ describe("choosing the championship", () => {
       now: () => NOW,
     })
     const reply = await r.handle(
-      command({ name: "racer", subcommand: "claim", options: { name: "misha" } }),
+      command({ name: "racer", subcommand: "claim", options: { name: "avery" } }),
     )
-    expect(reply.content).toMatch(/September 2026[\s\S]*"Misha"[\s\S]*GT3 Series/)
+    expect(reply.content).toMatch(/September 2026[\s\S]*"Avery"[\s\S]*GT3 Series/)
     tokens.close()
     queue.close()
     claims.close()
@@ -603,7 +603,7 @@ describe("choosing the championship", () => {
       now: () => NOW,
     })
     expect(
-      (await r.handle(command({ name: "racer", subcommand: "claim", options: { name: "Misha" } })))
+      (await r.handle(command({ name: "racer", subcommand: "claim", options: { name: "Avery" } })))
         .content,
     ).toMatch(/no championship with racing still to come/)
     tokens.close()
@@ -625,11 +625,11 @@ describe("toSlashCommand", () => {
     ({
       commandName: "livery",
       options: {
-        data: [{ name: "claim", options: [{ name: "name", value: "Misha" }] }],
+        data: [{ name: "claim", options: [{ name: "name", value: "Avery" }] }],
         getSubcommand: () => "claim",
         getAttachment: () => null,
       },
-      user: { id: MISHA, username: "misha" },
+      user: { id: AVERY, username: "avery" },
       guildId: GUILD,
       channelId: LIVERY_CHANNEL,
       // A GuildMember as discord.js builds one: the payload's ids in `_roles`,
@@ -645,9 +645,9 @@ describe("toSlashCommand", () => {
     expect(toSlashCommand(interaction())).toMatchObject({
       name: "livery",
       subcommand: "claim",
-      options: { name: "Misha" },
-      userId: MISHA,
-      username: "misha",
+      options: { name: "Avery" },
+      userId: AVERY,
+      username: "avery",
     })
   })
 
@@ -728,8 +728,8 @@ describe("/livery carset", () => {
       [
         {
           carModel: CAR,
-          driverName: "Misha",
-          skinFolder: "Misha",
+          driverName: "Avery",
+          skinFolder: "Avery",
           files: [{ name: "livery.dds", bytes: bytes("d") }],
           totalBytes: 1,
         },

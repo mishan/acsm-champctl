@@ -1,5 +1,5 @@
 import { zipSync } from "fflate"
-import { describe, expect, it, onTestFinished, vi } from "vitest"
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest"
 
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises"
 import { tmpdir } from "node:os"
@@ -38,6 +38,10 @@ const bytes = (s: string) => new TextEncoder().encode(s)
 const skin = () => zipSync({ "livery.dds": dds(), "ui_skin.json": bytes("{}") })
 
 const person = (over: Partial<Entrant>): Partial<Entrant> => ({ Model: CAR, Skin: "", ...over })
+
+// Runs the command whole, which reads a league profile.
+beforeEach(() => vi.stubEnv("GRIDMOM_PROFILE", "example"))
+afterEach(() => vi.unstubAllEnvs())
 
 describe("gridmom liveries arguments", () => {
   it("takes a championship id and a pack", () => {
@@ -101,13 +105,13 @@ describe("rendering a livery plan", () => {
 
   it("shows the skin each driver moves from and to", () => {
     const plan = planLiveries(
-      champ([person({ Name: "Misha", Skin: "misha_old" })]),
+      champ([person({ Name: "Avery", Skin: "avery_old" })]),
       "champ-1",
-      packOf("Misha"),
+      packOf("Avery"),
     )
     const out = renderPlan(plan)
     expect(out).toContain("September 2026 — liveries")
-    expect(out).toContain("misha_old → Misha")
+    expect(out).toContain("avery_old → Avery")
   })
 
   it("passes on what the driver was told about a texture", () => {
@@ -115,33 +119,33 @@ describe("rendering a livery plan", () => {
     new DataView(noMips.buffer).setUint32(28, 1, true)
     const pack = readLiveryPack(
       zipSync({
-        [`${CAR}/Misha.zip`]: zipSync({ "livery.dds": noMips, "ui_skin.json": bytes("{}") }),
+        [`${CAR}/Avery.zip`]: zipSync({ "livery.dds": noMips, "ui_skin.json": bytes("{}") }),
       }),
     )
-    const plan = planLiveries(champ([person({ Name: "Misha" })]), "champ-1", pack)
+    const plan = planLiveries(champ([person({ Name: "Avery" })]), "champ-1", pack)
     expect(renderPlan(plan)).toMatch(/livery\.dds: It has no mipmaps where 64x64 needs 7/)
   })
 
   it("says (no skin) rather than printing nothing", () => {
-    const plan = planLiveries(champ([person({ Name: "Misha" })]), "champ-1", packOf("Misha"))
-    expect(renderPlan(plan)).toContain("(no skin) → Misha")
+    const plan = planLiveries(champ([person({ Name: "Avery" })]), "champ-1", packOf("Avery"))
+    expect(renderPlan(plan)).toContain("(no skin) → Avery")
   })
 
   it("marks an already-assigned driver as a file replacement, not as nothing", () => {
     // Both drivers are in the run. The difference the preview has to show is
-    // what each one does: postaL's row changes the entry list, Misha's replaces
+    // what each one does: jordaN's row changes the entry list, Avery's replaces
     // the files the entry list already points at. Reading "nothing to do" next
     // to a driver whose livery is in the pack is how a corrected livery got
     // left on the cutting-room floor.
     const plan = planLiveries(
-      champ([person({ Name: "Misha", Skin: "Misha" }), person({ Name: "postaL" })]),
+      champ([person({ Name: "Avery", Skin: "Avery" }), person({ Name: "jordaN" })]),
       "champ-1",
-      packOf("Misha", "postaL"),
+      packOf("Avery", "jordaN"),
     )
     const out = renderPlan(plan)
-    expect(out).toMatch(/Misha\s+Misha \(already assigned, files replaced\)/)
+    expect(out).toMatch(/Avery\s+Avery \(already assigned, files replaced\)/)
     expect(out).toContain("1 of 2 changes the entry list")
-    expect(out).toContain("(no skin) → postaL")
+    expect(out).toContain("(no skin) → jordaN")
     expect(out).toContain("1 of 2")
   })
 
@@ -151,28 +155,28 @@ describe("rendering a livery plan", () => {
     const uuid = "11111111-1111-1111-1111-111111111111"
     const plan = planLiveries(
       champ(
-        [person({ Name: "Misha", InternalUUID: uuid })],
+        [person({ Name: "Avery", InternalUUID: uuid })],
         [
           raceEvent({
-            EntryList: entryList([person({ Name: "Misha", InternalUUID: uuid })]),
+            EntryList: entryList([person({ Name: "Avery", InternalUUID: uuid })]),
           }),
         ],
       ),
       "champ-1",
-      packOf("Misha"),
+      packOf("Avery"),
     )
     expect(renderPlan(plan)).toContain("Rounds 1 keep their own entry-list skins")
   })
 
   it("says nothing about unreachable rounds when there are none", () => {
-    const plan = planLiveries(champ([person({ Name: "Misha" })]), "champ-1", packOf("Misha"))
+    const plan = planLiveries(champ([person({ Name: "Avery" })]), "champ-1", packOf("Avery"))
     expect(renderPlan(plan)).not.toContain("keep their own entry-list skins")
   })
 
   it("mentions rounds that have already been raced, and that it is cosmetic", () => {
     const plan = planLiveries(
       champ(
-        [person({ Name: "Misha" })],
+        [person({ Name: "Avery" })],
         [
           raceEvent({
             EntryList: {},
@@ -183,27 +187,27 @@ describe("rendering a livery plan", () => {
         ],
       ),
       "champ-1",
-      packOf("Misha"),
+      packOf("Avery"),
     )
     expect(renderPlan(plan)).toContain("Rounds 1 have already been raced")
   })
 
   it("says nothing about racing when only the practice server has run", () => {
-    // The output Misha saw: round 1 untouched, its looping practice live, and
+    // The output Avery saw: round 1 untouched, its looping practice live, and
     // GridMom announcing it had been raced.
     const plan = planLiveries(
       champ(
-        [person({ Name: "Misha" })],
+        [person({ Name: "Avery" })],
         [raceEvent({ EntryList: {}, StartedTime: "2026-09-02T19:00:00Z" })],
       ),
       "champ-1",
-      packOf("Misha"),
+      packOf("Avery"),
     )
     expect(renderPlan(plan)).not.toContain("already been raced")
   })
 
   it("names the practice restart when one was asked for", () => {
-    const plan = planLiveries(champ([person({ Name: "Misha" })]), "champ-1", packOf("Misha"))
+    const plan = planLiveries(champ([person({ Name: "Avery" })]), "champ-1", packOf("Avery"))
     expect(renderPlan(plan, 2)).toContain("restart round 2's looping practice server")
     expect(renderPlan(plan)).not.toContain("looping practice server")
   })
@@ -213,9 +217,9 @@ describe("rendering a livery plan", () => {
     // championship POST, which is a whole-championship replace and not
     // something to do for no reason.
     const plan = planLiveries(
-      champ([person({ Name: "Misha", Skin: "Misha" })]),
+      champ([person({ Name: "Avery", Skin: "Avery" })]),
       "champ-1",
-      packOf("Misha"),
+      packOf("Avery"),
     )
     const out = renderPlan(plan)
     expect(out).toContain("Every skin is already assigned")
@@ -314,8 +318,8 @@ describe("gridmom liveries --carset", () => {
       [
         {
           carModel: CAR,
-          driverName: "Misha",
-          skinFolder: "Misha",
+          driverName: "Avery",
+          skinFolder: "Avery",
           files: [
             { name: "livery.dds", bytes: bytes("pixels") },
             { name: "preview.jpg", bytes: bytes("jpeg") },
@@ -334,7 +338,7 @@ describe("gridmom liveries --carset", () => {
 
     expect(code).toBe(0)
     const entries = unzipSync(new Uint8Array(await readFile(out)))
-    expect(Object.keys(entries)).toContain(`content/cars/${CAR}/skins/Misha/livery.dds`)
+    expect(Object.keys(entries)).toContain(`content/cars/${CAR}/skins/Avery/livery.dds`)
     expect(out1.written.join("")).toContain("Content Manager")
   })
 
@@ -422,8 +426,8 @@ describe("gridmom liveries --import", () => {
       [
         {
           carModel: CAR,
-          driverName: "Misha",
-          skinFolder: "Misha",
+          driverName: "Avery",
+          skinFolder: "Avery",
           files: [{ name: "livery.dds", bytes: bytes("x") }],
           totalBytes: 1,
         },
@@ -447,7 +451,7 @@ describe("gridmom liveries --import", () => {
     }
     const after = Object.keys(unzipSync(new Uint8Array(await readFile(out))))
     expect(after).toContain(`content/cars/${CAR}/skins/Collected/livery.dds`)
-    expect(after).toContain(`content/cars/${CAR}/skins/Misha/livery.dds`)
+    expect(after).toContain(`content/cars/${CAR}/skins/Avery/livery.dds`)
   })
 
   it("takes no championship id, since every championship shares the library", async () => {
@@ -461,7 +465,7 @@ describe("gridmom liveries --import", () => {
 
 describe("gridmom liveries --claims", () => {
   const CHAMP = "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee"
-  const MISHA = "111111111111111111"
+  const AVERY = "111111111111111111"
 
   const scratch = async () => {
     const dir = await mkdtemp(join(tmpdir(), "gridmom-claims-"))
@@ -482,12 +486,12 @@ describe("gridmom liveries --claims", () => {
   const roster = () =>
     championship({
       Name: "September 2026",
-      Classes: [championshipClass({ Entrants: entryList([person({ Name: "Misha" })]) })],
+      Classes: [championshipClass({ Entrants: entryList([person({ Name: "Avery" })]) })],
     })
 
   it("parses the flags", () => {
     expect(parseArgs(["abc", "--claims"]).claims).toBe(true)
-    expect(parseArgs(["abc", "--release", MISHA]).release).toBe(MISHA)
+    expect(parseArgs(["abc", "--release", AVERY]).release).toBe(AVERY)
   })
 
   it("won't list claims and upload in the same run", async () => {
@@ -497,8 +501,8 @@ describe("gridmom liveries --claims", () => {
   it("lists who is claimed as whom, with the sign-up beside it", async () => {
     const { db } = await scratch()
     const store = await SqliteClaimStore.open(db)
-    await store.claim(CHAMP, roster(), "Misha", MISHA, { discordHandle: "misha" })
-    await store.rememberHandleHint("Misha", "someone_else", new Date())
+    await store.claim(CHAMP, roster(), "Avery", AVERY, { discordHandle: "avery" })
+    await store.rememberHandleHint("Avery", "someone_else", new Date())
     store.close()
 
     const out = captureStdout()
@@ -506,7 +510,7 @@ describe("gridmom liveries --claims", () => {
     out.restore()
 
     expect(code).toBe(0)
-    expect(out.written.join("")).toContain("Misha")
+    expect(out.written.join("")).toContain("Avery")
     expect(out.written.join("")).toMatch(/sign-up says "someone_else"/)
   })
 
@@ -522,11 +526,11 @@ describe("gridmom liveries --claims", () => {
   it("releases a claim and says the name is free", async () => {
     const { db } = await scratch()
     const store = await SqliteClaimStore.open(db)
-    await store.claim(CHAMP, roster(), "Misha", MISHA)
+    await store.claim(CHAMP, roster(), "Avery", AVERY)
     store.close()
 
     const out = captureStdout()
-    const code = await main([CHAMP, "--release", MISHA, "--push", "--yes", "--store", db])
+    const code = await main([CHAMP, "--release", AVERY, "--push", "--yes", "--store", db])
     out.restore()
 
     expect(code).toBe(0)
@@ -539,24 +543,24 @@ describe("gridmom liveries --claims", () => {
     // CLI that handed somebody else a driver's identity.
     const { db } = await scratch()
     const store = await SqliteClaimStore.open(db)
-    await store.claim(CHAMP, roster(), "Misha", MISHA)
+    await store.claim(CHAMP, roster(), "Avery", AVERY)
     store.close()
 
     const out = captureStdout()
-    const code = await main([CHAMP, "--release", MISHA, "--store", db])
+    const code = await main([CHAMP, "--release", AVERY, "--store", db])
     out.restore()
 
     expect(code).toBe(0)
     expect(out.written.join("")).toMatch(/Re-run with --push/)
 
     const after = await SqliteClaimStore.open(db)
-    expect(await after.forDiscordUser(CHAMP, MISHA)).toMatchObject({ entrantName: "Misha" })
+    expect(await after.forDiscordUser(CHAMP, AVERY)).toMatchObject({ entrantName: "Avery" })
     after.close()
   })
 
   it("exits 1 releasing an account that holds nothing", async () => {
     const { db } = await scratch()
-    expect(await main([CHAMP, "--release", MISHA, "--store", db])).toBe(1)
+    expect(await main([CHAMP, "--release", AVERY, "--store", db])).toBe(1)
   })
 })
 
@@ -584,13 +588,13 @@ describe("gridmom liveries --watch", () => {
     const CHAMP = "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee"
     const dir = await mkdtemp(join(tmpdir(), "gridmom-zip-"))
     const packPath = join(dir, "pack.zip")
-    await writeFile(packPath, zipSync({ [`${CAR}/Misha.zip`]: skin() }))
+    await writeFile(packPath, zipSync({ [`${CAR}/Avery.zip`]: skin() }))
     const stub = await acsmStub(
       CHAMP,
       championship({
         ID: CHAMP,
         Name: "September 2026",
-        Classes: [championshipClass({ Entrants: entryList([person({ Name: "Misha" })]) })],
+        Classes: [championshipClass({ Entrants: entryList([person({ Name: "Avery" })]) })],
         Events: [raceEvent({ EntryList: {} })],
       }),
     )

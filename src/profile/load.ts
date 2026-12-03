@@ -17,10 +17,14 @@ export function builtInProfilePath(id: string): string {
 }
 
 /**
- * Loads a profile by id (`batl`) or by path (`./my-league.json`).
+ * Loads a profile by id (`example`, from `profiles/`) or by path (`./my-league.json`).
  * Throws with a readable message rather than a JSON parse error.
  */
 export async function loadProfile(idOrPath: string): Promise<LeagueProfile> {
+  if (!idOrPath.trim())
+    throw new Error(
+      "No league profile: pass --profile <file> or set GRIDMOM_PROFILE. profiles/example.json is a place to start.",
+    )
   const looksLikePath =
     idOrPath.includes("/") || idOrPath.includes("\\") || idOrPath.endsWith(".json")
   const path = looksLikePath

@@ -16,7 +16,7 @@ import { join } from "node:path"
 import { DatabaseSync } from "node:sqlite"
 
 import { zipSync } from "fflate"
-import { afterEach, describe, expect, it, vi } from "vitest"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import type { Championship } from "../src/acsm/types.js"
 import { main } from "../src/cli/liveries.js"
@@ -66,6 +66,9 @@ const twoClasses = (names: string[]): Championship =>
   })
 
 let open: { dir: string; stub?: AcsmStub }[] = []
+
+// Runs the command whole, which reads a league profile.
+beforeEach(() => vi.stubEnv("GRIDMOM_PROFILE", "example"))
 
 afterEach(async () => {
   vi.unstubAllEnvs()

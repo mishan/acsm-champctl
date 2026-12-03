@@ -26,7 +26,7 @@ standings, GridMom's checks, liveries, incident reports, and the race
 recordings. Read-only: it holds no ACSM login.
 
 Options:
-  --profile <id|path>   league profile (default: $GRIDMOM_PROFILE, else batl)
+  --profile <id|path>   league profile (default: $GRIDMOM_PROFILE)
   --base-url <url>      the league's Server Manager (default: the profile's)
   --pits <file>         track pit table (default: $GRIDMOM_PITS, else none)
   --store <file>        the bot's store, for claims, liveries and incident

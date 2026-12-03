@@ -7,7 +7,7 @@ it.
 This is the operator's runbook. Why the design is shaped this way — the identity
 mapping, the size limits, the credential split — is
 [`docs/discord-livery-upload.md`](discord-livery-upload.md). Full flag lists are
-in [commands.md](commands.md#gridmom bot).
+in [commands.md](commands.md#gridmom-bot).
 
 ## What you end up running
 
@@ -109,7 +109,7 @@ the entry list to the league.
 
 ## 4. Configure the profile
 
-In your league profile (`profiles/batl.json`, or your own):
+In your league profile:
 
 ```json
 "discord": {
@@ -573,7 +573,7 @@ one is in, so pressing it needlessly costs a few seconds of reading.
 
 ```json
 "info": {
-  "channelId": "790738391469654038",
+  "channelId": "100000000000000002",
   "adminRoleId": "9876543210987654321",
   "links": [
     { "label": "Live timing", "url": "https://acsm.example.com/live-timing?server=0" },

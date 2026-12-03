@@ -32,7 +32,7 @@ gridmom laps <championship-id>      propose a round's race laps from its practic
 ```
 $ gridmom check <id>
 
-gridmom — BATL August 2026
+gridmom — Example League August 2026
 
 ERROR Suzuka's entry list has duplicate pit boxes at 3, 16 and 27. There are
       gaps at 10, 19 and 22 to move them into. Saving this event will drop 3
@@ -290,8 +290,8 @@ gridmom liveries --drain --push --watch      whatever is queued, for any champio
 The pack is a zip of zips, one folder per car model:
 
 ```
-rss_formula_hybrid_2021/Misha.zip
-rss_formula_hybrid_2021/postaL.zip
+rss_formula_hybrid_2021/Avery.zip
+rss_formula_hybrid_2021/jordaN.zip
 ford_transit/Stream.zip
 ```
 
@@ -336,8 +336,8 @@ $ gridmom liveries 1111... --zip september.zip --restart 1
 
 September 2026 — liveries
 
-  Misha              misha_old → Misha   3 files, rss_formula_hybrid_2021
-  postaL             (no skin) → postaL   3 files, rss_formula_hybrid_2021
+  Avery              avery_old → Avery   3 files, rss_formula_hybrid_2021
+  jordaN             (no skin) → jordaN   3 files, rss_formula_hybrid_2021
 
   2 of 2 change the entry list, so the championship is saved once.
 
@@ -388,8 +388,8 @@ default skin where a car should be. `--push` records what it applied, and
 `--carset` hands it back as one archive drivers drop on Content Manager:
 
 ```
-content/cars/rss_formula_hybrid_2021/skins/Misha/livery.dds
-content/cars/ks_mazda_mx5_cup/skins/postaL/livery.dds
+content/cars/rss_formula_hybrid_2021/skins/Avery/livery.dds
+content/cars/ks_mazda_mx5_cup/skins/jordaN/livery.dds
 ```
 
 Top-level `content/`, so CM drops the tree onto the Assetto Corsa root and

@@ -112,7 +112,7 @@ function planView(over: Partial<PlanView> = {}): PlanView {
 }
 
 const config: Config = {
-  league: { id: "batl", name: "BATL" },
+  league: { id: "example", name: "Example Racing League" },
   version: "dev",
   theme: {},
   newChampionshipTemplate: null,

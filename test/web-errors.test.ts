@@ -217,9 +217,9 @@ describe("anything else", () => {
   })
 
   it("does the same for a thrown non-error", () => {
-    // `throw "boom"` and `throw { path: "/srv/gridmom/profiles/batl.json" }`
+    // `throw "boom"` and `throw { path: "/srv/gridmom/profiles/my-league.json" }`
     // both reach here, and neither has a message worth forwarding.
-    const d = describeError({ path: "/srv/gridmom/profiles/batl.json" })
+    const d = describeError({ path: "/srv/gridmom/profiles/my-league.json" })
     expect(d.status).toBe(500)
     expect(d.body.error.message).not.toContain("/srv")
     expect(d.unexpected).toBe(true)

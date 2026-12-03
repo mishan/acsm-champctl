@@ -54,8 +54,8 @@ three share is one SQLite file and nothing else.
 **Stack:** Node + TypeScript, SQLite (better-sqlite3), React + Vite, Luxon for
 timezone maths, discord.js. One repo, eight entry points.
 
-**League defaults ship as a profile, not as code.** BATL's baseline lives in
-`profiles/batl.json`; another league drops in their own. Anything that can't be
+**League defaults ship as a profile, not as code.** Every league brings its
+own; `profiles/example.json` is one to start from. Anything that can't be
 expressed in a profile is something that got hardcoded and shouldn't have —
 useful as a design check throughout. BatlCtrl survives as the name of the BATL
 deployment.
@@ -246,7 +246,7 @@ type RaceFormat = {
 ```
 
 **`mandatoryPit` maps to `RacePitWindowStart`** — the lap the pit window opens,
-set to `1` by BATL convention. Confirmed by Shoebacca and borne out across two
+set to `1` by BATL convention. Confirmed by Morgan and borne out across two
 championships:
 
 | | Format | `RacePitWindowStart` |
@@ -668,7 +668,7 @@ fields to change" into one click plus a login.
 
 ## 8. Archive and stats
 
-postaL's idea, and the export format makes it nearly free. ACSM shows standings
+The export format makes it nearly free. ACSM shows standings
 within a single championship and nothing across them. Every question a league
 actually argues about — most wins, most championships, who has never finished
 outside the points at Spa — needs history that ACSM does not keep.

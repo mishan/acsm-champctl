@@ -1,6 +1,6 @@
 {
   "ID": "11111111-2222-3333-4444-555555555555",
-  "Name": "BATL August 2026 (synthetic)",
+  "Name": "Example League August 2026 (synthetic)",
   "Description": "Four rounds of RSS Formula Hybrid.",
   "Created": "2026-07-20T00:00:00-07:00",
   "Updated": "2026-08-20T00:00:00-07:00",
@@ -14,7 +14,7 @@
       ],
       "Entrants": {
         "CAR_0": {
-          "Name": "Shoebacca",
+          "Name": "Morgan",
           "GUID": "7656119800001000",
           "Team": "",
           "Model": "rss_formula_hybrid_2021",
@@ -40,7 +40,7 @@
           "GuidsList": null
         },
         "CAR_2": {
-          "Name": "postaL",
+          "Name": "jordaN",
           "GUID": "7656119800001002",
           "Team": "",
           "Model": "rss_formula_hybrid_2021",
@@ -313,7 +313,7 @@
           "GuidsList": null
         },
         "CAR_23": {
-          "Name": "Onyx",
+          "Name": "Opal",
           "GUID": "7656119800001023",
           "Team": "",
           "Model": "rss_formula_hybrid_2021",
@@ -470,7 +470,7 @@
       },
       "EntryList": {
         "CAR_0": {
-          "Name": "Shoebacca",
+          "Name": "Morgan",
           "GUID": "7656119800001000",
           "Team": "",
           "Model": "rss_formula_hybrid_2021",
@@ -496,7 +496,7 @@
           "GuidsList": null
         },
         "CAR_2": {
-          "Name": "postaL",
+          "Name": "jordaN",
           "GUID": "7656119800001002",
           "Team": "",
           "Model": "rss_formula_hybrid_2021",
@@ -769,7 +769,7 @@
           "GuidsList": null
         },
         "CAR_23": {
-          "Name": "Onyx",
+          "Name": "Opal",
           "GUID": "7656119800001023",
           "Team": "",
           "Model": "rss_formula_hybrid_2021",
@@ -895,7 +895,7 @@
       },
       "EntryList": {
         "CAR_0": {
-          "Name": "Shoebacca",
+          "Name": "Morgan",
           "GUID": "7656119800001000",
           "Team": "",
           "Model": "rss_formula_hybrid_2021",
@@ -921,7 +921,7 @@
           "GuidsList": null
         },
         "CAR_2": {
-          "Name": "postaL",
+          "Name": "jordaN",
           "GUID": "7656119800001002",
           "Team": "",
           "Model": "rss_formula_hybrid_2021",
@@ -1194,7 +1194,7 @@
           "GuidsList": null
         },
         "CAR_23": {
-          "Name": "Onyx",
+          "Name": "Opal",
           "GUID": "7656119800001023",
           "Team": "",
           "Model": "rss_formula_hybrid_2021",

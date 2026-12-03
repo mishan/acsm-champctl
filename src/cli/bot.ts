@@ -93,7 +93,7 @@ Usage:
                                             qualifying starts
 
 Options:
-  --profile <id|path>   league profile (default: $GRIDMOM_PROFILE, else batl)
+  --profile <id|path>   league profile (default: $GRIDMOM_PROFILE)
   --channel <id>        override the channel this command posts to
   --pits <path>         track pit table JSON
                         (default: $GRIDMOM_PITS, else data/track-pits.json)

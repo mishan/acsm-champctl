@@ -43,12 +43,12 @@ cd gridmom/deploy
 
 cp .env.example .env
 mkdir config
-cp ../profiles/batl.json config/profile.json
+cp ../profiles/example.json config/profile.json
 cp ../data/track-pits.example.json config/track-pits.json
 ```
 
-- **`config/profile.json`** is the league profile. Start from the shipped one
-  and edit it; if you run the Discord bot, this is where its `discord` block
+- **`config/profile.json`** is the league profile. Start from the example and
+  make it your league's; if you run the Discord bot, this is where its `discord` block
   goes (see [discord-bot-setup.md](discord-bot-setup.md#4-configure-the-profile)).
 - **`config/track-pits.json`** is the pit-box count per track, which gridmom
   checks grids against. It must exist: a configured pit table that can't be

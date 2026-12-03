@@ -24,14 +24,14 @@ describe("parseCarSkins", () => {
     // As ACSM 2.4.15 renders /car/<model>.
     const html = `
       <div class="car-skin">
-        <img class="img img-fluid car-image" src="/content/cars/${CAR}/skins/21New%20-%20RyanG/preview.jpg"
-             alt="skin 21New - RyanG" data-skin="21New - RyanG" data-toggle="tooltip"/>
+        <img class="img img-fluid car-image" src="/content/cars/${CAR}/skins/21New%20-%20Quinn/preview.jpg"
+             alt="skin 21New - Quinn" data-skin="21New - Quinn" data-toggle="tooltip"/>
       </div>
       <div class="car-skin">
-        <img class="img img-fluid car-image" src="/content/cars/${CAR}/skins/Buckmark/preview.jpg"
-             data-skin="Buckmark"/>
+        <img class="img img-fluid car-image" src="/content/cars/${CAR}/skins/Parker/preview.jpg"
+             data-skin="Parker"/>
       </div>`
-    expect(parseCarSkins(html)).toEqual(["21New - RyanG", "Buckmark"])
+    expect(parseCarSkins(html)).toEqual(["21New - Quinn", "Parker"])
   })
 })
 
@@ -39,13 +39,13 @@ describe("carCoverage", () => {
   it("counts a custom skin the carset lacks, and not one that came with the car", () => {
     const coverage = carCoverage(
       CAR,
-      ["21New", "669_Slipshod", "Buckmark", "MISF1T_Halloween"],
-      [stored("Buckmark"), stored("669_Slipshod", "ks_other"), stored("Gone")],
+      ["21New", "669_Riley", "Parker", "MISF1T_Halloween"],
+      [stored("Parker"), stored("669_Riley", "ks_other"), stored("Gone")],
       new Set(["21New"]),
     )
     expect(coverage).toMatchObject({
       onServer: 4,
-      missing: ["669_Slipshod", "MISF1T_Halloween"],
+      missing: ["669_Riley", "MISF1T_Halloween"],
       notOnServer: ["Gone"],
       stockKnown: true,
     })

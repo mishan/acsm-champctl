@@ -66,7 +66,7 @@ Options:
   --out <path>          write the championship JSON here
   --import              send it to ACSM. Without this, nothing is written.
   --yes                 skip the confirmation prompt
-  --profile <id|path>   league profile (default: $GRIDMOM_PROFILE, else batl)
+  --profile <id|path>   league profile (default: $GRIDMOM_PROFILE)
   --pits <path>         track pit table
                         (default: $GRIDMOM_PITS, else data/track-pits.json)
   --base-url <url>      override the profile's ACSM base URL

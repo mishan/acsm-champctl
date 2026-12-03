@@ -9,8 +9,8 @@ import { RefusedError, type SlashCommand } from "../src/bot/transport.js"
 import { championship, raceEvent, testProfile } from "./support/build.js"
 
 const ADMIN = "777777777777777777"
-const CHANNEL = "790738391469654038"
-const GUILD = "338186558282924032"
+const CHANNEL = "100000000000000002"
+const GUILD = "100000000000000001"
 
 describe("infoText", () => {
   it("takes the first heading as the title and the rest as Discord markdown", () => {

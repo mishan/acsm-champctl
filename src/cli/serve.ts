@@ -41,7 +41,7 @@ Usage:
 Options:
   --port <n>            port to listen on (default: 3000, or $PORT)
   --host <addr>         address to bind (default: 127.0.0.1)
-  --profile <id|path>   league profile (default: $GRIDMOM_PROFILE, else batl)
+  --profile <id|path>   league profile (default: $GRIDMOM_PROFILE)
   --pits <path>         track pit table
                         (default: $GRIDMOM_PITS, else data/track-pits.json)
   --base-url <url>      override the profile's ACSM base URL

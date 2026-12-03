@@ -49,14 +49,15 @@ export function reportUsageError(e: UsageError, usage: string): number {
 }
 
 /**
- * The league profile a CLI uses when `--profile` isn't given.
+ * The league profile a CLI uses when `--profile` isn't given; empty when
+ * there's none, which `loadProfile` refuses. There's no default league.
  *
  * From `GRIDMOM_PROFILE` for the same reason `GRIDMOM_STORE` exists: a
  * deployment runs several of these programs, and repeating the same path on
  * every command line is how one of them ends up reading a different league.
  */
 export function defaultProfile(): string {
-  return process.env["GRIDMOM_PROFILE"]?.trim() || "batl"
+  return process.env["GRIDMOM_PROFILE"]?.trim() ?? ""
 }
 
 /**

@@ -867,12 +867,12 @@ describe("the profile's Discord settings", () => {
 })
 
 describe("the packaged profile", () => {
-  it("does not ship BATL's channel id as a placeholder someone would post to", () => {
+  it("ships no Discord ids in the example, as a placeholder someone would post to", () => {
     const root = resolve(dirname(fileURLToPath(import.meta.url)), "..")
-    const batl = JSON.parse(readFileSync(join(root, "profiles", "batl.json"), "utf8")) as {
-      discord?: { adminChannelId?: string }
+    const example = JSON.parse(readFileSync(join(root, "profiles", "example.json"), "utf8")) as {
+      discord?: unknown
     }
     // A committed channel id is a channel every fork of this repo posts into.
-    expect(batl.discord?.adminChannelId).toBeUndefined()
+    expect(example.discord).toBeUndefined()
   })
 })

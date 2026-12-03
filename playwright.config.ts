@@ -144,7 +144,7 @@ export default defineConfig({
    * `--import` before tsx registers a TypeScript loader.
    */
   webServer: {
-    command: `node_modules/.bin/tsx src/cli/serve.ts --port ${PORT} --insecure-cookies --unthrottled-reads --no-cache --client dist/client --base-url ${BASE_URL}`,
+    command: `node_modules/.bin/tsx src/cli/serve.ts --profile example --port ${PORT} --insecure-cookies --unthrottled-reads --no-cache --client dist/client --base-url ${BASE_URL}`,
     url: `http://127.0.0.1:${PORT}/healthz`,
     reuseExistingServer: !process.env["CI"],
     timeout: 30_000,

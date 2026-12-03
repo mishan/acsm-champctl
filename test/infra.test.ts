@@ -546,7 +546,7 @@ describe("profile validation", () => {
 
   it.each([
     [{ raceMinutes: 20 }, null],
-    [{ raceMinutes: 20, proposeAt: "07:30", approverRoleId: "832679478579953666" }, null],
+    [{ raceMinutes: 20, proposeAt: "07:30", approverRoleId: "100000000000000003" }, null],
     [{}, /lapCount.raceMinutes. must be a whole number between 1 and/],
     [{ raceMinutes: 0 }, /lapCount.raceMinutes. must be a whole number between 1 and/],
     [{ raceMinutes: 20.5 }, /lapCount.raceMinutes. must be a whole number between 1 and/],
@@ -754,8 +754,8 @@ describe("view helpers", () => {
 
 describe("CLI argument parsing", () => {
   it("reads a championship id", () => {
-    const a = parseArgs(["check", "abc"])
-    expect(a).toMatchObject({ command: "check", target: "abc", format: "text", profile: "batl" })
+    const a = parseArgs(["check", "abc", "--profile", "example"])
+    expect(a).toMatchObject({ command: "check", target: "abc", format: "text", profile: "example" })
   })
 
   it("reads the discord flags a cron job would use", () => {
@@ -803,6 +803,7 @@ describe("CLI usage errors", () => {
   })
 
   it("prints usage for an unknown command", async () => {
+    // With no league given either: the command is what's wrong.
     const { code, err } = await stderrOf(() => main(["frobnicate"]))
     expect(code).toBe(3)
     expect(err).toContain("Unknown command frobnicate")
