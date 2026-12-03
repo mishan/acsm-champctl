@@ -754,8 +754,8 @@ describe("view helpers", () => {
 
 describe("CLI argument parsing", () => {
   it("reads a championship id", () => {
-    const a = parseArgs(["check", "abc"])
-    expect(a).toMatchObject({ command: "check", target: "abc", format: "text", profile: "batl" })
+    const a = parseArgs(["check", "abc", "--profile", "example"])
+    expect(a).toMatchObject({ command: "check", target: "abc", format: "text", profile: "example" })
   })
 
   it("reads the discord flags a cron job would use", () => {
@@ -803,7 +803,7 @@ describe("CLI usage errors", () => {
   })
 
   it("prints usage for an unknown command", async () => {
-    const { code, err } = await stderrOf(() => main(["frobnicate"]))
+    const { code, err } = await stderrOf(() => main(["frobnicate", "--profile", "example"]))
     expect(code).toBe(3)
     expect(err).toContain("Unknown command frobnicate")
     expect(err).toContain("Usage:")

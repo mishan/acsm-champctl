@@ -1,8 +1,8 @@
 /**
  * League profile.
  *
- * BATL's baseline lives in `profiles/batl.json`; another league drops in their
- * own. Anything that can't be expressed here is something that got hardcoded
+ * Every league brings its own; `profiles/example.json` is one to start from.
+ * Anything that can't be expressed here is something that got hardcoded
  * and shouldn't have — that is the design check (plan §2).
  */
 

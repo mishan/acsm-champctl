@@ -33,7 +33,7 @@ Usage:
   gridmom laps <championship-id>      propose a round's race laps from its practice
 
 Options:
-  --profile <id|path>   league profile (default: $GRIDMOM_PROFILE, else batl)
+  --profile <id|path>   league profile (default: $GRIDMOM_PROFILE)
   --pits <path>         track pit table JSON
                         (default: $GRIDMOM_PITS, else data/track-pits.json)
   --format <fmt>        text | json | discord   (default: text)

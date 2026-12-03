@@ -1,0 +1,47 @@
+{
+  "id": "example",
+  "name": "Example Racing League",
+  "acsmBaseUrl": "https://acsm.example.com",
+
+  "schedule": {
+    "weekday": 4,
+    "qualiStart": "19:30",
+    "timezone": "Europe/London",
+    "practiceMinutes": 45,
+    "qualiMinutes": 15
+  },
+
+  "entryList": {
+    "targetSlots": 24,
+    "reservedPitBoxes": []
+  },
+
+  "formats": [
+    {
+      "name": "Sprint",
+      "length": { "kind": "minutes", "minutes": 25 },
+      "reversedGridPositions": 0,
+      "mandatoryPit": false,
+      "extraLap": false
+    },
+    {
+      "name": "Feature",
+      "length": { "kind": "minutes", "minutes": 45 },
+      "reversedGridPositions": 0,
+      "mandatoryPit": true,
+      "extraLap": false
+    }
+  ],
+
+  "baseline": {
+    "raceSetup": {
+      "RaceExtraLap": 0,
+      "AllowDuplicateSkinChoices": false
+    },
+    "championship": {
+      "StartNextPracticeOnEventComplete": true,
+      "EntryListType": 1,
+      "PracticeEntryListType": 2
+    }
+  }
+}

@@ -479,7 +479,7 @@ export class IncidentRouter {
       await this.#o.channels.post(
         channelId,
         `Only you can see this so far. Check the facts and the evidence, then open it as an ` +
-          `incident for the stewards, ${otherEntrant}${this.#o.vote ? " and the Racers" : ""} ` +
+          `incident for the stewards, ${otherEntrant}${this.#o.vote ? ` and <@&${this.#o.vote.roleId}>` : ""} ` +
           `to see, or withdraw it. Left alone, it's withdrawn in ${DRAFT_HOURS} hours.`,
         [],
         [],
@@ -663,7 +663,7 @@ export class IncidentRouter {
 
     return {
       content: this.#o.vote
-        ? `Opened as incident #${incident.number}. The Racers vote on it here.`
+        ? `Opened as incident #${incident.number}. <@&${this.#o.vote.roleId}> vote on it here.`
         : `Opened as incident #${incident.number}. The stewards will look at it here.`,
       clearButtons: true,
     }

@@ -45,7 +45,7 @@ const run = async (tools: McpTool[], name: string, args: object = {}) => {
 }
 
 describe("championship tools", async () => {
-  const profile = await loadProfile("batl")
+  const profile = await loadProfile("example")
   const tools = (standings: () => Promise<unknown> = async () => undefined, page?: string) =>
     championshipTools({ reader: reader(standings, page), profile })
 
@@ -114,7 +114,7 @@ describe("store tools", () => {
   })
 
   it("lists every upload waiting to be applied, however many came after it", async () => {
-    const profile = await loadProfile("batl")
+    const profile = await loadProfile("example")
     const tools = storeTools({ reader: reader(async () => undefined), profile, stores })
     const submit = (driver: string, minute: number) =>
       stores.queue.submit({
@@ -137,7 +137,7 @@ describe("store tools", () => {
   })
 
   it("lists incident reports newest first, and only the undecided ones when asked", async () => {
-    const profile = await loadProfile("batl")
+    const profile = await loadProfile("example")
     const tools = storeTools({ reader: reader(async () => undefined), profile, stores })
     for (const [atMs, decided] of [
       [779_000, true],

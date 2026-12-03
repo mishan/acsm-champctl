@@ -54,8 +54,8 @@ three share is one SQLite file and nothing else.
 **Stack:** Node + TypeScript, SQLite (better-sqlite3), React + Vite, Luxon for
 timezone maths, discord.js. One repo, eight entry points.
 
-**League defaults ship as a profile, not as code.** BATL's baseline lives in
-`profiles/batl.json`; another league drops in their own. Anything that can't be
+**League defaults ship as a profile, not as code.** Every league brings its
+own; `profiles/example.json` is one to start from. Anything that can't be
 expressed in a profile is something that got hardcoded and shouldn't have —
 useful as a design check throughout. BatlCtrl survives as the name of the BATL
 deployment.

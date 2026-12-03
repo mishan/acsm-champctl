@@ -128,7 +128,7 @@ Options:
                         these, and nothing will say so later.
   --restart <round>     restart that round's looping practice server afterwards
   --base-url <url>      override the profile's ACSM base URL
-  --profile <id|path>   league profile (default: $GRIDMOM_PROFILE, else batl)
+  --profile <id|path>   league profile (default: $GRIDMOM_PROFILE)
   --push                actually write. Without it this only previews.
   --yes                 skip the confirmation prompt (for scripts)
   --json                machine-readable plan

@@ -109,7 +109,7 @@ the entry list to the league.
 
 ## 4. Configure the profile
 
-In your league profile (`profiles/batl.json`, or your own):
+In your league profile:
 
 ```json
 "discord": {

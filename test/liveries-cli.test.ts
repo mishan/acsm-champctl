@@ -1,5 +1,5 @@
 import { zipSync } from "fflate"
-import { describe, expect, it, onTestFinished, vi } from "vitest"
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest"
 
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises"
 import { tmpdir } from "node:os"
@@ -38,6 +38,10 @@ const bytes = (s: string) => new TextEncoder().encode(s)
 const skin = () => zipSync({ "livery.dds": dds(), "ui_skin.json": bytes("{}") })
 
 const person = (over: Partial<Entrant>): Partial<Entrant> => ({ Model: CAR, Skin: "", ...over })
+
+// Runs the command whole, which reads a league profile.
+beforeEach(() => vi.stubEnv("GRIDMOM_PROFILE", "example"))
+afterEach(() => vi.unstubAllEnvs())
 
 describe("gridmom liveries arguments", () => {
   it("takes a championship id and a pack", () => {

@@ -135,9 +135,8 @@ The finer-grained gaps are under "Known gaps" in
 
 ## License
 
-MIT — see [LICENSE](LICENSE). GridMom is deliberately public so another league
-can run it with its own profile; nothing here is BATL-specific except
-`profiles/batl.json`.
+MIT — see [LICENSE](LICENSE). GridMom is deliberately public so any league
+can run it with its own profile; `profiles/example.json` is the place to start.
 
 Assetto Corsa Server Manager itself is separate software under its own terms,
 and none of it is redistributed here. The premium build and its license key are

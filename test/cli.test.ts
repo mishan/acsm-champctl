@@ -26,6 +26,7 @@ import { clientRootFor, parseArgs as parseServeArgs } from "../src/cli/serve.js"
 import type { RaceFormat } from "../src/finalize/format.js"
 import type { FinalizePlan } from "../src/finalize/plan.js"
 import type { EmitResult } from "../src/emit/championship.js"
+import { loadProfile } from "../src/profile/load.js"
 
 /** Captures stderr so a CLI's own error text can be asserted. */
 let captured = ""
@@ -292,6 +293,9 @@ describe("rendering a plan", () => {
 })
 
 describe("gridmom championship arguments", () => {
+  beforeEach(() => vi.stubEnv("GRIDMOM_PROFILE", "example"))
+  afterEach(() => vi.unstubAllEnvs())
+
   it("needs a command", () => {
     expect(parseMonthArgs([]).command).toBe("")
     expect(parseMonthArgs(["build"]).command).toBe("build")
@@ -505,12 +509,12 @@ describe("parsing gridmom serve's arguments", () => {
   })
 
   it("calls a stray word an argument, not an option", () => {
-    // gridmom serve takes no positional arguments, so "Unknown option batl"
+    // gridmom serve takes no positional arguments, so "Unknown option my-league"
     // sends the reader looking for a flag they never typed. The likeliest
     // mistake is the one worth naming.
-    expect(() => parseServeArgs(["batl"])).toThrow(/takes no arguments/)
-    expect(() => parseServeArgs(["batl"])).toThrow(/--profile batl/)
-    expect(() => parseServeArgs(["batl"])).not.toThrow(/Unknown option/)
+    expect(() => parseServeArgs(["my-league"])).toThrow(/takes no arguments/)
+    expect(() => parseServeArgs(["my-league"])).toThrow(/--profile my-league/)
+    expect(() => parseServeArgs(["my-league"])).not.toThrow(/Unknown option/)
   })
 
   describe("$PORT", () => {
@@ -573,9 +577,12 @@ describe("defaults from the environment", () => {
     expect(parse().profile).toBe("/etc/gridmom/profile.json")
   })
 
-  it("falls back to batl without it", () => {
+  it("has no league of its own to fall back to without it, and says how to give one", async () => {
     vi.stubEnv("GRIDMOM_PROFILE", "")
-    expect(parseServeArgs([]).profile).toBe("batl")
+    expect(parseServeArgs([]).profile).toBe("")
+    await expect(loadProfile(parseServeArgs([]).profile)).rejects.toThrow(
+      "No league profile: pass --profile <file> or set GRIDMOM_PROFILE. profiles/example.json is a place to start.",
+    )
   })
 
   it("treats GRIDMOM_PITS as naming the file, so a missing one is an error", async () => {

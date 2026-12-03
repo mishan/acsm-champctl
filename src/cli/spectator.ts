@@ -84,7 +84,7 @@ Record options:
                              GRIDMOM_REPLAY_WEBHOOK set to a Discord webhook,
                              each session's replay is posted there
   --profile <id|path>        the league profile, whose time zone dates the
-                             round folders (default: $GRIDMOM_PROFILE, else batl)
+                             round folders (default: $GRIDMOM_PROFILE)
   --no-replay                keep journals only
 
 Give the recorder a spectator car of its own in the championship, locked to
