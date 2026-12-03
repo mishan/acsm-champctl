@@ -30,6 +30,17 @@ const written = async (profile: unknown) => {
 }
 
 describe("gridmom profile check", () => {
+  it.each([[["--help"]], [["check", "-h"]]])(
+    "shows its usage for %j, and exits 0",
+    async (argv) => {
+      const { out, code } = await invoke(argv)
+      expect([code, out]).toEqual([
+        0,
+        expect.stringContaining("gridmom profile — check a league profile"),
+      ])
+    },
+  )
+
   it("says a good profile is good, and exits 0", async () => {
     expect(await invoke(["check", "example"])).toEqual({
       out: "example: Example Racing League is good to use.\n",

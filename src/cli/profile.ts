@@ -24,7 +24,7 @@ Exit codes:
 
 export async function main(argv: readonly string[]): Promise<number> {
   const [command, target, ...rest] = argv
-  if (command === "-h" || command === "--help") {
+  if ([command, target].some((a) => a === "-h" || a === "--help")) {
     process.stdout.write(USAGE)
     return 0
   }

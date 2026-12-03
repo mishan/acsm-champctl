@@ -241,4 +241,37 @@ describe("a league profile", () => {
       ])
     },
   )
+
+  it.each([
+    "schedule",
+    "entryList",
+    "baseline",
+    "discord",
+    "discord.livery",
+    "discord.qualiVoiceMove",
+    "discord.incidents",
+    "discord.incidents.vote",
+    "discord.season",
+    "discord.racers",
+    "discord.info",
+    "discord.announce",
+    "incidentThresholds",
+    "theme",
+    "lapCount",
+  ])("refuses a list where %s's block belongs, which would read as nothing set", (path) => {
+    const problems = problemsOf(withAt(full(), path, [{}]))
+    expect(problems.some((p) => p.includes(`\`${path}\``) && p.includes("must be an object"))).toBe(
+      true,
+    )
+  })
+
+  const parts = Object.keys(full())
+  it.each(
+    parts.flatMap((part) =>
+      [null, [], [null], "s", 1, true, {}, { x: 1 }].map((value) => [part, value] as const),
+    ),
+  )("says what's wrong with %s as %j, and never fails any other way", (part, value) => {
+    // problemsOf throws anything that isn't a ProfileError, failing the test.
+    expect(() => problemsOf(withAt(full(), part, value))).not.toThrow()
+  })
 })

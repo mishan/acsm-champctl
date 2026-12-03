@@ -885,11 +885,12 @@ standings, recorded sessions and incidents — to an MCP client, read-only. See
 ## gridmom profile
 
 Checks a league profile before anything runs with it, reading nothing but the
-file: every problem at once, each naming the setting and what it needs.
+file: one problem for each part of the profile that's wrong, all at once, each
+naming the setting and what it needs.
 
 ```
-$ gridmom profile check my-league.json
-League profile my-league.json is invalid in 3 ways:
+$ gridmom profile check /etc/gridmom/profile.json
+League profile /etc/gridmom/profile.json is invalid in 3 ways:
   - missing `name`
   - `schedule.weekday` must be 1..7 (Monday..Sunday)
   - `discrod` isn't a setting GridMom knows; did you mean `discord`?

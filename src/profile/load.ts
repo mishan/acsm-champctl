@@ -164,6 +164,9 @@ function unknownKeys(profile: Record<string, unknown>): string[] {
   const found: string[] = []
   for (const [where, known] of Object.entries(KNOWN)) {
     for (const [path, value] of at(profile, where)) {
+      // A list where a block belongs reads as a block with nothing set, which
+      // turns its settings off as quietly as a misspelled name does.
+      if (Array.isArray(value) && path) found.push(`\`${path}\` must be an object, not a list`)
       if (typeof value !== "object" || value === null || Array.isArray(value)) continue
       for (const key of Object.keys(value)) {
         if (Object.hasOwn(known, key)) continue
@@ -360,7 +363,7 @@ export function validateProfile(v: unknown, source = "<inline>"): LeagueProfile 
   section(() => {
     const thresholds = p["incidentThresholds"]
     if (thresholds !== undefined) {
-      if (typeof thresholds !== "object" || thresholds === null)
+      if (typeof thresholds !== "object" || thresholds === null || Array.isArray(thresholds))
         bad("`incidentThresholds` must be an object")
       for (const [key, value] of Object.entries(thresholds as Record<string, unknown>)) {
         if (!["overlapM", "moveM", "holdM", "lookbackS"].includes(key)) {
@@ -473,7 +476,7 @@ export function validateProfile(v: unknown, source = "<inline>"): LeagueProfile 
       }
       const announce = d["announce"]
       if (announce !== undefined) {
-        if (typeof announce !== "object" || announce === null) {
+        if (typeof announce !== "object" || announce === null || Array.isArray(announce)) {
           bad("`discord.announce` must be an object")
         }
         // Named rather than accepted wholesale: a typo in an opt-*out* block is
