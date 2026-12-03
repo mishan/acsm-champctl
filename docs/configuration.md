@@ -4,7 +4,9 @@
 copy `profiles/example.json`, make it your league's, and pass
 `--profile ./my-league.json` or set `GRIDMOM_PROFILE`. It holds the ACSM base
 URL, the race weekday and quali time, the timezone, and the defaults gridmom
-compares against.
+compares against. `gridmom profile check ./my-league.json` checks it without
+running anything: every problem at once, and a setting it doesn't know, such
+as a misspelled `"discrod"`, is a problem rather than something it skips.
 
 Two profile fields are load-bearing for a check rather than cosmetic, and both
 turn one *on*:

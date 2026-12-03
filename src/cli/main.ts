@@ -34,6 +34,7 @@ const COMMANDS: Record<string, Command> = {
   bot: { load: () => import("./bot.js"), about: "GridMom's voice in Discord" },
   upload: { load: () => import("./upload.js"), about: "take livery uploads from one-time links" },
   mcp: { load: () => import("./mcp.js"), about: "league data for an MCP client" },
+  profile: { load: () => import("./profile.js"), about: "check a league profile" },
 }
 
 // The checker's subcommands were its own; it still reads them from its argv.

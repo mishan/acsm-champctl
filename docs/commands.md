@@ -881,3 +881,20 @@ ACSM's public live timing where nobody can set up a plugin. The guide is
 Serves GridMom's reading of the league — championships, entry lists,
 standings, recorded sessions and incidents — to an MCP client, read-only. See
 [`mcp.md`](mcp.md).
+
+## gridmom profile
+
+Checks a league profile before anything runs with it, reading nothing but the
+file: every problem at once, each naming the setting and what it needs.
+
+```
+$ gridmom profile check my-league.json
+League profile my-league.json is invalid in 3 ways:
+  - missing `name`
+  - `schedule.weekday` must be 1..7 (Monday..Sunday)
+  - `discrod` isn't a setting GridMom knows; did you mean `discord`?
+```
+
+It exits 0 for a profile that's good to use, 1 for one with problems, and 3
+for a file it can't read at all or a usage mistake. Every other command checks
+its profile the same way when it starts, and refuses one with problems.

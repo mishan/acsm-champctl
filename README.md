@@ -20,6 +20,7 @@ The commands:
 | [`gridmom bot`](docs/commands.md#gridmom-bot) | GridMom in Discord: reports, announcements, standings, liveries, incident votes, the season vote, the Racers role and the championship info |
 | [`gridmom spectator`](docs/commands.md#gridmom-spectator) | record every race, and find the incidents in it |
 | [`gridmom mcp`](docs/commands.md#gridmom-mcp) | answer questions about the league for an MCP client, read-only |
+| [`gridmom profile`](docs/commands.md#gridmom-profile) | check a league profile, offline, every problem at once |
 
 ## What it looks like
 

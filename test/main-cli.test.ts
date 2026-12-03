@@ -34,6 +34,7 @@ describe("the gridmom command", () => {
     ["spectator", "gridmom spectator — records every race from a car parked on the server"],
     ["mcp", "Usage: gridmom mcp"],
     ["check", "gridmom — championship sanity checker"],
+    ["profile", "gridmom profile — check a league profile"],
   ])("hands %s the rest of the line, and it answers for itself", async (command, says) => {
     const { out, err } = await invoke([command, "--help"])
     expect(out + err).toContain(says)
