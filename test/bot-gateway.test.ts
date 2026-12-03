@@ -859,8 +859,8 @@ describe("GatewayTransport.moveVoiceMembers", () => {
  * `inCachedGuild: () => false` — as the one above does — could not see it.
  */
 describe("reading the member's roles", () => {
-  const GUILD = "338186558282924032"
-  const ROLE = "832679478579953666"
+  const GUILD = "100000000000000001"
+  const ROLE = "100000000000000003"
 
   const interactionIn = (cacheGuild: boolean) => {
     const client = new Client({ intents: [] })
@@ -878,7 +878,7 @@ describe("reading the member's roles", () => {
       token: "t",
       version: 1,
       guild_id: GUILD,
-      channel_id: "902235625225330758",
+      channel_id: "100000000000000004",
       data: {
         id: "3",
         name: "livery",

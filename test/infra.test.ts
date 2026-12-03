@@ -546,7 +546,7 @@ describe("profile validation", () => {
 
   it.each([
     [{ raceMinutes: 20 }, null],
-    [{ raceMinutes: 20, proposeAt: "07:30", approverRoleId: "832679478579953666" }, null],
+    [{ raceMinutes: 20, proposeAt: "07:30", approverRoleId: "100000000000000003" }, null],
     [{}, /lapCount.raceMinutes. must be a whole number between 1 and/],
     [{ raceMinutes: 0 }, /lapCount.raceMinutes. must be a whole number between 1 and/],
     [{ raceMinutes: 20.5 }, /lapCount.raceMinutes. must be a whole number between 1 and/],
