@@ -18,12 +18,12 @@ import { championship, championshipClass, entryList } from "./support/build.js"
 
 const CAR = "rss_formula_hybrid_2021"
 const CHAMP = "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee"
-const MISHA = "111111111111111111"
+const AVERY = "111111111111111111"
 const IMPOSTOR = "222222222222222222"
 
 const person = (over: Partial<Entrant>): Partial<Entrant> => ({ Model: CAR, Skin: "", ...over })
 
-const champ = (names: string[] = ["Misha", "postaL", "Shoebacca"]) =>
+const champ = (names: string[] = ["Avery", "jordaN", "Morgan"]) =>
   championship({
     Name: "September 2026",
     Classes: [championshipClass({ Entrants: entryList(names.map((Name) => person({ Name }))) })],
@@ -31,37 +31,37 @@ const champ = (names: string[] = ["Misha", "postaL", "Shoebacca"]) =>
 
 const claim = (over: Partial<DriverClaim> = {}): DriverClaim => ({
   championshipId: CHAMP,
-  discordUserId: MISHA,
-  entrantName: "Misha",
-  discordHandle: "misha",
+  discordUserId: AVERY,
+  entrantName: "Avery",
+  discordHandle: "avery",
   claimedAt: "2026-09-01T20:00:00.000Z",
   ...over,
 })
 
 describe("claimProblem", () => {
   it("allows a name that is on the entry list", () => {
-    expect(claimProblem(champ(), "Misha", MISHA, undefined)).toBeUndefined()
+    expect(claimProblem(champ(), "Avery", AVERY, undefined)).toBeUndefined()
   })
 
   it("refuses a name that isn't on the entry list", () => {
-    expect(claimProblem(champ(), "Nobody", MISHA, undefined)).toMatch(/isn't on the entry list/)
+    expect(claimProblem(champ(), "Nobody", AVERY, undefined)).toMatch(/isn't on the entry list/)
   })
 
   it("points at the near miss when the name differs only in case", () => {
     // The same mistake the livery plan sees, against the same list, so it gets
     // the same help rather than a second wording of it.
-    const problem = claimProblem(champ(), "misha", MISHA, undefined)
-    expect(problem).toMatch(/"Misha"/)
+    const problem = claimProblem(champ(), "avery", AVERY, undefined)
+    expect(problem).toMatch(/"Avery"/)
     expect(problem).toMatch(/differs only in case or spacing/)
   })
 
   it("refuses an empty name with the instruction rather than a near-miss list", () => {
-    expect(claimProblem(champ(), "  ", MISHA, undefined)).toMatch(/exactly as it appears/)
+    expect(claimProblem(champ(), "  ", AVERY, undefined)).toMatch(/exactly as it appears/)
   })
 
   it("matches an entrant name whose accents are decomposed", () => {
     // A driver typing on a Mac sends the decomposed form of the same text.
-    expect(claimProblem(champ(["Häkkinen"]), "Ha\u0308kkinen", MISHA, undefined)).toBeUndefined()
+    expect(claimProblem(champ(["Häkkinen"]), "Ha\u0308kkinen", AVERY, undefined)).toBeUndefined()
   })
 
   /**
@@ -72,40 +72,40 @@ describe("claimProblem", () => {
    * only an admin can fix it is while holding a zip.
    */
   it("refuses a name ACSM allows but GridMom can't make a folder from", () => {
-    const problem = claimProblem(champ([".hidden"]), ".hidden", MISHA, undefined)
+    const problem = claimProblem(champ([".hidden"]), ".hidden", AVERY, undefined)
     expect(problem).toMatch(/can't be one/)
     expect(problem).toMatch(/An admin has to rename/)
     expect(problem).toMatch(/nothing you can do from here/)
   })
 
   it("refuses a name another account already holds", () => {
-    expect(claimProblem(champ(), "Misha", IMPOSTOR, claim())).toMatch(/already been claimed/)
+    expect(claimProblem(champ(), "Avery", IMPOSTOR, claim())).toMatch(/already been claimed/)
   })
 
   it("does not say who holds it", () => {
     // Whoever this is already knows, or is trying it on. Handing them the
     // account that owns the name is not GridMom's job either way.
-    const problem = claimProblem(champ(), "Misha", IMPOSTOR, claim()) ?? ""
-    expect(problem).not.toContain(MISHA)
-    expect(problem).not.toContain("misha")
+    const problem = claimProblem(champ(), "Avery", IMPOSTOR, claim()) ?? ""
+    expect(problem).not.toContain(AVERY)
+    expect(problem).not.toContain("avery")
   })
 
   it("lets an account re-claim the name it already holds", () => {
-    expect(claimProblem(champ(), "Misha", MISHA, claim())).toBeUndefined()
+    expect(claimProblem(champ(), "Avery", AVERY, claim())).toBeUndefined()
   })
 })
 
 describe("claimAnnouncement", () => {
   it("names the account and the entrant", () => {
     const line = claimAnnouncement(claim())
-    expect(line).toContain("misha")
-    expect(line).toContain(MISHA)
-    expect(line).toContain("Misha")
+    expect(line).toContain("avery")
+    expect(line).toContain(AVERY)
+    expect(line).toContain("Avery")
   })
 
   it("says when the sign-up handle agrees", () => {
     const line = claimAnnouncement(claim(), {
-      hint: { entrantName: "Misha", handle: "misha", seenAt: "2026-08-01T00:00:00.000Z" },
+      hint: { entrantName: "Avery", handle: "avery", seenAt: "2026-08-01T00:00:00.000Z" },
     })
     expect(line).toMatch(/Matches the Discord handle on their sign-up/)
   })
@@ -114,7 +114,7 @@ describe("claimAnnouncement", () => {
     // People change handles, and the sign-up answer is overwritable by anyone
     // who knows a public Steam id. A mismatch is evidence, not proof.
     const line = claimAnnouncement(claim(), {
-      hint: { entrantName: "Misha", handle: "someone_else", seenAt: "2026-08-01T00:00:00.000Z" },
+      hint: { entrantName: "Avery", handle: "someone_else", seenAt: "2026-08-01T00:00:00.000Z" },
     })
     expect(line).toMatch(/not the account that claimed/)
     expect(line).toMatch(/Worth a look/)
@@ -125,8 +125,8 @@ describe("claimAnnouncement", () => {
   })
 
   it("compares handles case-insensitively", () => {
-    const line = claimAnnouncement(claim({ discordHandle: "Misha" }), {
-      hint: { entrantName: "Misha", handle: "misha", seenAt: "2026-08-01T00:00:00.000Z" },
+    const line = claimAnnouncement(claim({ discordHandle: "Avery" }), {
+      hint: { entrantName: "Avery", handle: "avery", seenAt: "2026-08-01T00:00:00.000Z" },
     })
     expect(line).toMatch(/Matches/)
   })
@@ -137,41 +137,41 @@ describe("SqliteClaimStore", () => {
 
   it("records a claim and finds it both ways round", async () => {
     const store = await open()
-    const result = await store.claim(CHAMP, champ(), "Misha", MISHA, { discordHandle: "misha" })
+    const result = await store.claim(CHAMP, champ(), "Avery", AVERY, { discordHandle: "avery" })
     expect(result.ok).toBe(true)
 
-    expect(await store.forDiscordUser(CHAMP, MISHA)).toMatchObject({ entrantName: "Misha" })
-    expect(await store.forEntrant(CHAMP, "Misha")).toMatchObject({ discordUserId: MISHA })
+    expect(await store.forDiscordUser(CHAMP, AVERY)).toMatchObject({ entrantName: "Avery" })
+    expect(await store.forEntrant(CHAMP, "Avery")).toMatchObject({ discordUserId: AVERY })
     store.close()
   })
 
   it("refuses a second account claiming the same driver", async () => {
     const store = await open()
-    await store.claim(CHAMP, champ(), "Misha", MISHA)
-    const second = await store.claim(CHAMP, champ(), "Misha", IMPOSTOR)
+    await store.claim(CHAMP, champ(), "Avery", AVERY)
+    const second = await store.claim(CHAMP, champ(), "Avery", IMPOSTOR)
     expect(second).toMatchObject({ ok: false })
-    expect(await store.forEntrant(CHAMP, "Misha")).toMatchObject({ discordUserId: MISHA })
+    expect(await store.forEntrant(CHAMP, "Avery")).toMatchObject({ discordUserId: AVERY })
     store.close()
   })
 
   it("leaves nothing behind when it refuses", async () => {
     const store = await open()
-    expect(await store.claim(CHAMP, champ(), "Nobody", MISHA)).toMatchObject({ ok: false })
+    expect(await store.claim(CHAMP, champ(), "Nobody", AVERY)).toMatchObject({ ok: false })
     expect(await store.list(CHAMP)).toEqual([])
     store.close()
   })
 
   it("sends an account that wants a different name to an admin", async () => {
-    // Entrant names are per championship, so a driver who races as "Misha" in
-    // September and "Misha [BATL]" in October does have to move. Doing it
+    // Entrant names are per championship, so a driver who races as "Avery" in
+    // September and "Avery [BATL]" in October does have to move. Doing it
     // themselves released the old name as a side effect, and §2 says re-claim
     // is operator-only for exactly that reason.
     const store = await open()
-    await store.claim(CHAMP, champ(), "Misha", MISHA)
-    const moved = await store.claim(CHAMP, champ(["Misha [BATL]"]), "Misha [BATL]", MISHA)
+    await store.claim(CHAMP, champ(), "Avery", AVERY)
+    const moved = await store.claim(CHAMP, champ(["Avery [BATL]"]), "Avery [BATL]", AVERY)
 
     expect(moved).toMatchObject({ ok: false })
-    expect((moved as { reason: string }).reason).toMatch(/already claimed as "Misha"/)
+    expect((moved as { reason: string }).reason).toMatch(/already claimed as "Avery"/)
     store.close()
   })
 
@@ -179,18 +179,18 @@ describe("SqliteClaimStore", () => {
     // The impersonation this closes: take an unclaimed name, drop your own,
     // and the name you had raced under is open for anyone.
     const store = await open()
-    await store.claim(CHAMP, champ(), "Misha", MISHA)
-    await store.claim(CHAMP, champ(["Misha [BATL]", "Misha"]), "Misha [BATL]", MISHA)
-    expect(await store.claim(CHAMP, champ(), "Misha", IMPOSTOR)).toMatchObject({ ok: false })
-    expect(await store.forEntrant(CHAMP, "Misha")).toMatchObject({ discordUserId: MISHA })
+    await store.claim(CHAMP, champ(), "Avery", AVERY)
+    await store.claim(CHAMP, champ(["Avery [BATL]", "Avery"]), "Avery [BATL]", AVERY)
+    expect(await store.claim(CHAMP, champ(), "Avery", IMPOSTOR)).toMatchObject({ ok: false })
+    expect(await store.forEntrant(CHAMP, "Avery")).toMatchObject({ discordUserId: AVERY })
     store.close()
   })
 
   it("still moves an account once an admin has released the old claim", async () => {
     const store = await open()
-    await store.claim(CHAMP, champ(), "Misha", MISHA)
-    await store.release(CHAMP, MISHA)
-    expect(await store.claim(CHAMP, champ(["Misha [BATL]"]), "Misha [BATL]", MISHA)).toMatchObject({
+    await store.claim(CHAMP, champ(), "Avery", AVERY)
+    await store.release(CHAMP, AVERY)
+    expect(await store.claim(CHAMP, champ(["Avery [BATL]"]), "Avery [BATL]", AVERY)).toMatchObject({
       ok: true,
     })
     store.close()
@@ -198,39 +198,39 @@ describe("SqliteClaimStore", () => {
 
   it("re-claiming the same name is not reported as a replacement", async () => {
     const store = await open()
-    await store.claim(CHAMP, champ(), "Misha", MISHA)
-    const again = await store.claim(CHAMP, champ(), "Misha", MISHA)
-    expect(again).toEqual({ ok: true, claim: expect.objectContaining({ entrantName: "Misha" }) })
+    await store.claim(CHAMP, champ(), "Avery", AVERY)
+    const again = await store.claim(CHAMP, champ(), "Avery", AVERY)
+    expect(again).toEqual({ ok: true, claim: expect.objectContaining({ entrantName: "Avery" }) })
     store.close()
   })
 
   it("normalises the stored name, so a decomposed claim resolves later", async () => {
     const store = await open()
-    await store.claim(CHAMP, champ(["Häkkinen"]), "Ha\u0308kkinen", MISHA)
-    expect(await store.forDiscordUser(CHAMP, MISHA)).toMatchObject({ entrantName: "Häkkinen" })
+    await store.claim(CHAMP, champ(["Häkkinen"]), "Ha\u0308kkinen", AVERY)
+    expect(await store.forDiscordUser(CHAMP, AVERY)).toMatchObject({ entrantName: "Häkkinen" })
     store.close()
   })
 
   it("releases a claim so the name is free again", async () => {
     const store = await open()
-    await store.claim(CHAMP, champ(), "Misha", MISHA)
-    expect(await store.release(CHAMP, MISHA)).toMatchObject({ entrantName: "Misha" })
-    expect(await store.forEntrant(CHAMP, "Misha")).toBeUndefined()
-    expect(await store.claim(CHAMP, champ(), "Misha", IMPOSTOR)).toMatchObject({ ok: true })
+    await store.claim(CHAMP, champ(), "Avery", AVERY)
+    expect(await store.release(CHAMP, AVERY)).toMatchObject({ entrantName: "Avery" })
+    expect(await store.forEntrant(CHAMP, "Avery")).toBeUndefined()
+    expect(await store.claim(CHAMP, champ(), "Avery", IMPOSTOR)).toMatchObject({ ok: true })
     store.close()
   })
 
   it("releasing an account that holds nothing is not an error", async () => {
     const store = await open()
-    expect(await store.release(CHAMP, MISHA)).toBeUndefined()
+    expect(await store.release(CHAMP, AVERY)).toBeUndefined()
     store.close()
   })
 
   it("lists claims by entrant name", async () => {
     const store = await open()
-    await store.claim(CHAMP, champ(), "Shoebacca", MISHA)
-    await store.claim(CHAMP, champ(), "Misha", IMPOSTOR)
-    expect((await store.list(CHAMP)).map((c) => c.entrantName)).toEqual(["Misha", "Shoebacca"])
+    await store.claim(CHAMP, champ(), "Morgan", AVERY)
+    await store.claim(CHAMP, champ(), "Avery", IMPOSTOR)
+    expect((await store.list(CHAMP)).map((c) => c.entrantName)).toEqual(["Avery", "Morgan"])
     store.close()
   })
 
@@ -238,26 +238,26 @@ describe("SqliteClaimStore", () => {
     // Never consulted to decide anything: this column is overwritable by whoever
     // knows a public Steam id.
     const store = await open()
-    await store.rememberHandleHint("Misha", "misha", new Date("2026-08-01T00:00:00.000Z"))
-    expect(await store.handleHint("Misha")).toMatchObject({ handle: "misha" })
-    expect(await store.forEntrant(CHAMP, "Misha")).toBeUndefined()
+    await store.rememberHandleHint("Avery", "avery", new Date("2026-08-01T00:00:00.000Z"))
+    expect(await store.handleHint("Avery")).toMatchObject({ handle: "avery" })
+    expect(await store.forEntrant(CHAMP, "Avery")).toBeUndefined()
 
     // And it does not let anyone through: a hint is not a claim.
-    expect(await store.claim(CHAMP, champ(), "Nobody", MISHA)).toMatchObject({ ok: false })
+    expect(await store.claim(CHAMP, champ(), "Nobody", AVERY)).toMatchObject({ ok: false })
     store.close()
   })
 
   it("replaces a hint rather than accumulating them", async () => {
     const store = await open()
-    await store.rememberHandleHint("Misha", "old_handle", new Date("2026-07-01T00:00:00.000Z"))
-    await store.rememberHandleHint("Misha", "new_handle", new Date("2026-08-01T00:00:00.000Z"))
-    expect(await store.handleHint("Misha")).toMatchObject({ handle: "new_handle" })
+    await store.rememberHandleHint("Avery", "old_handle", new Date("2026-07-01T00:00:00.000Z"))
+    await store.rememberHandleHint("Avery", "new_handle", new Date("2026-08-01T00:00:00.000Z"))
+    expect(await store.handleHint("Avery")).toMatchObject({ handle: "new_handle" })
     store.close()
   })
 
   it("has no hint for an entrant nobody filled the question in for", async () => {
     const store = await open()
-    expect(await store.handleHint("Misha")).toBeUndefined()
+    expect(await store.handleHint("Avery")).toBeUndefined()
     store.close()
   })
 
@@ -265,29 +265,29 @@ describe("SqliteClaimStore", () => {
     const store = await open()
     const withGuid = (GUID: string) =>
       championship({
-        Classes: [championshipClass({ Entrants: entryList([person({ Name: "Misha", GUID })]) })],
+        Classes: [championshipClass({ Entrants: entryList([person({ Name: "Avery", GUID })]) })],
       })
-    await store.claim(CHAMP, withGuid("7656111"), "Misha", MISHA)
+    await store.claim(CHAMP, withGuid("7656111"), "Avery", AVERY)
     await store.fillGuids(CHAMP, withGuid("7656999"))
-    expect(await store.guidsByUser()).toEqual(new Map([[MISHA, new Set(["7656999"])]]))
+    expect(await store.guidsByUser()).toEqual(new Map([[AVERY, new Set(["7656999"])]]))
     store.close()
   })
 
   it("fills in the Steam ids of claims made without them, a shared car's each", async () => {
     const store = await open()
-    await store.claim(CHAMP, champ(), "Misha", MISHA)
+    await store.claim(CHAMP, champ(), "Avery", AVERY)
     expect(await store.guidsByUser()).toEqual(new Map())
     const withGuids = championship({
       Classes: [
         championshipClass({
-          Entrants: entryList([person({ Name: "Misha", GUID: "7656111; 7656222" })]),
+          Entrants: entryList([person({ Name: "Avery", GUID: "7656111; 7656222" })]),
         }),
       ],
     })
     await store.fillGuids("some other championship", withGuids)
     expect(await store.guidsByUser()).toEqual(new Map())
     await store.fillGuids(CHAMP, withGuids)
-    expect(await store.guidsByUser()).toEqual(new Map([[MISHA, new Set(["7656111", "7656222"])]]))
+    expect(await store.guidsByUser()).toEqual(new Map([[AVERY, new Set(["7656111", "7656222"])]]))
     store.close()
   })
 })
@@ -299,7 +299,7 @@ describe("resolveUploader", () => {
     // Here that refusal is unreachable.
     expect(resolveUploader(champ(), claim())).toEqual({
       ok: true,
-      uploader: { driverName: "Misha", carModel: CAR },
+      uploader: { driverName: "Avery", carModel: CAR },
     })
   })
 
@@ -307,13 +307,13 @@ describe("resolveUploader", () => {
     const result = resolveUploader(champ(), undefined)
     expect(result).toMatchObject({ ok: false })
     expect((result as { reason: string }).reason).toMatch(/\/racer claim/)
-    expect((result as { reason: string }).reason).toMatch(/"misha" won't do/)
+    expect((result as { reason: string }).reason).toMatch(/"avery" won't do/)
   })
 
   it("names the championship when a claim doesn't match its entry list", async () => {
     // Claims outlive a championship; entrant names do not. A driver in two
     // series needs to know which one they are missing from.
-    const result = resolveUploader(champ(["postaL"]), claim())
+    const result = resolveUploader(champ(["jordaN"]), claim())
     expect((result as { reason: string }).reason).toMatch(/September 2026/)
     expect((result as { reason: string }).reason).toMatch(/if your name changed/i)
   })
@@ -324,7 +324,7 @@ describe("resolveUploader", () => {
     const c = championship({
       Name: "September 2026",
       Classes: [
-        championshipClass({ Entrants: entryList([{ Name: "Misha", Model: "", Skin: "" }]) }),
+        championshipClass({ Entrants: entryList([{ Name: "Avery", Model: "", Skin: "" }]) }),
       ],
     })
     expect((resolveUploader(c, claim()) as { reason: string }).reason).toMatch(/no car assigned/)
@@ -332,8 +332,8 @@ describe("resolveUploader", () => {
 
   it("resolves through the store, end to end", async () => {
     const store = await SqliteClaimStore.open(":memory:")
-    await store.claim(CHAMP, champ(), "Misha", MISHA, { discordHandle: "misha" })
-    const resolved = resolveUploader(champ(), await store.forDiscordUser(CHAMP, MISHA))
+    await store.claim(CHAMP, champ(), "Avery", AVERY, { discordHandle: "avery" })
+    const resolved = resolveUploader(champ(), await store.forDiscordUser(CHAMP, AVERY))
     expect(resolved).toMatchObject({ ok: true, uploader: { carModel: CAR } })
     store.close()
   })
@@ -348,36 +348,36 @@ describe("claims are per championship", () => {
     // claim, and the driver's next upload there was refused with a message
     // about not being on the entry list — which points at the wrong problem.
     const store = await open()
-    expect(await store.claim(CHAMP, champ(), "Misha", MISHA)).toMatchObject({ ok: true })
-    expect(await store.claim(OTHER, champ(), "Misha", MISHA)).toMatchObject({ ok: true })
-    expect(await store.forDiscordUser(CHAMP, MISHA)).toMatchObject({ entrantName: "Misha" })
-    expect(await store.forDiscordUser(OTHER, MISHA)).toMatchObject({ entrantName: "Misha" })
+    expect(await store.claim(CHAMP, champ(), "Avery", AVERY)).toMatchObject({ ok: true })
+    expect(await store.claim(OTHER, champ(), "Avery", AVERY)).toMatchObject({ ok: true })
+    expect(await store.forDiscordUser(CHAMP, AVERY)).toMatchObject({ entrantName: "Avery" })
+    expect(await store.forDiscordUser(OTHER, AVERY)).toMatchObject({ entrantName: "Avery" })
     store.close()
   })
 
   it("lets two different people hold the same name in different series", async () => {
     const store = await open()
-    await store.claim(CHAMP, champ(), "Misha", MISHA)
-    expect(await store.claim(OTHER, champ(), "Misha", IMPOSTOR)).toMatchObject({ ok: true })
+    await store.claim(CHAMP, champ(), "Avery", AVERY)
+    expect(await store.claim(OTHER, champ(), "Avery", IMPOSTOR)).toMatchObject({ ok: true })
     store.close()
   })
 
   it("still refuses a second account in the same series", async () => {
     const store = await open()
-    await store.claim(CHAMP, champ(), "Misha", MISHA)
-    expect(await store.claim(CHAMP, champ(), "Misha", IMPOSTOR)).toMatchObject({ ok: false })
+    await store.claim(CHAMP, champ(), "Avery", AVERY)
+    expect(await store.claim(CHAMP, champ(), "Avery", IMPOSTOR)).toMatchObject({ ok: false })
     store.close()
   })
 
   it("lists and releases only this series' claims", async () => {
     const store = await open()
-    await store.claim(CHAMP, champ(), "Misha", MISHA)
-    await store.claim(OTHER, champ(), "postaL", MISHA)
+    await store.claim(CHAMP, champ(), "Avery", AVERY)
+    await store.claim(OTHER, champ(), "jordaN", AVERY)
 
-    expect((await store.list(CHAMP)).map((c) => c.entrantName)).toEqual(["Misha"])
-    await store.release(CHAMP, MISHA)
+    expect((await store.list(CHAMP)).map((c) => c.entrantName)).toEqual(["Avery"])
+    await store.release(CHAMP, AVERY)
     expect(await store.list(CHAMP)).toEqual([])
-    expect((await store.list(OTHER)).map((c) => c.entrantName)).toEqual(["postaL"])
+    expect((await store.list(OTHER)).map((c) => c.entrantName)).toEqual(["jordaN"])
     store.close()
   })
 })
@@ -407,7 +407,7 @@ describe("migrating a database written before claims were per championship", () 
         handle        TEXT NOT NULL,
         seen_at       TEXT NOT NULL
       ) STRICT;
-      INSERT INTO driver_discord VALUES ('${MISHA}', 'Misha', 'misha', '2026-09-01T20:00:00.000Z');
+      INSERT INTO driver_discord VALUES ('${AVERY}', 'Avery', 'avery', '2026-09-01T20:00:00.000Z');
     `)
     db.close()
   }
@@ -418,10 +418,10 @@ describe("migrating a database written before claims were per championship", () 
     await openGlobal(dir)
 
     const store = await SqliteClaimStore.open(join(dir, "liveries.db"))
-    expect(await store.forDiscordUser(CHAMP, MISHA)).toMatchObject({ entrantName: "Misha" })
+    expect(await store.forDiscordUser(CHAMP, AVERY)).toMatchObject({ entrantName: "Avery" })
     // Any championship, because the old row did not say which.
-    expect(await store.forDiscordUser("some-other-championship", MISHA)).toMatchObject({
-      entrantName: "Misha",
+    expect(await store.forDiscordUser("some-other-championship", AVERY)).toMatchObject({
+      entrantName: "Avery",
     })
     store.close()
   })
@@ -430,23 +430,23 @@ describe("migrating a database written before claims were per championship", () 
     await openGlobal(dir)
 
     const store = await SqliteClaimStore.open(join(dir, "liveries.db"))
-    expect(await store.claim(CHAMP, champ(), "Misha", MISHA)).toMatchObject({ ok: true })
-    expect(await store.forDiscordUser(CHAMP, MISHA)).toMatchObject({ championshipId: CHAMP })
+    expect(await store.claim(CHAMP, champ(), "Avery", AVERY)).toMatchObject({ ok: true })
+    expect(await store.forDiscordUser(CHAMP, AVERY)).toMatchObject({ championshipId: CHAMP })
     store.close()
   })
 
   it("refuses a second account the name the carried-forward claim already holds", async () => {
     // claim() matched championship_id exactly, so the legacy row was invisible
     // to the holder check while forEntrant still resolved it — both accounts
-    // then answered to "Misha" and could upload onto the same car.
+    // then answered to "Avery" and could upload onto the same car.
     await openGlobal(dir)
 
     const store = await SqliteClaimStore.open(join(dir, "liveries.db"))
-    expect(await store.claim(CHAMP, champ(), "Misha", IMPOSTOR)).toMatchObject({
+    expect(await store.claim(CHAMP, champ(), "Avery", IMPOSTOR)).toMatchObject({
       ok: false,
       reason: expect.stringContaining("already been claimed"),
     })
-    expect(await store.forEntrant(CHAMP, "Misha")).toMatchObject({ discordUserId: MISHA })
+    expect(await store.forEntrant(CHAMP, "Avery")).toMatchObject({ discordUserId: AVERY })
     store.close()
   })
 
@@ -454,7 +454,7 @@ describe("migrating a database written before claims were per championship", () 
     await openGlobal(dir)
 
     const store = await SqliteClaimStore.open(join(dir, "liveries.db"))
-    expect(await store.claim(CHAMP, champ(), "postaL", MISHA)).toMatchObject({
+    expect(await store.claim(CHAMP, champ(), "jordaN", AVERY)).toMatchObject({
       ok: false,
       reason: expect.stringContaining("already claimed"),
     })
@@ -469,11 +469,11 @@ describe("migrating a database written before claims were per championship", () 
       CHAMP,
       championship({
         Classes: [
-          championshipClass({ Entrants: entryList([person({ Name: "Misha", GUID: "7656111" })]) }),
+          championshipClass({ Entrants: entryList([person({ Name: "Avery", GUID: "7656111" })]) }),
         ],
       }),
     )
-    expect(await store.guidsByUser()).toEqual(new Map([[MISHA, new Set(["7656111"])]]))
+    expect(await store.guidsByUser()).toEqual(new Map([[AVERY, new Set(["7656111"])]]))
     store.close()
   })
 
@@ -484,12 +484,12 @@ describe("migrating a database written before claims were per championship", () 
     await openGlobal(dir)
 
     const store = await SqliteClaimStore.open(join(dir, "liveries.db"))
-    expect(await store.claim(CHAMP, champ(), "Misha", MISHA)).toMatchObject({ ok: true })
+    expect(await store.claim(CHAMP, champ(), "Avery", AVERY)).toMatchObject({ ok: true })
 
     const listed = await store.list(CHAMP)
     expect(listed).toHaveLength(1)
     // The real one, not the carried-forward one it took over from.
-    expect(listed[0]).toMatchObject({ championshipId: CHAMP, entrantName: "Misha" })
+    expect(listed[0]).toMatchObject({ championshipId: CHAMP, entrantName: "Avery" })
     store.close()
   })
 
@@ -501,7 +501,7 @@ describe("migrating a database written before claims were per championship", () 
     const store = await SqliteClaimStore.open(join(dir, "liveries.db"))
     const listed = await store.list(CHAMP)
     expect(listed).toHaveLength(1)
-    expect(listed[0]).toMatchObject({ championshipId: LEGACY_CLAIM, entrantName: "Misha" })
+    expect(listed[0]).toMatchObject({ championshipId: LEGACY_CLAIM, entrantName: "Avery" })
     store.close()
   })
 

@@ -22,19 +22,19 @@ const pack = (entries: Record<string, Uint8Array>): Uint8Array => zipSync(entrie
 const CAR = "rss_formula_hybrid_2021"
 
 const onePack = (extra: Record<string, Uint8Array> = {}) =>
-  pack({ [`${CAR}/Misha.zip`]: skin(extra) })
+  pack({ [`${CAR}/Avery.zip`]: skin(extra) })
 
 describe("readLiveryPack", () => {
   it("reads car model, driver and files out of the nested zips", () => {
-    const result = readLiveryPack(pack({ [`${CAR}/Misha.zip`]: skin() }))
+    const result = readLiveryPack(pack({ [`${CAR}/Avery.zip`]: skin() }))
     expect(result.liveries).toHaveLength(1)
     expect(result.liveries[0]).toMatchObject({
       carModel: CAR,
-      driverName: "Misha",
+      driverName: "Avery",
       // The skin folder ACSM will create is the driver's name, which is what
       // makes a re-upload land on the same folder rather than accumulating one
       // per week.
-      skinFolder: "Misha",
+      skinFolder: "Avery",
     })
     expect(result.liveries[0]?.files.map((f) => f.name).sort()).toEqual([
       "livery.dds",
@@ -62,21 +62,21 @@ describe("readLiveryPack", () => {
 
   it("reads several cars in one pack", () => {
     const result = readLiveryPack(
-      pack({ [`${CAR}/Misha.zip`]: skin(), "ford_transit/Stream.zip": skin() }),
+      pack({ [`${CAR}/Avery.zip`]: skin(), "ford_transit/Stream.zip": skin() }),
     )
     expect(result.liveries.map((l) => `${l.carModel}/${l.driverName}`)).toEqual([
       "ford_transit/Stream",
-      `${CAR}/Misha`,
+      `${CAR}/Avery`,
     ])
   })
 
   it("unwraps a skin whose files sit in one folder inside the zip", () => {
     // Both shapes turn up depending on how the person zipped it.
     const wrapped = zipSync({
-      "Misha/livery.dds": dds(),
-      "Misha/ui_skin.json": bytes("{}"),
+      "Avery/livery.dds": dds(),
+      "Avery/ui_skin.json": bytes("{}"),
     })
-    const result = readLiveryPack(pack({ [`${CAR}/Misha.zip`]: wrapped }))
+    const result = readLiveryPack(pack({ [`${CAR}/Avery.zip`]: wrapped }))
     expect(result.liveries[0]?.files.map((f) => f.name).sort()).toEqual([
       "livery.dds",
       "ui_skin.json",
@@ -96,7 +96,7 @@ describe("names from an actual entry list", () => {
     "Даниил Квят",
     "山本 尚貴",
     "Πέτρος",
-    "postaL",
+    "jordaN",
     "R1cky [BATL]",
     "Bob & Sons",
     "O'Neill",
@@ -133,7 +133,7 @@ describe("names from an actual entry list", () => {
   it("normalises file names inside the skin too", () => {
     const result = readLiveryPack(
       pack({
-        [`${CAR}/Misha.zip`]: zipSync({
+        [`${CAR}/Avery.zip`]: zipSync({
           "he\u0301llo.dds": dds(),
           "ui_skin.json": bytes("{}"),
         }),
@@ -153,12 +153,12 @@ describe("readLiveryPack refusals", () => {
     // ACSM builds the destination with filepath.Dir(header.Filename) and does
     // not sanitise it, so this writes outside the skins directory on the game
     // server. GridMom chooses those filenames, so this is where it stops.
-    refuses(() => pack({ [`../../etc/Misha.zip`]: skin() }), /climbs out of the pack/)
+    refuses(() => pack({ [`../../etc/Avery.zip`]: skin() }), /climbs out of the pack/)
   })
 
   it("refuses a traversal inside a driver's zip", () => {
     refuses(
-      () => pack({ [`${CAR}/Misha.zip`]: zipSync({ "../evil.dds": bytes("x") }) }),
+      () => pack({ [`${CAR}/Avery.zip`]: zipSync({ "../evil.dds": bytes("x") }) }),
       /climbs out of the pack/,
     )
   })
@@ -168,7 +168,7 @@ describe("readLiveryPack refusals", () => {
     // traversal, so it is not exploitable there — and it is one platform away
     // from being so, for no benefit.
     refuses(
-      () => pack({ [`${CAR}/Misha.zip`]: zipSync({ "..\\evil.dds": bytes("x") }) }),
+      () => pack({ [`${CAR}/Avery.zip`]: zipSync({ "..\\evil.dds": bytes("x") }) }),
       /climbs out of the pack/,
     )
   })
@@ -233,7 +233,7 @@ describe("readLiveryPack refusals", () => {
 
   it("refuses a skin with nothing the server is sent, which would leave it no folder", () => {
     refuses(
-      () => pack({ [`${CAR}/Misha.zip`]: zipSync({ "livery.dds": bytes("DDS pixels") }) }),
+      () => pack({ [`${CAR}/Avery.zip`]: zipSync({ "livery.dds": bytes("DDS pixels") }) }),
       /no preview\.jpg, livery\.png or ui_skin\.json/,
     )
   })
@@ -242,20 +242,20 @@ describe("readLiveryPack refusals", () => {
     // Everything else here establishes that nothing bad is in the zip. Only
     // this establishes that a livery is.
     refuses(
-      () => pack({ [`${CAR}/Misha.zip`]: zipSync({ "readme.txt": bytes("hi") }) }),
+      () => pack({ [`${CAR}/Avery.zip`]: zipSync({ "readme.txt": bytes("hi") }) }),
       /no \.dds file/,
     )
   })
 
   it("refuses an empty driver zip", () => {
-    refuses(() => pack({ [`${CAR}/Misha.zip`]: zipSync({}) }), /no \.dds file/)
+    refuses(() => pack({ [`${CAR}/Avery.zip`]: zipSync({}) }), /no \.dds file/)
   })
 
   it("refuses a skin in subfolders", () => {
     refuses(
       () =>
         pack({
-          [`${CAR}/Misha.zip`]: zipSync({
+          [`${CAR}/Avery.zip`]: zipSync({
             "a/livery.dds": bytes("x"),
             "b/other.dds": bytes("x"),
           }),
@@ -269,11 +269,11 @@ describe("readLiveryPack refusals", () => {
   })
 
   it("refuses a zip at the top level with no car folder", () => {
-    refuses(() => pack({ "Misha.zip": skin() }), /at the top level/)
+    refuses(() => pack({ "Avery.zip": skin() }), /at the top level/)
   })
 
   it("refuses nesting deeper than car_model/driver.zip", () => {
-    refuses(() => pack({ [`${CAR}/sub/Misha.zip`]: skin() }), /nested too deeply/)
+    refuses(() => pack({ [`${CAR}/sub/Avery.zip`]: skin() }), /nested too deeply/)
   })
 
   it("refuses a driver name that is not a plain name", () => {
@@ -281,7 +281,7 @@ describe("readLiveryPack refusals", () => {
   })
 
   it("refuses a car model that is not a plain name", () => {
-    refuses(() => pack({ [`rss;rm -rf/Misha.zip`]: skin() }), /not a usable car model/)
+    refuses(() => pack({ [`rss;rm -rf/Avery.zip`]: skin() }), /not a usable car model/)
   })
 
   /**
@@ -291,7 +291,7 @@ describe("readLiveryPack refusals", () => {
    */
   it.each([
     ["a leading dash, which globs as an option", "-rf"],
-    ["a leading space, which is invisible", " Misha"],
+    ["a leading space, which is invisible", " Avery"],
     ["a NUL byte", "Mis\u0000ha"],
     ["a newline, which would split the multipart header", "Mis\nha"],
     ["a carriage return", "Mis\rha"],
@@ -323,8 +323,8 @@ describe("readLiveryPack refusals", () => {
   it("refuses the same driver twice for one car", () => {
     // fflate keys by path, so this needs two paths that normalise to one entry.
     refuses(
-      () => pack({ [`${CAR}/Misha.zip`]: skin(), [`./${CAR}/Misha.zip`]: skin() }),
-      new RegExp(`${CAR}/Misha appears more than once`),
+      () => pack({ [`${CAR}/Avery.zip`]: skin(), [`./${CAR}/Avery.zip`]: skin() }),
+      new RegExp(`${CAR}/Avery appears more than once`),
     )
   })
 
@@ -340,8 +340,8 @@ describe("readLiveryPack refusals", () => {
 
   it("names the driver zip that failed to parse, not just 'a zip'", () => {
     refuses(
-      () => pack({ [`${CAR}/Misha.zip`]: bytes("not a zip either") }),
-      new RegExp(`"${CAR}/Misha.zip" could not be read as a zip`),
+      () => pack({ [`${CAR}/Avery.zip`]: bytes("not a zip either") }),
+      new RegExp(`"${CAR}/Avery.zip" could not be read as a zip`),
     )
   })
 })
@@ -359,7 +359,7 @@ describe("readLiveryPack and the archiver's own files", () => {
     // This used to be refused with "__MACOSX/._livery.dds is in a subfolder. An
     // Assetto Corsa skin is a flat folder of files" — about a folder Finder
     // does not show them, in a pack that then failed whole.
-    const result = readLiveryPack(pack({ [`${CAR}/Misha.zip`]: skin(MAC) }))
+    const result = readLiveryPack(pack({ [`${CAR}/Avery.zip`]: skin(MAC) }))
     expect(result.liveries[0]?.files.map((f) => f.name).sort()).toEqual([
       "livery.dds",
       "ui_skin.json",
@@ -368,15 +368,15 @@ describe("readLiveryPack and the archiver's own files", () => {
 
   it("accepts a pack whose outer zip was made on a Mac too", () => {
     const p = pack({
-      [`${CAR}/Misha.zip`]: skin(),
-      [`__MACOSX/${CAR}/._Misha.zip`]: bytes("resource fork"),
+      [`${CAR}/Avery.zip`]: skin(),
+      [`__MACOSX/${CAR}/._Avery.zip`]: bytes("resource fork"),
       ".DS_Store": bytes("Finder window position"),
     })
-    expect(readLiveryPack(p).liveries.map((l) => l.driverName)).toEqual(["Misha"])
+    expect(readLiveryPack(p).liveries.map((l) => l.driverName)).toEqual(["Avery"])
   })
 
   it("ignores Thumbs.db, which is the same thing on Windows", () => {
-    const p = pack({ [`${CAR}/Misha.zip`]: skin({ "Thumbs.db": bytes("thumbnails") }) })
+    const p = pack({ [`${CAR}/Avery.zip`]: skin({ "Thumbs.db": bytes("thumbnails") }) })
     expect(
       readLiveryPack(p)
         .liveries[0]?.files.map((f) => f.name)
@@ -388,7 +388,7 @@ describe("readLiveryPack and the archiver's own files", () => {
     // The narrowness is the point: dropping three known names is not the same
     // as ignoring anything unrecognised.
     const p = pack({
-      [`${CAR}/Misha.zip`]: zipSync({
+      [`${CAR}/Avery.zip`]: zipSync({
         "livery.dds": dds(),
         "extra/other.dds": dds(),
       }),
@@ -429,13 +429,13 @@ describe("readLiveryPack and a zip that lies about its size", () => {
   const FOUR_GB = 0xfffffff0
 
   it("refuses a file claiming four gigabytes without unpacking it", () => {
-    const p = pack({ [`${CAR}/Misha.zip`]: claimSize(skin(), FOUR_GB) })
+    const p = pack({ [`${CAR}/Avery.zip`]: claimSize(skin(), FOUR_GB) })
     expect(() => readLiveryPack(p)).toThrowError(LiveryPackError)
     expect(() => readLiveryPack(p)).toThrowError(/over the 90.0 MB limit for one file/)
   })
 
   it("refuses a driver's zip claiming four gigabytes", () => {
-    const p = claimSize(pack({ [`${CAR}/Misha.zip`]: skin() }), FOUR_GB)
+    const p = claimSize(pack({ [`${CAR}/Avery.zip`]: skin() }), FOUR_GB)
     expect(() => readLiveryPack(p)).toThrowError(
       /which is more than a zip of a 256.0 MB skin folder can be/,
     )
@@ -469,7 +469,7 @@ describe("readLiveryPack and a zip that lies about its size", () => {
     // agree. What catches it is that deflate does not expand: those compressed
     // bytes could not have come from two.
     const p = pack({
-      [`${CAR}/Misha.zip`]: claimSize(zipSync({ "livery.dds": realDds() }), 2),
+      [`${CAR}/Avery.zip`]: claimSize(zipSync({ "livery.dds": realDds() }), 2),
     })
     expect(() => readLiveryPack(p)).toThrowError(LiveryPackError)
     expect(() => readLiveryPack(p)).toThrowError(/is 2 bytes, but it holds \d+ compressed bytes/)
@@ -480,7 +480,7 @@ describe("readLiveryPack and a zip that lies about its size", () => {
     // zip, which fflate would hand back as a couple of bytes that are then not
     // a zip at all — and, at a friendlier number, as a zip missing its tail.
     const p = claimSize(
-      pack({ [`${CAR}/Misha.zip`]: zipSync({ "livery.dds": noise(256 * 1024) }) }),
+      pack({ [`${CAR}/Avery.zip`]: zipSync({ "livery.dds": noise(256 * 1024) }) }),
       40,
     )
     expect(() => readLiveryPack(p)).toThrowError(/is 40 bytes, but it holds \d+ compressed bytes/)
@@ -490,7 +490,7 @@ describe("readLiveryPack and a zip that lies about its size", () => {
     // The guard rail on the guard: a 1 MB livery of zeros compresses to about a
     // kilobyte, and a ratio check written carelessly would refuse it.
     const p = pack({
-      [`${CAR}/Misha.zip`]: zipSync({ "livery.dds": realDds(), "ui_skin.json": bytes("{}") }),
+      [`${CAR}/Avery.zip`]: zipSync({ "livery.dds": realDds(), "ui_skin.json": bytes("{}") }),
     })
     expect(readLiveryPack(p).liveries[0]?.files.map((f) => f.name)).toContain("livery.dds")
   })
@@ -508,20 +508,20 @@ describe("readLiveryPack limits", () => {
   const big = (n: number) => new Uint8Array(n)
 
   it("refuses an oversized file", () => {
-    const p = pack({ [`${CAR}/Misha.zip`]: zipSync({ "livery.dds": big(200) }) })
+    const p = pack({ [`${CAR}/Avery.zip`]: zipSync({ "livery.dds": big(200) }) })
     expect(() => readLiveryPack(p, small)).toThrowError(/over the .* limit for one file/)
   })
 
   it("refuses a skin folder that is too big in total", () => {
     const p = pack({
-      [`${CAR}/Misha.zip`]: zipSync({ "a.dds": big(90), "b.dds": big(90) }),
+      [`${CAR}/Avery.zip`]: zipSync({ "a.dds": big(90), "b.dds": big(90) }),
     })
     expect(() => readLiveryPack(p, small)).toThrowError(/unpacks to more than/)
   })
 
   it("refuses too many files in one skin", () => {
     const p = pack({
-      [`${CAR}/Misha.zip`]: zipSync({
+      [`${CAR}/Avery.zip`]: zipSync({
         "a.dds": bytes("x"),
         "b.dds": bytes("x"),
         "c.dds": bytes("x"),
@@ -573,7 +573,7 @@ describe("readLiveryPack limits", () => {
     // The size at which the difference stops being academic is one no test can
     // allocate on the way to finding out.
     const limits: PackLimits = { ...DEFAULT_LIMITS, maxFileBytes: 1024 * 1024 }
-    const p = pack({ [`${CAR}/Misha.zip`]: zipSync({ "livery.dds": big(64 * 1024 * 1024) }) })
+    const p = pack({ [`${CAR}/Avery.zip`]: zipSync({ "livery.dds": big(64 * 1024 * 1024) }) })
     expect(p.length).toBeLessThan(limits.maxFileBytes)
     expect(() => readLiveryPack(p, limits)).toThrowError(/over the 1.0 MB limit for one file/)
   })
@@ -585,7 +585,7 @@ describe("readLiveryPack limits", () => {
     // would make the refusal name a different file than the one refused.
     const limits: PackLimits = { ...DEFAULT_LIMITS, maxFileBytes: 1024 }
     const p = pack({
-      [`${CAR}/Misha.zip`]: zipSync({ "liv\u202Eery.dds": big(4096), "livery.dds": bytes("x") }),
+      [`${CAR}/Avery.zip`]: zipSync({ "liv\u202Eery.dds": big(4096), "livery.dds": bytes("x") }),
     })
     let message = ""
     try {
@@ -602,11 +602,11 @@ describe("readLiveryPack limits", () => {
     // A guard on the guards: limits tuned until the tests pass are limits that
     // reject a real 4K livery on race night.
     const p = pack({
-      [`${CAR}/Misha.zip`]: zipSync({
+      [`${CAR}/Avery.zip`]: zipSync({
         "livery.dds": ddsOfSize(16 * 1024 * 1024, 2048),
         "livery_map.dds": ddsOfSize(4 * 1024 * 1024, 1024),
         "preview.jpg": big(200 * 1024),
-        "ui_skin.json": bytes('{"skinname":"Misha"}'),
+        "ui_skin.json": bytes('{"skinname":"Avery"}'),
       }),
     })
     expect(readLiveryPack(p).liveries[0]?.files).toHaveLength(4)
@@ -636,7 +636,7 @@ describe("readLiveryPack limits", () => {
     // Doubling is not removing. The cap still has a job: stopping one
     // submission filling the game server's disk.
     const p = pack({
-      [`${CAR}/Misha.zip`]: zipSync({ "livery.dds": big(91 * 1024 * 1024) }),
+      [`${CAR}/Avery.zip`]: zipSync({ "livery.dds": big(91 * 1024 * 1024) }),
     })
     expect(() => readLiveryPack(p)).toThrowError(/over the 90.0 MB limit for one file/)
   })
@@ -645,7 +645,7 @@ describe("readLiveryPack limits", () => {
   // runner, which timed out at vitest's default of five.
   it("still refuses a skin past the doubled folder limit", { timeout: 30_000 }, () => {
     const p = pack({
-      [`${CAR}/Misha.zip`]: zipSync({
+      [`${CAR}/Avery.zip`]: zipSync({
         "a.dds": big(90 * 1024 * 1024),
         "b.dds": big(90 * 1024 * 1024),
         "c.dds": big(90 * 1024 * 1024),
@@ -665,11 +665,11 @@ describe("readLiveryPack limits", () => {
  * operator who looked at them.
  */
 describe("readSingleLivery", () => {
-  const identity = { carModel: CAR, driverName: "Misha" }
+  const identity = { carModel: CAR, driverName: "Avery" }
 
   it("takes the car and driver from the caller, not from the zip", () => {
     const livery = readSingleLivery(skin(), identity)
-    expect(livery).toMatchObject({ carModel: CAR, driverName: "Misha", skinFolder: "Misha" })
+    expect(livery).toMatchObject({ carModel: CAR, driverName: "Avery", skinFolder: "Avery" })
     expect(livery.files.map((f) => f.name).sort()).toEqual(["livery.dds", "ui_skin.json"])
   })
 
@@ -688,8 +688,8 @@ describe("readSingleLivery", () => {
   })
 
   it.each([
-    ["the game's own path", `content/cars/${CAR}/skins/misha/`],
-    ["the path from the game folder down", `assettocorsa/content/cars/${CAR}/skins/misha/`],
+    ["the game's own path", `content/cars/${CAR}/skins/avery/`],
+    ["the path from the game folder down", `assettocorsa/content/cars/${CAR}/skins/avery/`],
   ])("unwraps a skin zipped with %s", (_, folder) => {
     const deep = zipSync({ [`${folder}livery.dds`]: dds(), [`${folder}ui_skin.json`]: bytes("{}") })
     expect(
@@ -700,7 +700,7 @@ describe("readSingleLivery", () => {
   })
 
   it("refuses a skin whose path names another car, and names both", () => {
-    const other = zipSync({ "content/cars/jtc_honda_civic_eg_gra/skins/misha/livery.dds": dds() })
+    const other = zipSync({ "content/cars/jtc_honda_civic_eg_gra/skins/avery/livery.dds": dds() })
     expect(() => readSingleLivery(other, identity)).toThrowError(
       `this zip is a skin for jtc_honda_civic_eg_gra, but your car is ${CAR}`,
     )
@@ -718,7 +718,7 @@ describe("readSingleLivery", () => {
   })
 
   it("takes an 85 MB texture, which is what an 8K skin with mipmaps weighs", () => {
-    // A real submission: Buckmark's skinbase.dds, refused at the old 48 MB.
+    // A real submission: Parker's skinbase.dds, refused at the old 48 MB.
     const eightK = zipSync({
       "skinbase.dds": ddsOfSize(85 * 1024 * 1024, 8192),
       "preview.jpg": bytes("jpg"),
@@ -783,7 +783,7 @@ describe("readSingleLivery", () => {
 
   it("refuses a car model that could be read as a path", () => {
     expect(() =>
-      readSingleLivery(skin(), { carModel: "../etc", driverName: "Misha" }),
+      readSingleLivery(skin(), { carModel: "../etc", driverName: "Avery" }),
     ).toThrowError(/Can't upload for car model/)
   })
 })
@@ -793,7 +793,7 @@ describe("readSingleLivery", () => {
  * anywhere to say why.
  */
 describe("readSingleLivery and textures Assetto Corsa would mishandle", () => {
-  const identity = { carModel: CAR, driverName: "Misha" }
+  const identity = { carModel: CAR, driverName: "Avery" }
   const read = (files: Record<string, Uint8Array>) =>
     readSingleLivery(zipSync({ "ui_skin.json": bytes("{}"), ...files }), identity)
 

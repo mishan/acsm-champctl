@@ -3,8 +3,8 @@
  *
  * A pack is a zip of zips:
  *
- *     rss_formula_hybrid_2021/Misha.zip
- *     rss_formula_hybrid_2021/postaL.zip
+ *     rss_formula_hybrid_2021/Avery.zip
+ *     rss_formula_hybrid_2021/jordaN.zip
  *     ford_transit/someone.zip
  *
  * The outer directory is the **car model**, which is what
@@ -12,7 +12,7 @@
  * folder. The inner zip's filename minus `.zip` is both the driver name to
  * match against the entry list and the skin folder to create.
  *
- * **Everything in here is untrusted.** Today a person hands Misha a zip; the
+ * **Everything in here is untrusted.** Today a person hands Avery a zip; the
  * plan is for a Discord bot to take them straight from drivers, at which point
  * whatever arrives goes to the server with no human between. So this module's
  * job is not "unpack a zip", it is "decide whether this is a livery" — and it
@@ -627,7 +627,7 @@ export function readLiveryPack(
   if (liveries.length === 0) {
     throw new LiveryPackError(
       `No liveries in the pack. It should hold car_model/driverName.zip entries, for example ` +
-        `rss_formula_hybrid_2021/Misha.zip.`,
+        `rss_formula_hybrid_2021/Avery.zip.`,
     )
   }
 
@@ -698,7 +698,7 @@ export function liveryPack(
   if (liveries.length === 0) {
     throw new LiveryPackError(
       `No liveries in the pack. It should hold car_model/driverName.zip entries, for example ` +
-        `rss_formula_hybrid_2021/Misha.zip.`,
+        `rss_formula_hybrid_2021/Avery.zip.`,
     )
   }
   if (liveries.length > limits.maxSkins) {

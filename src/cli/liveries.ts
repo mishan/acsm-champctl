@@ -87,8 +87,8 @@ Usage:
 
 The pack is a zip of zips, one folder per car model:
 
-  rss_formula_hybrid_2021/Misha.zip
-  rss_formula_hybrid_2021/postaL.zip
+  rss_formula_hybrid_2021/Avery.zip
+  rss_formula_hybrid_2021/jordaN.zip
   ford_transit/Stream.zip
 
 Each inner zip is one driver's skin folder — a .dds livery and its preview and

@@ -28,17 +28,17 @@ import { importsOf, reachesAny, resolveSpecifier } from "./support/imports.js"
 
 const CAR = "rss_formula_hybrid_2021"
 const CHAMP = "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee"
-const MISHA = "111111111111111111"
+const AVERY = "111111111111111111"
 
 const bytes = (s: string) => new TextEncoder().encode(s)
 const skin = (extra: Record<string, Uint8Array> = {}) =>
   zipSync({ "livery.dds": dds(), "preview.jpg": bytes("jpg"), ...extra })
 
 const grant = () => ({
-  discordUserId: MISHA,
-  discordHandle: "misha",
+  discordUserId: AVERY,
+  discordHandle: "avery",
   championshipId: CHAMP,
-  driverName: "Misha",
+  driverName: "Avery",
   carModel: CAR,
 })
 
@@ -77,7 +77,7 @@ describe("upload tokens", () => {
     const store = await SqliteTokenStore.open(":memory:")
     const minted = await store.mint(grant(), NOW)
     const looked = await store.peek(minted.token, NOW)
-    expect(looked).toMatchObject({ ok: true, grant: { driverName: "Misha", carModel: CAR } })
+    expect(looked).toMatchObject({ ok: true, grant: { driverName: "Avery", carModel: CAR } })
     store.close()
   })
 
@@ -279,7 +279,7 @@ describe("the upload endpoint", () => {
     const body = await res.text()
 
     expect(res.status).toBe(200)
-    expect(body).toContain("Misha")
+    expect(body).toContain("Avery")
     expect(body).toContain(CAR)
     // The URL is a credential; nothing here should be cached or indexed.
     expect(res.headers.get("cache-control")).toBe("no-store")
@@ -580,9 +580,9 @@ describe("downloading the carset", () => {
       [
         {
           carModel: CAR,
-          driverName: "Misha",
-          skinFolder: "Misha",
-          files: skinFiles("misha-pixels"),
+          driverName: "Avery",
+          skinFolder: "Avery",
+          files: skinFiles("avery-pixels"),
           totalBytes: 15,
         },
       ],
@@ -615,7 +615,7 @@ describe("downloading the carset", () => {
     expect(res.headers.get("content-type")).toBe("application/zip")
 
     const entries = unzipSync(new Uint8Array(await res.arrayBuffer()))
-    expect(Object.keys(entries)).toContain(`content/cars/${CAR}/skins/Misha/livery.dds`)
+    expect(Object.keys(entries)).toContain(`content/cars/${CAR}/skins/Avery/livery.dds`)
   })
 
   it("includes a skin kept under another championship, files and all", async () => {
@@ -667,9 +667,9 @@ describe("downloading the carset", () => {
       [
         {
           carModel: CAR,
-          driverName: "postaL",
-          skinFolder: "postaL",
-          files: skinFiles("postal-pixels"),
+          driverName: "jordaN",
+          skinFolder: "jordaN",
+          files: skinFiles("jordan-pixels"),
           totalBytes: 16,
         },
       ],
@@ -728,8 +728,8 @@ describe("downloading the carset", () => {
       [
         {
           carModel: CAR,
-          driverName: "Shoebacca",
-          skinFolder: "Shoebacca",
+          driverName: "Morgan",
+          skinFolder: "Morgan",
           files: skinFiles("shoe-pixels"),
           totalBytes: 14,
         },
@@ -777,7 +777,7 @@ describe("downloading the carset", () => {
       /filename="carset-season-[0-9a-f]{8}\.zip"/,
     )
     const skins = Object.keys(unzipSync(new Uint8Array(await res.arrayBuffer())))
-    expect(skins).toContain(`content/cars/${CAR}/skins/Misha/livery.dds`)
+    expect(skins).toContain(`content/cars/${CAR}/skins/Avery/livery.dds`)
     expect(skins).not.toContain(`content/cars/${CAR}/skins/Collected/livery.dds`)
 
     const all = Object.keys(
@@ -817,8 +817,8 @@ describe("the carset cache under load", () => {
         [
           {
             carModel: CAR,
-            driverName: "Misha",
-            skinFolder: "Misha",
+            driverName: "Avery",
+            skinFolder: "Avery",
             files: fatSkin(seed),
             totalBytes: 200_003,
           },

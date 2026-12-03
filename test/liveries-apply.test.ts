@@ -48,7 +48,7 @@ const packOf = (...l: Livery[]): LiveryPack => ({ liveries: l, totalBytes: 0 })
 
 const person = (over: Partial<Entrant>): Partial<Entrant> => ({ Model: CAR, Skin: "", ...over })
 
-const champ = (names: string[] = ["Misha", "postaL"]) =>
+const champ = (names: string[] = ["Avery", "jordaN"]) =>
   championship({
     ID: CHAMP_ID,
     Classes: [championshipClass({ Entrants: entryList(names.map((Name) => person({ Name }))) })],
@@ -216,7 +216,7 @@ async function fakeSession(
   } = {},
 ) {
   const requests: Recorded[] = []
-  const names = options.formNames ?? ["Misha", "postaL"]
+  const names = options.formNames ?? ["Avery", "jordaN"]
 
   // What ACSM holds, served as a logged-in export and replaced by a save the
   // way the updated build read the payload: one leading spectator car per
@@ -412,7 +412,7 @@ const TWO_SPECTATORS: Partial<Entrant>[] = [
 ]
 
 const plan = (names?: string[], ...l: Livery[]) =>
-  planLiveries(champ(names), CHAMP_ID, packOf(...(l.length ? l : [livery("Misha")])))
+  planLiveries(champ(names), CHAMP_ID, packOf(...(l.length ? l : [livery("Avery")])))
 
 describe("applyLiveries", () => {
   it("uploads each skin, then saves the championship, then restarts practice", async () => {
@@ -443,7 +443,7 @@ describe("applyLiveries", () => {
     ])
     expect(result).toMatchObject({ championshipSaved: true, practiceRestarted: true })
     expect(result.uploaded).toEqual([
-      { driverName: "Misha", carModel: CAR, skinFolder: "Misha", files: 2 },
+      { driverName: "Avery", carModel: CAR, skinFolder: "Avery", files: 2 },
     ])
   })
 
@@ -453,13 +453,13 @@ describe("applyLiveries", () => {
     const { session, requests } = await fakeSession()
     await applyLiveries(session, plan())
     const upload = requests.find((r) => r.url.includes("/skin"))
-    expect(upload?.parts?.map((p) => p.name)).toEqual(["Misha/ui_skin.json"])
+    expect(upload?.parts?.map((p) => p.name)).toEqual(["Avery/ui_skin.json"])
   })
 
   it("sends the server only the files ACSM shows, and records the whole livery", async () => {
     const file = (name: string) => ({ name, bytes: new Uint8Array(1) })
     const skin = {
-      ...livery("Misha"),
+      ...livery("Avery"),
       files: ["livery.dds", "preview.jpg", "mrbean.kn5", "livery.png", "ui_skin.json"].map(file),
     }
     const recorded: string[][] = []
@@ -474,9 +474,9 @@ describe("applyLiveries", () => {
 
     const uploads = requests.filter((r) => r.url.includes("/skin"))
     expect(uploads.flatMap((r) => r.parts?.map((p) => p.name))).toEqual([
-      "Misha/preview.jpg",
-      "Misha/livery.png",
-      "Misha/ui_skin.json",
+      "Avery/preview.jpg",
+      "Avery/livery.png",
+      "Avery/ui_skin.json",
     ])
     expect(recorded).toEqual([skin.files.map((f) => f.name)])
   })
@@ -485,7 +485,7 @@ describe("applyLiveries", () => {
     // BATL's manager is behind Cloudflare, which refused a 128 MB skin with 413.
     const big = (name: string, size: number) => ({ name, bytes: new Uint8Array(size) })
     const skin = {
-      ...livery("Misha"),
+      ...livery("Avery"),
       files: [big("preview.jpg", 9), big("livery.png", 4), big("ui_skin.json", 4)],
     }
     const { session, requests } = await fakeSession()
@@ -493,8 +493,8 @@ describe("applyLiveries", () => {
 
     const uploads = requests.filter((r) => r.url.includes("/skin"))
     expect(uploads.map((r) => r.parts?.map((p) => p.name))).toEqual([
-      ["Misha/preview.jpg"],
-      ["Misha/livery.png", "Misha/ui_skin.json"],
+      ["Avery/preview.jpg"],
+      ["Avery/livery.png", "Avery/ui_skin.json"],
     ])
   })
 
@@ -510,7 +510,7 @@ describe("applyLiveries", () => {
     // Not one save per driver: that POST replaces the whole championship, so
     // each extra one is another chance to lose a sign-up.
     const { session, requests } = await fakeSession()
-    await applyLiveries(session, plan(undefined, livery("Misha"), livery("postaL")))
+    await applyLiveries(session, plan(undefined, livery("Avery"), livery("jordaN")))
     expect(requests.filter((r) => r.url.includes(CHAMPIONSHIP_SUBMIT_PATH))).toHaveLength(1)
     expect(requests.filter((r) => r.url.includes("/skin"))).toHaveLength(2)
   })
@@ -519,12 +519,12 @@ describe("applyLiveries", () => {
     // Row 0 is the spectator car on premium. Off by one and the stream van gets
     // the livery.
     const { session, requests } = await fakeSession()
-    await applyLiveries(session, plan(undefined, livery("postaL")))
+    await applyLiveries(session, plan(undefined, livery("jordaN")))
     const body = new URLSearchParams(
       requests.find((r) => r.url.includes(CHAMPIONSHIP_SUBMIT_PATH))?.body ?? "",
     )
-    expect(body.getAll("EntryList.Name")).toEqual(["Stream Van", "Misha", "postaL"])
-    expect(body.getAll("EntryList.Skin")).toEqual(["van", "", "postaL"])
+    expect(body.getAll("EntryList.Name")).toEqual(["Stream Van", "Avery", "jordaN"])
+    expect(body.getAll("EntryList.Skin")).toEqual(["van", "", "jordaN"])
   })
 
   it("drops the template rows from what it posts", async () => {
@@ -548,7 +548,7 @@ describe("applyLiveries", () => {
   })
 
   it("uploads but does not write the championship when the skin is already assigned", async () => {
-    // The re-submission: Misha's entrant already says Skin = "Misha", and he
+    // The re-submission: Avery's entrant already says Skin = "Avery", and he
     // has sent a corrected livery. The files have to go up — nothing here can
     // ask ACSM what is in that folder — and the championship does not, because
     // no field on the form would change.
@@ -557,15 +557,15 @@ describe("applyLiveries", () => {
     const c = championship({
       ID: CHAMP_ID,
       Classes: [
-        championshipClass({ Entrants: entryList([person({ Name: "Misha", Skin: "Misha" })]) }),
+        championshipClass({ Entrants: entryList([person({ Name: "Avery", Skin: "Avery" })]) }),
       ],
       Events: [raceEvent({ ID: EVENT_ID, EntryList: {} })],
     })
     const { session, requests } = await fakeSession()
-    const result = await applyLiveries(session, planLiveries(c, CHAMP_ID, packOf(livery("Misha"))))
+    const result = await applyLiveries(session, planLiveries(c, CHAMP_ID, packOf(livery("Avery"))))
 
     expect(result).toMatchObject({ championshipSaved: false, practiceRestarted: false })
-    expect(result.uploaded).toMatchObject([{ driverName: "Misha", skinFolder: "Misha" }])
+    expect(result.uploaded).toMatchObject([{ driverName: "Avery", skinFolder: "Avery" }])
     expect(requests.filter((r) => r.url.includes("/skin"))).toHaveLength(1)
     expect(requests.filter((r) => r.url.includes("/championships/new/submit"))).toEqual([])
   })
@@ -585,10 +585,10 @@ describe("applyLiveries", () => {
     const body = new URLSearchParams(submit?.body ?? "")
     // Three rows: the spectator van and the two drivers. Not five, and not one
     // NumEntrants of 0 followed by one of 2.
-    expect(body.getAll("EntryList.Name")).toEqual(["Stream Van", "Misha", "postaL"])
+    expect(body.getAll("EntryList.Name")).toEqual(["Stream Van", "Avery", "jordaN"])
     expect(body.getAll("EntryList.NumEntrants")).toEqual(["2"])
     expect(body.getAll("ClassName")).toEqual(["RSS"])
-    expect(body.getAll("EntryList.Skin")).toEqual(["van", "Misha", ""])
+    expect(body.getAll("EntryList.Skin")).toEqual(["van", "Avery", ""])
   })
 
   it("refuses to write a championship whose form renders two classes", async () => {
@@ -643,7 +643,7 @@ describe("applyLiveries", () => {
     // successful save a duplicate-creating failure, which is a worse answer
     // than the one the check replaced.
     const shouted = CHAMP_ID.toUpperCase()
-    const upper = () => planLiveries(champ(), shouted, packOf(livery("Misha")))
+    const upper = () => planLiveries(champ(), shouted, packOf(livery("Avery")))
 
     return fakeSession().then(async ({ session }) => {
       const result = await applyLiveries(session, upper())
@@ -683,8 +683,8 @@ describe("what a championship save leaves behind", () => {
       (state as { SpectatorCars?: { Name: string }[] }).SpectatorCars?.map((c) => c.Name),
     ).toEqual(["Stream Van"])
     const entrants = state.Classes![0]!.Entrants!
-    expect([entrants["CAR_0"]?.Name, entrants["CAR_1"]?.Name]).toEqual(["Misha", "postaL"])
-    expect(entrants["CAR_0"]?.Skin).toBe("Misha")
+    expect([entrants["CAR_0"]?.Name, entrants["CAR_1"]?.Name]).toEqual(["Avery", "jordaN"])
+    expect(entrants["CAR_0"]?.Skin).toBe("Avery")
   })
 
   it("saves a championship with two spectator cars, keeping both", async () => {
@@ -701,7 +701,7 @@ describe("what a championship save leaves behind", () => {
       ["BATL TV", "76561190000000001", 0],
       ["GridMom", "90000000000000001", 1],
     ])
-    expect(state.Classes![0]!.Entrants!["CAR_0"]?.Skin).toBe("Misha")
+    expect(state.Classes![0]!.Entrants!["CAR_0"]?.Skin).toBe("Avery")
   })
 
   it("accepts ACSM keying entrants by pit box when the export had them out of order", async () => {
@@ -727,7 +727,7 @@ describe("what a championship save leaves behind", () => {
     // would move drivers. Measured to be pit-box order; checked, not assumed.
     const { session, requests } = await fakeSession({
       pitBoxes: [1, 0],
-      pageNames: ["postaL", "Misha"],
+      pageNames: ["jordaN", "Avery"],
     })
     await expect(applyLiveries(session, plan())).rejects.toThrow(/pit-box order/)
     expect(requests.filter((r) => r.url.includes("/skin"))).toEqual([])
@@ -1134,7 +1134,7 @@ describe("recording what was applied", () => {
     const record = recorder()
     const result = await applyLiveries(
       session,
-      plan(undefined, livery("Misha"), livery("postaL")),
+      plan(undefined, livery("Avery"), livery("jordaN")),
       {
         record,
         source: "discord",
@@ -1142,7 +1142,7 @@ describe("recording what was applied", () => {
     )
 
     expect(record.calls).toEqual([
-      { championshipId: CHAMP_ID, drivers: ["Misha", "postaL"], source: "discord" },
+      { championshipId: CHAMP_ID, drivers: ["Avery", "jordaN"], source: "discord" },
     ])
     expect(result.recorded).toEqual({ stored: 2, unchanged: 0 })
   })
@@ -1190,19 +1190,19 @@ describe("recording what was applied", () => {
     const c = championship({
       ID: CHAMP_ID,
       Classes: [
-        championshipClass({ Entrants: entryList([person({ Name: "Misha", Skin: "Misha" })]) }),
+        championshipClass({ Entrants: entryList([person({ Name: "Avery", Skin: "Avery" })]) }),
       ],
       Events: [raceEvent({ ID: EVENT_ID, EntryList: {} })],
     })
     const { session } = await fakeSession()
     const record = recorder()
-    const plan = planLiveries(c, CHAMP_ID, packOf(livery("Misha")))
+    const plan = planLiveries(c, CHAMP_ID, packOf(livery("Avery")))
     expect(plan.skinChanges).toEqual([])
 
     const result = await applyLiveries(session, plan, { record })
     expect(result.championshipSaved).toBe(false)
     expect(record.calls).toEqual([
-      { championshipId: CHAMP_ID, drivers: ["Misha"], source: "unknown" },
+      { championshipId: CHAMP_ID, drivers: ["Avery"], source: "unknown" },
     ])
     expect(result.recorded).toEqual({ stored: 1, unchanged: 0 })
   })
@@ -1264,18 +1264,18 @@ describe("applyLiveries refusals", () => {
     // there had moved. Looking the row up by name makes an approved sign-up a
     // non-event instead of a refusal — which is what the operator wants at nine
     // on a race night.
-    const { session, requests } = await fakeSession({ formNames: ["Newcomer", "Misha", "postaL"] })
+    const { session, requests } = await fakeSession({ formNames: ["Newcomer", "Avery", "jordaN"] })
     await applyLiveries(session, plan())
     const body = new URLSearchParams(
       requests.find((r) => r.url.includes(CHAMPIONSHIP_SUBMIT_PATH))?.body ?? "",
     )
-    expect(body.getAll("EntryList.Name")).toEqual(["Stream Van", "Newcomer", "Misha", "postaL"])
-    // Misha is at row 2 now, not row 1. Newcomer keeps their own empty skin.
-    expect(body.getAll("EntryList.Skin")).toEqual(["van", "", "Misha", ""])
+    expect(body.getAll("EntryList.Name")).toEqual(["Stream Van", "Newcomer", "Avery", "jordaN"])
+    // Avery is at row 2 now, not row 1. Newcomer keeps their own empty skin.
+    expect(body.getAll("EntryList.Skin")).toEqual(["van", "", "Avery", ""])
   })
 
   it("refuses when the driver has left the entry list entirely", async () => {
-    const { session, requests } = await fakeSession({ formNames: ["postaL"] })
+    const { session, requests } = await fakeSession({ formNames: ["jordaN"] })
     await expect(applyLiveries(session, plan())).rejects.toThrow(RosterChangedError)
     await expect(applyLiveries(session, plan())).rejects.toThrow(
       /the entry list on the form does not have them/,
@@ -1285,7 +1285,7 @@ describe("applyLiveries refusals", () => {
 
   it("stops before the championship save when an upload fails", async () => {
     const { session, requests } = await fakeSession({ uploadStatus: 200 })
-    await expect(applyLiveries(session, plan())).rejects.toThrow(/didn't accept Misha's livery/)
+    await expect(applyLiveries(session, plan())).rejects.toThrow(/didn't accept Avery's livery/)
     expect(requests.filter((r) => r.url.includes(CHAMPIONSHIP_SUBMIT_PATH))).toEqual([])
   })
 
@@ -1306,7 +1306,7 @@ describe("applyLiveries refusals", () => {
         }
         // The championship and its form are read before the upload now.
         if (String(input).includes("/edit")) {
-          return new Response(editPage(["Misha", "postaL"]), { status: 200 })
+          return new Response(editPage(["Avery", "jordaN"]), { status: 200 })
         }
         if (String(input).endsWith("/export")) {
           const exported = { ...champ(), SpectatorCars: [{ Name: "Stream Van", GUID: "" }] }
@@ -1316,7 +1316,7 @@ describe("applyLiveries refusals", () => {
       },
     })
     await expect(applyLiveries(slow, plan())).rejects.toThrow(
-      /Uploading Misha's livery for .* timed out/,
+      /Uploading Avery's livery for .* timed out/,
     )
   })
 

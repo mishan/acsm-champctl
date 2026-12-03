@@ -23,7 +23,7 @@ import { dds } from "./support/dds.js"
 
 const CAR = "rss_formula_hybrid_2021"
 const CHAMP = "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee"
-const MISHA = "111111111111111111"
+const AVERY = "111111111111111111"
 const GUILD = "999999999999999999"
 const LIVERY_CHANNEL = "888888888888888888"
 const OTHER_CHANNEL = "777777777777777777"
@@ -35,7 +35,7 @@ const skin = (extra: Record<string, Uint8Array> = {}) =>
 
 const person = (over: Partial<Entrant>): Partial<Entrant> => ({ Model: CAR, Skin: "", ...over })
 
-const champ = (names: string[] = ["Misha", "postaL"]) =>
+const champ = (names: string[] = ["Avery", "jordaN"]) =>
   championship({
     Name: "September 2026",
     Classes: [championshipClass({ Entrants: entryList(names.map((Name) => person({ Name }))) })],
@@ -46,8 +46,8 @@ type ContextOverride = { [K in keyof UploadContext]?: UploadContext[K] | undefin
 
 const context = (over: ContextOverride = {}): UploadContext => {
   const merged: ContextOverride = {
-    discordUserId: MISHA,
-    discordHandle: "misha",
+    discordUserId: AVERY,
+    discordHandle: "avery",
     guildId: GUILD,
     channelId: LIVERY_CHANNEL,
     roleIds: [RACER_ROLE],
@@ -64,9 +64,9 @@ const context = (over: ContextOverride = {}): UploadContext => {
 
 const claim = (over: Partial<DriverClaim> = {}): DriverClaim => ({
   championshipId: CHAMP,
-  discordUserId: MISHA,
-  entrantName: "Misha",
-  discordHandle: "misha",
+  discordUserId: AVERY,
+  entrantName: "Avery",
+  discordHandle: "avery",
   claimedAt: "2026-09-01T20:00:00.000Z",
   ...over,
 })
@@ -173,9 +173,9 @@ describe("handleUpload", () => {
     expect(result.ok).toBe(true)
     expect(queue.calls).toHaveLength(1)
     expect(queue.calls[0]).toMatchObject({
-      driverName: "Misha",
+      driverName: "Avery",
       carModel: CAR,
-      skinFolder: "Misha",
+      skinFolder: "Avery",
     })
   })
 
@@ -190,7 +190,7 @@ describe("handleUpload", () => {
     // That upload is refused outright; the point is that a *valid* one still
     // gets its names from the entry list.
     await upload({ queue })
-    expect(queue.calls.at(-1)).toMatchObject({ carModel: CAR, driverName: "Misha" })
+    expect(queue.calls.at(-1)).toMatchObject({ carModel: CAR, driverName: "Avery" })
   })
 
   it("checks the clamp before fetching anything", async () => {
@@ -238,8 +238,8 @@ describe("handleUpload", () => {
       championship: championship({
         Name: "September 2026",
         Classes: [
-          championshipClass({ ID: "c1", Entrants: entryList([person({ Name: "Misha" })]) }),
-          championshipClass({ ID: "c2", Entrants: entryList([person({ Name: "postaL" })]) }),
+          championshipClass({ ID: "c1", Entrants: entryList([person({ Name: "Avery" })]) }),
+          championshipClass({ ID: "c2", Entrants: entryList([person({ Name: "jordaN" })]) }),
         ],
       }),
       download: async () => {
@@ -256,14 +256,14 @@ describe("handleUpload", () => {
     // resolveUploader takes the first match and says nothing. planLiveries
     // refuses the whole pack, so one doubled name in ACSM used to block every
     // other driver's queued livery at the next drain.
-    const result = await upload({ championship: champ(["Misha", "Misha"]) })
+    const result = await upload({ championship: champ(["Avery", "Avery"]) })
     expect(result).toMatchObject({ ok: false, reason: "plan" })
     expect(result.reply).toMatch(/appears 2 times/)
   })
 
   it("queues nothing when the plan refuses", async () => {
     const queue = fakeQueue()
-    await upload({ queue, championship: champ(["Misha", "Misha"]) })
+    await upload({ queue, championship: champ(["Avery", "Avery"]) })
     expect(queue.calls).toHaveLength(0)
   })
 
@@ -305,13 +305,13 @@ describe("handleUpload", () => {
       files[`${"t".repeat(58)}${i}.dds`] = noMips
       files[`${"w".repeat(200)}${i}.psd`] = bytes("x")
     }
-    const entrants = entryList([person({ Name: "Misha", InternalUUID: "entrant-misha" })])
+    const entrants = entryList([person({ Name: "Avery", InternalUUID: "entrant-avery" })])
     const championship_ = championship({
       Classes: [championshipClass({ Entrants: entrants })],
       Events: Array.from({ length: 30 }, () => raceEvent({ EntryList: entrants })),
     })
     const result = await upload({ body: zipSync(files), championship: championship_ })
-    expect(result.reply).toMatch(/^Got it — 6 files for Misha's /)
+    expect(result.reply).toMatch(/^Got it — 6 files for Avery's /)
     expect(result.reply).toMatch(/rounds 1, 2, .*, 30 have/)
     expect(result.reply.length).toBeLessThanOrEqual(MESSAGE_LIMIT)
   })
@@ -354,7 +354,7 @@ describe("handleUpload", () => {
     const c = championship({
       Name: "September 2026",
       Classes: [
-        championshipClass({ Entrants: entryList([{ Name: "Misha", Model: "", Skin: "" }]) }),
+        championshipClass({ Entrants: entryList([{ Name: "Avery", Model: "", Skin: "" }]) }),
       ],
     })
     expect((await upload({ championship: c })).reply).toMatch(/no car assigned/)
@@ -364,7 +364,7 @@ describe("handleUpload", () => {
     const queue = await SqliteSubmissionQueue.open(":memory:")
     const result = await upload({ queue })
     expect(result.ok).toBe(true)
-    expect((await queue.queued(CHAMP)).map((s) => s.driverName)).toEqual(["Misha"])
+    expect((await queue.queued(CHAMP)).map((s) => s.driverName)).toEqual(["Avery"])
     queue.close()
   })
 
@@ -390,7 +390,7 @@ describe("handleUpload", () => {
 
 describe("what the driver is told", () => {
   const facts = {
-    driverName: "Misha",
+    driverName: "Avery",
     carModel: CAR,
     fileCount: 2,
     hasPreview: true,
@@ -491,7 +491,7 @@ describe("handleClaim", () => {
     clamp: {},
     championship: champ(),
     championshipId: CHAMP,
-    entrantName: "Misha",
+    entrantName: "Avery",
     ...over,
   })
 
@@ -502,14 +502,14 @@ describe("handleClaim", () => {
     const result = await handleClaim(request(), store, NOW)
 
     expect(result.ok).toBe(true)
-    expect(result.reply).toMatch(/You're claimed as "Misha"/)
+    expect(result.reply).toMatch(/You're claimed as "Avery"/)
     expect((result as { announcement: string }).announcement).toMatch(/claimed the entry list name/)
     store.close()
   })
 
   it("announces even a claim that looks fine", async () => {
     const store = await SqliteClaimStore.open(":memory:")
-    await store.rememberHandleHint("Misha", "misha", NOW)
+    await store.rememberHandleHint("Avery", "avery", NOW)
     const result = await handleClaim(request(), store, NOW)
     expect((result as { announcement: string }).announcement).toMatch(/Matches the Discord handle/)
     store.close()
@@ -544,7 +544,7 @@ describe("handleClaim", () => {
 
     expect((await upload({ claim: undefined })).reply).toMatch(/\/racer claim/)
     await handleClaim(request(), store, NOW)
-    const result = await upload({ claim: await store.forDiscordUser(CHAMP, MISHA), queue })
+    const result = await upload({ claim: await store.forDiscordUser(CHAMP, AVERY), queue })
 
     expect(result.ok).toBe(true)
     expect(await queue.queued(CHAMP)).toHaveLength(1)
@@ -576,7 +576,7 @@ describe("handleUploadUrl", () => {
 
     expect(result.ok).toBe(true)
     expect(result.reply).toMatch(/https:\/\/liveries\.example\.com\/u\/[A-Za-z0-9_-]{43}/)
-    expect(result.reply).toMatch(/Misha's rss_formula_hybrid_2021/)
+    expect(result.reply).toMatch(/Avery's rss_formula_hybrid_2021/)
     tokens.close()
   })
 

@@ -10,8 +10,8 @@ import { ANY_CHAMPIONSHIP, SqliteSubmissionQueue } from "../src/liveries/queue.j
 const CAR = "rss_formula_hybrid_2021"
 const CHAMP = "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee"
 const OTHER = "11111111-2222-3333-4444-555555555555"
-const MISHA = "111111111111111111"
-const POSTAL = "222222222222222222"
+const AVERY = "111111111111111111"
+const JORDAN = "222222222222222222"
 
 const bytes = (s: string) => new TextEncoder().encode(s)
 const text = (b: Uint8Array) => new TextDecoder().decode(b)
@@ -54,12 +54,12 @@ const onDisk = async () => {
 }
 
 const submission = (over: Partial<Parameters<SqliteSubmissionQueue["submit"]>[0]> = {}) => ({
-  discordUserId: MISHA,
-  discordHandle: "misha",
+  discordUserId: AVERY,
+  discordHandle: "avery",
   championshipId: CHAMP,
-  driverName: "Misha",
+  driverName: "Avery",
   carModel: CAR,
-  skinFolder: "Misha",
+  skinFolder: "Avery",
   body: bytes("zip bytes"),
   at: MON,
   ...over,
@@ -70,8 +70,8 @@ describe("SqliteSubmissionQueue", () => {
     const queue = await open()
     const result = await queue.submit(submission())
     expect(result.submission).toMatchObject({
-      discordUserId: MISHA,
-      driverName: "Misha",
+      discordUserId: AVERY,
+      driverName: "Avery",
       state: "queued",
       bytes: 9,
     })
@@ -118,9 +118,9 @@ describe("SqliteSubmissionQueue", () => {
     const queue = await open()
     await queue.submit(submission())
     await queue.submit(
-      submission({ discordUserId: POSTAL, driverName: "postaL", skinFolder: "postaL" }),
+      submission({ discordUserId: JORDAN, driverName: "jordaN", skinFolder: "jordaN" }),
     )
-    expect((await queue.queued(CHAMP)).map((s) => s.driverName)).toEqual(["Misha", "postaL"])
+    expect((await queue.queued(CHAMP)).map((s) => s.driverName)).toEqual(["Avery", "jordaN"])
     queue.close()
   })
 
@@ -144,7 +144,7 @@ describe("SqliteSubmissionQueue", () => {
   it("hands them back oldest first", async () => {
     const queue = await open()
     await queue.submit(submission({ driverName: "Zed", skinFolder: "Zed" }))
-    await queue.submit(submission({ driverName: "Ann", skinFolder: "Ann", discordUserId: POSTAL }))
+    await queue.submit(submission({ driverName: "Ann", skinFolder: "Ann", discordUserId: JORDAN }))
     expect((await queue.queued(CHAMP)).map((s) => s.driverName)).toEqual(["Zed", "Ann"])
     queue.close()
   })
@@ -159,7 +159,7 @@ describe("SqliteSubmissionQueue", () => {
     expect(await queue.queued(CHAMP)).toEqual([])
     expect(await queue.queuedBytes()).toBe(0)
     const [line] = await queue.history(CHAMP)
-    expect(line).toMatchObject({ state: "applied", discordUserId: MISHA, driverName: "Misha" })
+    expect(line).toMatchObject({ state: "applied", discordUserId: AVERY, driverName: "Avery" })
     queue.close()
   })
 
@@ -206,9 +206,9 @@ describe("SqliteSubmissionQueue", () => {
 
   it("reports when a driver last had one accepted", async () => {
     const queue = await open()
-    expect(await queue.lastAcceptedAt(MISHA)).toBeUndefined()
+    expect(await queue.lastAcceptedAt(AVERY)).toBeUndefined()
     await queue.submit(submission())
-    expect(await queue.lastAcceptedAt(MISHA)).toEqual(MON)
+    expect(await queue.lastAcceptedAt(AVERY)).toEqual(MON)
     queue.close()
   })
 
@@ -218,7 +218,7 @@ describe("SqliteSubmissionQueue", () => {
     const queue = await open()
     const first = await queue.submit(submission())
     await queue.markRefused(first.submission.id, "leftover .psd", MON)
-    expect(await queue.lastAcceptedAt(MISHA)).toBeUndefined()
+    expect(await queue.lastAcceptedAt(AVERY)).toBeUndefined()
     queue.close()
   })
 
@@ -226,7 +226,7 @@ describe("SqliteSubmissionQueue", () => {
     const queue = await open()
     const first = await queue.submit(submission())
     await queue.markApplied([first.submission.id], TUE)
-    expect(await queue.lastAcceptedAt(MISHA)).toEqual(MON)
+    expect(await queue.lastAcceptedAt(AVERY)).toEqual(MON)
     queue.close()
   })
 
@@ -248,7 +248,7 @@ describe("SqliteSubmissionQueue", () => {
   it("shows history newest first", async () => {
     const queue = await open()
     await queue.submit(submission({ driverName: "Ann", skinFolder: "Ann" }))
-    await queue.submit(submission({ driverName: "Bob", skinFolder: "Bob", discordUserId: POSTAL }))
+    await queue.submit(submission({ driverName: "Bob", skinFolder: "Bob", discordUserId: JORDAN }))
     expect((await queue.history(CHAMP)).map((h) => h.driverName)).toEqual(["Bob", "Ann"])
     queue.close()
   })

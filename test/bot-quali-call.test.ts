@@ -59,7 +59,7 @@ function harness(
     mover: options.mover ?? {
       move: async (from, to) => {
         moves.push([from, to])
-        return { moved: ["misha"], failed: [] }
+        return { moved: ["avery"], failed: [] }
       },
     },
     profile: testProfile(),
@@ -104,7 +104,7 @@ describe("QualiCall", () => {
     ["throws", async () => Promise.reject(new Error("Missing Permissions"))],
     [
       "leaves someone behind",
-      async () => ({ moved: [], failed: [{ who: "misha", why: "Missing Permissions" }] }),
+      async () => ({ moved: [], failed: [{ who: "avery", why: "Missing Permissions" }] }),
     ],
   ])("tells the admins when the move %s", async (_, move) => {
     const { call, notices, setSession } = harness({ mover: { move } })

@@ -91,13 +91,13 @@ async function zipOf(fixtures: Fixture[], options = {}) {
 describe("skinPath", () => {
   it("is where Assetto Corsa keeps a car skin", () => {
     // The one thing in this module a driver's install depends on.
-    expect(skinPath(CAR, "Misha")).toBe(`content/cars/${CAR}/skins/Misha`)
+    expect(skinPath(CAR, "Avery")).toBe(`content/cars/${CAR}/skins/Avery`)
   })
 })
 
 describe("carsetPlan", () => {
   it("lays every skin out under content/cars", () => {
-    expect(planOf([stored("Misha")]).skins[0]?.path).toBe(`content/cars/${CAR}/skins/Misha`)
+    expect(planOf([stored("Avery")]).skins[0]?.path).toBe(`content/cars/${CAR}/skins/Avery`)
   })
 
   /**
@@ -110,8 +110,8 @@ describe("carsetPlan", () => {
    * nothing anywhere produces an error.
    */
   it("uses the skin folder ACSM was given, not the driver name", () => {
-    const plan = planOf([stored("Misha", undefined, CAR, "Misha [BATL]")])
-    expect(plan.skins[0]?.path).toBe(`content/cars/${CAR}/skins/Misha [BATL]`)
+    const plan = planOf([stored("Avery", undefined, CAR, "Avery [BATL]")])
+    expect(plan.skins[0]?.path).toBe(`content/cars/${CAR}/skins/Avery [BATL]`)
   })
 
   it("lists the distinct cars", () => {
@@ -191,22 +191,22 @@ describe("writeCarset", () => {
     // repeated texel stands in for one here.
     const texture = new Uint8Array(1024 * 1024).fill(0x5a)
     const { archive, entries } = await zipOf([
-      stored("Misha", [file("livery.dds"), { name: "skin.dds", bytes: texture }]),
+      stored("Avery", [file("livery.dds"), { name: "skin.dds", bytes: texture }]),
     ])
     expect(archive.length).toBeLessThan(texture.length / 10)
-    expect(entries[`content/cars/${CAR}/skins/Misha/skin.dds`]).toEqual(texture)
+    expect(entries[`content/cars/${CAR}/skins/Avery/skin.dds`]).toEqual(texture)
   })
 
   it("refuses to ship a skin whose files didn't come back, rather than an empty folder", async () => {
     // What reading a library skin from the wrong championship looks like.
-    const plan = planOf([stored("Misha")])
+    const plan = planOf([stored("Avery")])
     const sink = new Writable({ write: (_c, _e, done) => done() })
     await expect(writeCarset(sink, plan, async () => [])).rejects.toThrow(/expected 2/)
   })
 
   it("writes each file where Assetto Corsa expects it", async () => {
-    const { entries } = await zipOf([stored("Misha", [file("livery.dds", "pixels")])])
-    expect(text(entries[`content/cars/${CAR}/skins/Misha/livery.dds`] ?? new Uint8Array())).toBe(
+    const { entries } = await zipOf([stored("Avery", [file("livery.dds", "pixels")])])
+    expect(text(entries[`content/cars/${CAR}/skins/Avery/livery.dds`] ?? new Uint8Array())).toBe(
       "pixels",
     )
   })
@@ -332,8 +332,8 @@ describe("the store and the carset together", () => {
       [
         {
           carModel: CAR,
-          driverName: "Misha",
-          skinFolder: "Misha",
+          driverName: "Avery",
+          skinFolder: "Avery",
           files: [file("livery.dds", "pixels"), file("preview.jpg", "jpeg")],
           totalBytes: 10,
         },
@@ -355,7 +355,7 @@ describe("the store and the carset together", () => {
     expect(result.missingPreviews).toEqual([])
 
     const entries = unzipSync(new Uint8Array(await readFile(out)))
-    expect(text(entries[`content/cars/${CAR}/skins/Misha/livery.dds`] ?? new Uint8Array())).toBe(
+    expect(text(entries[`content/cars/${CAR}/skins/Avery/livery.dds`] ?? new Uint8Array())).toBe(
       "pixels",
     )
 

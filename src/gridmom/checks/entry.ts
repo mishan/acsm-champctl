@@ -357,7 +357,7 @@ export const raceSetupCarsMismatch: Check = {
  * an event list that is all unclaimed slots while the championship has people
  * in it — is a round that has never been populated at all, which is what a
  * freshly created championship looks like before anyone has been through the
- * events. Reporting the second as "misha is in the championship but not in
+ * events. Reporting the second as "avery is in the championship but not in
  * this event" is true, technically, and reads like one person's problem.
  *
  * The message says what to do, because the answer is not obvious and is not

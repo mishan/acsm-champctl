@@ -460,13 +460,13 @@ describe("parsing gridmom serve's arguments", () => {
       "--host",
       "0.0.0.0",
       "--profile",
-      "batl",
+      "my-league",
       "--no-cache",
       "--trust-proxy",
     ])
     expect(args.port).toBe(8080)
     expect(args.host).toBe("0.0.0.0")
-    expect(args.profile).toBe("batl")
+    expect(args.profile).toBe("my-league")
     expect(args.cache).toBe(false)
     expect(args.trustProxy).toBe(true)
   })
@@ -561,7 +561,7 @@ describe("defaults from the environment", () => {
     // than repeating --profile on each command line it runs.
     vi.stubEnv("GRIDMOM_PROFILE", "/etc/gridmom/profile.json")
     expect(parseServeArgs([]).profile).toBe("/etc/gridmom/profile.json")
-    expect(parseServeArgs(["--profile", "batl"]).profile).toBe("batl")
+    expect(parseServeArgs(["--profile", "my-league"]).profile).toBe("my-league")
   })
 
   it.each([

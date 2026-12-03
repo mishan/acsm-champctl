@@ -400,7 +400,7 @@ describe("cross-list comparison", () => {
    * The shape a freshly created championship is in before anyone has been
    * through the events: the class list has people, every event list is
    * unclaimed slots. Reported per-name it reads as one driver's problem —
-   * "misha is in the championship but not in this event" — when what it means
+   * "avery is in the championship but not in this event" — when what it means
    * is that the round has nobody in it at all.
    */
   it("says an event list is empty rather than naming everyone in it", () => {

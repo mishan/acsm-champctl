@@ -58,7 +58,7 @@ describe("archive store", () => {
     // source is gone, so it must not normalise anything. This body has key
     // ordering and spacing that JSON.stringify would not reproduce.
     const s = await newStore()
-    const body = b('{"Name":"BATL",   "ID":"x",\n "Events":[1.0, 2.50]}')
+    const body = b('{"Name":"Example",   "ID":"x",\n "Events":[1.0, 2.50]}')
     const { snapshot } = await s.put(ID, body, at("2026-08-24T17:00:00Z"))
 
     expect((await s.readSnapshot(ID, snapshot.id)).equals(body)).toBe(true)
@@ -508,7 +508,7 @@ describe("archive store", () => {
 })
 
 describe("the reader parses each response once", () => {
-  const body = JSON.stringify({ ID, Name: "BATL", Events: [] })
+  const body = JSON.stringify({ ID, Name: "Example", Events: [] })
 
   /**
    * Counts parses *of this body only*. A blanket JSON.parse spy also catches
@@ -718,7 +718,7 @@ describe("ingest", () => {
 
   it("stores the raw body, not a re-serialisation of it", async () => {
     const store = await newStore()
-    const body = `{"Name":"BATL",   "ID":"${ID}",\n "x":1.0}`
+    const body = `{"Name":"Example",   "ID":"${ID}",\n "x":1.0}`
     const reader = fakeReader({ summaries: [{ ID }], bodies: { [ID]: body } })
 
     await ingest(reader, store, { now: clock("2026-08-24T17:00:00Z") })

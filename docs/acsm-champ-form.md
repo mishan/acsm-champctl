@@ -18,7 +18,7 @@ premium **2.4.15**, one championship: 1 class, 29 entrants, 5 rounds.
 
 ```
 Day of race week 1
-  Ask Oleg to run the livery script
+  Ask the server owner to run the livery script
   Reassign liveries to anyone who submitted one, restart the looping practice server
   Zip the uploaded liveries, put the zip on Google Drive, link the pack
   Set the lap count from the practice times
@@ -41,8 +41,8 @@ content/cars/{car}/skins/<filepath.Dir(header.Filename)>/<filepath.Base(header.F
 Three things follow.
 
 - **The skin folder is a path prefix on the part's filename**, not a field of
-  its own. A part named `filename="MISHA_42/livery.dds"` creates
-  `skins/MISHA_42/`. This is how a browser's `webkitdirectory` upload arrives,
+  its own. A part named `filename="AVERY_42/livery.dds"` creates
+  `skins/AVERY_42/`. This is how a browser's `webkitdirectory` upload arrives,
   and it is the whole interface.
 - **`filepath.Dir` is not sanitised**, so a filename containing `..` writes
   outside the skins directory. GridMom must never send one, and a zip that

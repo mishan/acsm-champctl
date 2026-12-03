@@ -58,7 +58,7 @@ to the league's server manager, and the only thing between them is
 `pack.ts`. That is a lot of weight on one allowlist. Rejected.
 
 **(b) Proposal only, exactly as §7 says.** The bot validates the zip, stashes
-it, and posts the operator a link into `gridmom serve`: "Misha submitted a
+it, and posts the operator a link into `gridmom serve`: "Avery submitted a
 livery for `rss_formula_hybrid_2021` — review and apply." A human clicks under
 their own login.
 
@@ -209,7 +209,7 @@ part that changes given the above. The drainer holds admin credentials, so it
 `/livery claim`, the bot checks whether their current Discord username matches
 the suggestion and, if it does, says so in the admin announcement —
 
-> Misha claimed "Misha" (matches the Discord handle on their sign-up).
+> Avery claimed "Avery" (matches the Discord handle on their sign-up).
 
 An operator scanning the channel gets to skim the ones that agree and look at
 the ones that don't. It is corroboration, never authentication, and it costs
@@ -247,8 +247,8 @@ already signed up, which cannot be done retroactively and would block a livery
 upload behind a change to a live championship. Refusing costs one command:
 
 > I don't know which driver you are. Run `/livery claim name:<your entry list
-> name>` — it has to match the entry list exactly, so if you're "Misha" there,
-> "misha" won't do.
+> name>` — it has to match the entry list exactly, so if you're "Avery" there,
+> "avery" won't do.
 
 Fails closed, self-serve to fix, and no championship gets edited to enable it.
 
@@ -469,7 +469,7 @@ queued. Both are pure and neither writes, so neither breaches §1.
 This matters for the reply. A refusal is worth having at the moment the driver
 is looking at Discord, in their own words:
 
-> Refusing Misha: "Alpha for carbon.png" — a skin folder holds .dds, .png, .jpg,
+> Refusing Avery: "Alpha for carbon.png" — a skin folder holds .dds, .png, .jpg,
 > .json, .ini, .txt files, delete the rest and zip it again.
 
 A queue that accepts everything and refuses it forty minutes later in a channel
@@ -579,10 +579,10 @@ Content Manager installs an archive by working out what it holds and dropping it
 onto the Assetto Corsa root, so the archive should simply *be* that root:
 
 ```
-content/cars/rss_formula_hybrid_2021/skins/Misha/livery.dds
-content/cars/rss_formula_hybrid_2021/skins/Misha/preview.jpg
-content/cars/rss_formula_hybrid_2021/skins/Shoebacca/livery.dds
-content/cars/ks_mazda_mx5_cup/skins/postaL/livery.dds
+content/cars/rss_formula_hybrid_2021/skins/Avery/livery.dds
+content/cars/rss_formula_hybrid_2021/skins/Avery/preview.jpg
+content/cars/rss_formula_hybrid_2021/skins/Morgan/livery.dds
+content/cars/ks_mazda_mx5_cup/skins/jordaN/livery.dds
 ```
 
 Top-level `content/`, one tree, every car in the championship. This is the shape
@@ -593,7 +593,7 @@ hand and get the identical result.
 **The skin folder name is load-bearing and has to match the server.** ACSM
 creates the skin folder from the driver's name, `Entrant.Skin` is set to that
 same string, and the pack has to use it a third time — if the pack's folder were
-`misha_2026` while the entry list says `Misha`, every driver would install the
+`avery_2026` while the entry list says `Avery`, every driver would install the
 files successfully and still see the default livery, because AC would be looking
 in a folder that doesn't exist. All three come from `Livery.skinFolder` already,
 so this is true by construction; it needs a test precisely *because* it is the

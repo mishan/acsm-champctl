@@ -196,7 +196,7 @@ export function resolveUploader(
       ok: false,
       reason:
         `I don't know which driver you are. Run /racer claim with your entry list name — it ` +
-        `has to match exactly, so if you're "Misha" there, "misha" won't do.`,
+        `has to match exactly, so if you're "Avery" there, "avery" won't do.`,
     }
   }
 

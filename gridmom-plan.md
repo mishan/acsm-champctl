@@ -246,7 +246,7 @@ type RaceFormat = {
 ```
 
 **`mandatoryPit` maps to `RacePitWindowStart`** — the lap the pit window opens,
-set to `1` by BATL convention. Confirmed by Shoebacca and borne out across two
+set to `1` by BATL convention. Confirmed by Morgan and borne out across two
 championships:
 
 | | Format | `RacePitWindowStart` |
@@ -668,7 +668,7 @@ fields to change" into one click plus a login.
 
 ## 8. Archive and stats
 
-postaL's idea, and the export format makes it nearly free. ACSM shows standings
+The export format makes it nearly free. ACSM shows standings
 within a single championship and nothing across them. Every question a league
 actually argues about — most wins, most championships, who has never finished
 outside the points at Spa — needs history that ACSM does not keep.

@@ -839,7 +839,7 @@ describe("/incident report", () => {
     ["what happened in their own words", "he pushed me wide", "cy"],
     ["the start of a name", "other", "C"],
   ])("takes something else when typed rather than picked: %s", async (_, what, typed) => {
-    // As postaL had to, when the list didn't come up in time.
+    // As jordaN had to, when the list didn't come up in time.
     const reply = await router().handle(
       command(ANA, "report", {
         race: journal,

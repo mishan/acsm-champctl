@@ -71,7 +71,7 @@ function fakeInteraction(name = "livery") {
       commandName: name,
       isChatInputCommand: () => true,
       isAutocomplete: () => false,
-      user: { id: "111111111111111111", username: "misha" },
+      user: { id: "111111111111111111", username: "avery" },
       channelId: "222222222222222222",
       guildId: "333333333333333333",
       member: { roles: [] },
@@ -631,7 +631,7 @@ describe("GatewayTransport.listen", () => {
   it("posts the announcement to the admin channel and the reply to the driver", async () => {
     const { client, sent, handlers } = fakeClient()
     const transport = GatewayTransport.wrapping(client)
-    transport.listen(router("done", "**Misha** claimed **Misha**."), {
+    transport.listen(router("done", "**Avery** claimed **Avery**."), {
       adminChannelId: "555555555555555555",
     })
 
@@ -682,13 +682,13 @@ describe("GatewayTransport.listen", () => {
     // Replies are ephemeral: without this an operator asked why an upload
     // didn't work had nothing to look at.
     const { client, handlers } = fakeClient()
-    GatewayTransport.wrapping(client).listen(router("Refusing Misha's livery: too big.\nMore."))
+    GatewayTransport.wrapping(client).listen(router("Refusing Avery's livery: too big.\nMore."))
     const { interaction } = fakeInteraction()
 
     const out = await logged(async () => {
       await handlers.get(Events.InteractionCreate)?.(interaction)
     })
-    expect(out).toMatch(/\/livery claim from misha: Refusing Misha's livery: too big\.\n/)
+    expect(out).toMatch(/\/livery claim from avery: Refusing Avery's livery: too big\.\n/)
   })
 
   it("logs a command it couldn't acknowledge, which the driver sees as no response", async () => {
@@ -703,7 +703,7 @@ describe("GatewayTransport.listen", () => {
       await handlers.get(Events.InteractionCreate)?.(interaction)
     })
     expect(out).toMatch(
-      /\/livery claim from misha: couldn't acknowledge it \(Unknown interaction\)/,
+      /\/livery claim from avery: couldn't acknowledge it \(Unknown interaction\)/,
     )
   })
 })
@@ -718,7 +718,7 @@ describe("GatewayTransport button presses", () => {
         isChatInputCommand: () => false,
         isButton: () => true,
         customId: "incident:open:3",
-        user: { id: "111111111111111111", username: "misha" },
+        user: { id: "111111111111111111", username: "avery" },
         channelId: "222222222222222222",
         guildId: "333333333333333333",
         member: { roles: ["444444444444444444"] },
